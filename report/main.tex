@@ -1,0 +1,304 @@
+% Build: make   (XeLaTeX + BibTeX; see Makefile)
+\documentclass[11pt]{article}
+\usepackage{arxiv}
+\usepackage{multirow}
+\usepackage{siunitx}
+\graphicspath{{../docs/figures/}}
+
+\title{Four-Class Semantic Segmentation of Breast Cancer Histopathology}
+
+\author{%
+  Group K\\
+  鄭愷 (N26150671) \quad 辜勤翰 (N26150639) \quad 江佩霖 (N26150728) \quad 王宇成 (P26141013)\\
+  鍾博丞 (Q36151281) \quad 鄧力豪 (Q36151142) \quad 洪梓毓 (Q36151338)\\[0.4em]
+  \small Department of Electrical Engineering, National Cheng Kung University, Tainan, Taiwan
+}
+
+\date{Draft --- \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We segment H\&E-stained breast cancer tissue into four classes: other tissue, invasive tumor, carcinoma in situ, and normal gland. The data is a course release derived from the TIGER challenge, with 5{,}113 patches of $512\times512$ pixels cut from 288 regions of interest (ROIs) of 195 patients and a fixed patient-level split. Our analysis of the data shows three properties that shape the method. First, the classes are highly imbalanced: normal gland covers only 0.8\% of valid pixels. Second, the three data sources differ in stain intensity and in class mix, and normal glands come almost only from the two paler sources. Third, the rare classes in the Validation and Test splits come from only 5--7 patients each. \todo{Summarize the baseline, the modifications, and the main results.}
+\end{abstract}
+
+\begin{keywords}
+Semantic segmentation \textperiodcentered{} Computational pathology \textperiodcentered{} Breast cancer \textperiodcentered{} Class imbalance \textperiodcentered{} Stain variation
+\end{keywords}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Pathologists grade breast cancer partly by where tumor cells are. Carcinoma in situ stays inside the ducts, and invasive carcinoma has broken through the duct wall into the surrounding stroma. A model that separates these regions from normal glands and other tissue at the pixel level can support this assessment.
+
+The task is four-class semantic segmentation: the model assigns each valid pixel to Other (0), Invasive tumor (1), Carcinoma in situ (2), or Normal gland (3). Pixels labeled 255 lie outside the annotated ROI or in padding, and they are excluded from training and evaluation.
+
+This report describes the dataset (Section~\ref{sec:data}), our method (Section~\ref{sec:method}), the experiments (Section~\ref{sec:exp}), and the results (Section~\ref{sec:results}).
+
+\todo{State our contributions after the experiments are done.}
+
+% ============================================================================
+\section{Dataset}
+\label{sec:data}
+
+\subsection{Source and format}
+
+The course release is derived from the TIGER challenge data~\cite{tiger2022}. The TIGER annotations and the RUMC and JB images are licensed under CC~BY-NC~4.0, and the TCGA images keep their original terms. The course converted the existing multi-class masks into the four target classes, set everything outside the ROI to 255, and cut each ROI into a non-overlapping $512\times512$ grid (stride 512) at native resolution. Patches on the right and bottom edges are padded: images with white, masks with 255, and valid masks with 0. The release does not claim pixel-level review by a pathologist, so the labels may contain noise.
+
+Each patch comes with a mask (\texttt{uint8}, values in $\{0,1,2,3,255\}$) and a binary valid mask. Two manifests give, for each patch and ROI, the patient, split, source, position in the ROI, padding, resolution, and per-class pixel counts. The patch ID encodes its top-left corner in the ROI, which we use to stitch predictions back into full ROIs.
+
+\subsection{Integrity checks}
+
+We verified the release before using it (Table~\ref{tab:integrity}). All checks pass. The patient-level split has no leakage. The only irregularity is that 527 grid cells in 44 ROIs are missing from the patch package. We confirmed that all of these cells are fully invalid in the ROI valid masks, so the stitching code must fill them with 255.
+
+\begin{table}[h]
+\centering
+\caption{Integrity checks on the release.}
+\label{tab:integrity}
+\begin{tabular}{lc}
+\toprule
+Check & Result \\
+\midrule
+SHA256 checksums (15{,}348 patch files, 873 ROI files) & pass \\
+ID lists match manifests (3 splits, patches and ROIs) & pass \\
+Patients shared between any two splits & 0 \\
+Mask values $\subseteq\{0,1,2,3,255\}$, valid mask $\subseteq\{0,1\}$ & pass \\
+Valid mask equals \texttt{mask} $\neq 255$ at every pixel & pass \\
+Scanned class counts equal manifest counts & pass \\
+Missing grid cells (527 in 44 ROIs) are fully invalid & pass \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Splits and sources}
+
+The split is fixed by patient at roughly 70/15/15 (Table~\ref{tab:split}). Images come from three sources: TCGA, RUMC, and JB. TCGA ROIs are larger than the others, so TCGA contributes 73.2\% of all patches although it has 52\% of the ROIs. Each patient has 1.48 ROIs on average (at most 6).
+
+\begin{table}[h]
+\centering
+\caption{Split sizes. ROI counts by source are given as TCGA / RUMC / JB.}
+\label{tab:split}
+\begin{tabular}{lrrrc}
+\toprule
+Split & Patients & ROIs & Patches & ROIs by source \\
+\midrule
+Train      & 137 & 199 & 3{,}583 & 107 / 54 / 38 \\
+Validation &  29 &  46 &     764 &  22 / 15 / 9 \\
+Test       &  29 &  43 &     766 &  22 / 12 / 9 \\
+\midrule
+Total      & 195 & 288 & 5{,}113 & 151 / 81 / 56 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Class distribution}
+
+Table~\ref{tab:classes} gives the share of valid pixels per class. The shares differ by less than 0.3 percentage points between splits, so the split is well balanced. The imbalance between classes, however, is severe: Other is about 78 times more frequent than Normal gland (Figure~\ref{fig:share}).
+
+\begin{table}[h]
+\centering
+\caption{Share of valid pixels per class.}
+\label{tab:classes}
+\begin{tabular}{lrrrr}
+\toprule
+Split & Other & Invasive & In situ & Normal gland \\
+\midrule
+Train      & 62.8\% & 33.1\% & 3.28\% & 0.80\% \\
+Validation & 63.1\% & 32.9\% & 3.22\% & 0.81\% \\
+Test       & 63.0\% & 32.9\% & 3.30\% & 0.79\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{class_pixel_share.png}
+\caption{Share of valid pixels per class in each split.}
+\label{fig:share}
+\end{figure}
+
+The rare classes are also concentrated in few patches and few patients (Table~\ref{tab:rare}, Figure~\ref{fig:presence}). Only 271 of the 3{,}583 training patches contain In situ, and only 127 contain Normal gland. In the Test split, In situ comes from 5 patients, and a single ROI holds 38\% of its pixels. Scores for the rare classes on Test therefore depend on a handful of cases and have high variance. In contrast, 1{,}374 patches (26.9\%) contain only Other.
+
+\begin{table}[h]
+\centering
+\caption{Where the rare classes occur. Max ROI share is the largest fraction of a class's pixels that comes from a single ROI.}
+\label{tab:rare}
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{3}{c}{In situ} & \multicolumn{3}{c}{Normal gland} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Split & Patches & Patients & Max ROI share & Patches & Patients & Max ROI share \\
+\midrule
+Train      & 271 & 23 & 18.6\% & 127 & 28 & 15.9\% \\
+Validation &  54 &  7 & 25.9\% &  35 &  7 & 37.3\% \\
+Test       &  54 &  5 & 38.2\% &  31 &  7 & 31.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{patch_class_presence.png}
+\caption{Fraction of patches that contain at least one pixel of each class.}
+\label{fig:presence}
+\end{figure}
+
+Within a patch, the rare classes almost always appear together with Other (96--100\%). Of the patches with In situ, 24\% also contain invasive tumor, and of those with Normal gland, 31\% also contain invasive tumor (Figure~\ref{fig:cooc}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.5\linewidth]{class_cooccurrence.png}
+\caption{Class co-occurrence. Each cell is the fraction of patches that contain the row class and also contain the column class.}
+\label{fig:cooc}
+\end{figure}
+
+\subsection{Source shift}
+
+The three sources differ in both class mix and staining (Table~\ref{tab:source}, Figure~\ref{fig:source}). We measure stain intensity as the mean optical density (OD) of valid pixels, $\mathrm{OD} = -\log\left((I+1)/256\right)$ per RGB channel, summed over channels. TCGA patches are the darkest (mean OD 1.69) and RUMC patches the palest (0.80). TCGA also has almost no Normal gland (0.1\% of its pixels), while RUMC and JB have 2.3\% and 3.7\%. A model could therefore learn pale staining as a cue for Normal gland. We plan to test color augmentation and stain normalization~\cite{macenko2009,tellez2019}, and to report results per source.
+
+\begin{table}[h]
+\centering
+\caption{Class share and stain intensity by source.}
+\label{tab:source}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Source & ROIs & Patches & Other & Invasive & In situ & Normal & Mean OD \\
+\midrule
+TCGA & 151 & 3{,}741 & 60.7\% & 35.9\% & 3.3\% & 0.1\% & 1.69 \\
+RUMC &  81 &     702 & 69.5\% & 22.5\% & 5.7\% & 2.3\% & 0.80 \\
+JB   &  56 &     670 & 70.1\% & 25.0\% & 1.3\% & 3.7\% & 1.13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{sources.png}\\[0.5em]
+\includegraphics[width=\linewidth]{stain_by_source.png}
+\caption{Top: ROIs per source and split, and class share per source. Bottom: mean optical density per patch by source. TCGA is stained darker than RUMC and JB.}
+\label{fig:source}
+\end{figure}
+
+\subsection{Geometry and resolution}
+
+ROIs range from 835 to 6{,}268 pixels wide (median 1{,}369) and from 578 to 5{,}731 pixels high (median 1{,}223). An ROI yields between 4 and 156 patches (median 9), so a few large ROIs dominate patch-level statistics. Patches have 71.8\% valid pixels on average, and 49\% are fully valid (Figure~\ref{fig:geom}). Resolution is between 0.46 and 0.66~\si{\micro\meter} per pixel (median 0.49, about $20\times$ magnification). JB and RUMC each use a single resolution, and TCGA varies. Because resolution is nearly uniform, we train at native resolution.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{roi_geometry.png}
+\caption{ROI size, patches per ROI, and fraction of valid pixels per patch.}
+\label{fig:geom}
+\end{figure}
+
+\subsection{Visual observations}
+
+Figure~\ref{fig:roi} shows four training ROIs, and Figure~\ref{fig:patches} shows patches dominated by each class. We note four points.
+\begin{itemize}[nosep]
+  \item In situ and invasive tumor cells look alike within a single patch. The difference is whether the cells stay inside a duct, so the model needs spatial context beyond the cell level.
+  \item Normal glands have clear lumens and a regular two-layer structure, which makes them visually distinct, but they are the rarest class.
+  \item Other is heterogeneous: stroma, lymphocytes, fat, necrosis, and blank areas. It may also contain unannotated tissue.
+  \item Some ROIs are rotated rectangles (e.g., roi\_0083). The area labeled 255 still contains real tissue, so the loss must ignore it rather than treat it as background.
+\end{itemize}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.92\linewidth]{roi_examples.png}
+\caption{Training ROIs with their labels and overlays. The rows show ROIs rich in invasive tumor, in situ, and normal gland, followed by an irregular ROI with a large ignored area.}
+\label{fig:roi}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{patch_examples.png}
+\caption{Training patches in which one class covers more than 70\% of valid pixels. Row borders use the class colors.}
+\label{fig:patches}
+\end{figure}
+
+\subsection{Implications for the method}
+
+The analysis suggests the following design choices, which we test in Section~\ref{sec:exp}.
+\begin{itemize}[nosep]
+  \item \textbf{Loss.} Use cross-entropy with \texttt{ignore\_index=255}. Because of the imbalance, try class weights (median-frequency weights from the training set are 0.29, 0.55, 5.54, and 22.71~\cite{eigen2015}), Dice loss~\cite{milletari2016vnet}, or focal loss~\cite{lin2017focal}.
+  \item \textbf{Sampling.} Oversample patches that contain In situ or Normal gland.
+  \item \textbf{Augmentation.} Use geometric augmentation (flips, $90^\circ$ rotations) together with color or stain augmentation to reduce source shift.
+  \item \textbf{Evaluation.} Report per-class IoU and mean IoU accumulated over the whole split, plus results per source and per ROI, because the rare classes come from few patients.
+\end{itemize}
+
+% ============================================================================
+\section{Method}
+\label{sec:method}
+
+\subsection{Baseline}
+\todo{Architecture (e.g., U-Net~\cite{ronneberger2015unet} with an ImageNet-pretrained encoder), input pipeline, loss, optimizer, schedule, and training length.}
+
+\subsection{Modifications}
+\todo{Describe at least two modifications, for example architecture (DeepLabV3+~\cite{chen2018deeplabv3plus}), loss, augmentation, or sampling. Change one factor at a time.}
+
+\subsection{Inference and stitching}
+\todo{Patch inference, output format (same file name, $512\times512$ single-channel PNG, values 0--3 on valid pixels), and stitching into ROIs using the patch coordinates. Fill missing cells and padding with 255.}
+
+% ============================================================================
+\section{Experimental Setup}
+\label{sec:exp}
+
+\subsection{Evaluation metrics}
+\todo{Define per-class IoU and Dice, mean IoU, and the confusion matrix. Explain why we accumulate true positives, false positives, and false negatives over the whole split instead of averaging per patch, and that pixels labeled 255 are excluded.}
+
+\subsection{Implementation details}
+\todo{Hardware, software versions, random seeds, pretrained weights and their sources.}
+
+% ============================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Validation: baseline and modifications}
+\todo{Table of per-class IoU and mIoU on Validation for the baseline and each modification.}
+
+\subsection{Test: final model}
+\todo{Per-class results on Test for the model selected on Validation. Test is evaluated once.}
+
+\subsection{Qualitative results on full ROIs}
+\todo{Image, label, and prediction for full ROIs. Success and failure cases.}
+
+\subsection{Error analysis}
+\todo{Confusion between In situ and Invasive, results per source, and boundary errors.}
+
+% ============================================================================
+\section{Limitations}
+\label{sec:limits}
+
+Some limitations follow from the data itself. The labels come from an automatic conversion without pixel-level review by a pathologist. The rare classes in Validation and Test come from 5--7 patients, so their scores are uncertain. Patches are cut without overlap, so the model sees limited context at patch borders.
+\todo{Add limitations of the method.}
+
+% ============================================================================
+\section{Team Contributions}
+\label{sec:team}
+
+\todo{Contribution of each member.}
+
+\begin{center}
+\begin{tabular}{llp{8cm}}
+\toprule
+Name & Student ID & Contribution \\
+\midrule
+鄭愷   & N26150671 & \\
+辜勤翰 & N26150639 & \\
+江佩霖 & N26150728 & \\
+王宇成 & P26141013 & \\
+鍾博丞 & Q36151281 & \\
+鄧力豪 & Q36151142 & \\
+洪梓毓 & Q36151338 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Code, Tools, and Data}
+Data: TIGER-derived course release~\cite{tiger2022}. Analysis code: \texttt{scripts/analyze\_dataset.py} (Python, NumPy, pandas, Pillow, Matplotlib).
+\todo{List pretrained weights, reference code, and other tools with their sources.}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

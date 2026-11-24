@@ -1,0 +1,75 @@
+% arxiv.sty -- minimal arXiv-style preprint layout.
+% Single column, Times-like text, 1in margins, "A PREPRINT" running header.
+% Works with XeLaTeX (CJK names via xeCJK) and falls back to pdfLaTeX without CJK.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{arxiv}[2026/11/24 arXiv-style preprint]
+
+\RequirePackage{iftex}
+\RequirePackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{xcolor}
+\RequirePackage{caption}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{enumitem}
+
+\ifXeTeX
+  \RequirePackage{fontspec}
+  \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{%
+    \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}}
+  \RequirePackage{xeCJK}
+  % Pick the first Traditional Chinese font that exists on this machine.
+  \IfFontExistsTF{Songti TC}{\setCJKmainfont{Songti TC}}{%
+  \IfFontExistsTF{PingFang TC}{\setCJKmainfont{PingFang TC}}{%
+  \IfFontExistsTF{Noto Serif CJK TC}{\setCJKmainfont{Noto Serif CJK TC}}{%
+  \IfFontExistsTF{Noto Sans CJK TC}{\setCJKmainfont{Noto Sans CJK TC}}{%
+  \IfFontExistsTF{Microsoft JhengHei}{\setCJKmainfont{Microsoft JhengHei}}{}}}}}
+\else
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage{newtxtext,newtxmath}
+\fi
+\RequirePackage{microtype}
+\RequirePackage[numbers,sort&compress]{natbib}
+\RequirePackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\renewcommand{\arraystretch}{1.15}
+
+% Running header
+\newcommand{\headeright}{A Preprint}
+\newcommand{\undertitle}{A Preprint}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\@title}
+\fancyhead[R]{\footnotesize\MakeUppercase{\headeright}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Title block
+\renewcommand{\maketitle}{%
+  \thispagestyle{plain}%
+  \begin{center}
+    \rule{\linewidth}{2pt}\par\vspace{0.6em}
+    {\LARGE\bfseries \@title\par}
+    \vspace{0.6em}\rule{\linewidth}{0.6pt}\par
+    \vspace{0.4em}{\footnotesize\MakeUppercase{\undertitle}\par}
+    \vspace{1em}
+    {\normalsize \@author\par}
+    \vspace{0.8em}
+    {\small \@date\par}
+  \end{center}
+  \vspace{0.5em}}
+
+\renewenvironment{abstract}{%
+  \begin{center}\textbf{Abstract}\end{center}
+  \begin{quote}\small}{\end{quote}\vspace{0.5em}}
+
+\newenvironment{keywords}{\small\textbf{Keywords}\enspace}{\par\vspace{0.5em}}
+
+% Placeholder for sections that are not written yet.
+\newcommand{\todo}[1]{{\color{red!70!black}\textbf{[TODO]} #1}}
+
+\endinput
