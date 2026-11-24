@@ -1,0 +1,14 @@
+name: b1_unet_r34
+model:
+  arch: Unet
+  encoder: resnet34
+  encoder_weights: imagenet
+data_root: data/TIGER_4class_student
+seed: 42
+train:
+  epochs: 10
+  batch_size: 8
+  lr: 0.0003
+  weight_decay: 0.0001
+  warmup_steps: 200
+  num_workers: 6
