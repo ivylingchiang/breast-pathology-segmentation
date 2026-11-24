@@ -49,6 +49,63 @@ Key findings:
 
 ![Class pixel share per split](docs/figures/class_pixel_share.png)
 
+## Key challenges
+
+Ranked by how much they limit the score. The planned modifications below refer to these IDs.
+
+| ID | Challenge | Evidence | What it means for us |
+|----|-----------|----------|----------------------|
+| C1 | **Strong class imbalance** | In situ is 3.3% and Normal gland 0.8% of valid pixels (Other : Normal gland ≈ 78 : 1). Only 271 and 127 training patches contain them. B1 scores IoU 0 on both. | With plain cross-entropy the model predicts only Other and Invasive. The two rare classes decide most of the mIoU gap. |
+| C2 | **In situ vs. invasive tumor needs context** | Both look alike at cell level; the difference is whether tumor cells stay inside a duct. A 512 px patch covers about 250 µm, often less than one duct. B1 labels most In situ pixels as Invasive. HookNet reports DCIS F1 0.47 at 0.5 µm/px and 0.84 with low-magnification context. | Needs a larger receptive field or multi-resolution input. |
+| C3 | **Stain and source shift** | TCGA (73% of patches) is stained about twice as dark as RUMC. Normal gland is 0.1% of TCGA pixels but 2–4% of RUMC and JB pixels. | The model may learn "pale = Normal gland". Needs color augmentation and per-source evaluation. |
+| C4 | **Noisy scores for rare classes** | In Test, In situ comes from only 5 patients, and one ROI holds 38% of its pixels. In Validation, each rare class comes from 7 patients. | Small differences between runs may be noise. Report this limit; use more than one seed when comparing. |
+| C5 | **Ignored regions and ROI stitching** | Pixels labeled 255 still contain tissue. 1,798 patches have padding, and 527 grid cells (44 ROIs) have no patch. | Exclude 255 from loss and metrics; never map it to Other. Fill missing cells and padding with 255 when stitching. |
+| C6 | **Coarse annotations** | Masks come from polygon annotations merged into 4 classes, without pixel-level review. "Other" may include unlabeled content. | Boundary pixels cap the achievable IoU, especially for small rare-class regions. |
+
+## Baselines
+
+We train three baselines with the same data, loss, and schedule. They have a similar size (22–25M parameters), so differences between them come from the architecture. Each one uses context in a different way, which matters for telling carcinoma in situ apart from invasive tumor.
+
+| ID | Architecture | Encoder (ImageNet) | Params | How it uses context | Config |
+|----|--------------|--------------------|-------:|---------------------|--------|
+| B1 | U-Net | ResNet34 | 24.4M | Skip connections at every scale; keeps fine boundaries | [b1_unet_r34.yaml](configs/b1_unet_r34.yaml) |
+| B2 | DeepLabV3+ | ResNet34 | 22.4M | ASPP with dilation 12/24/36 plus global pooling; wider receptive field | [b2_deeplabv3plus_r34.yaml](configs/b2_deeplabv3plus_r34.yaml) |
+| B3 | SegFormer | MiT-B2 | 24.7M | Hierarchical Transformer with global self-attention | [b3_segformer_mitb2.yaml](configs/b3_segformer_mitb2.yaml) |
+
+Shared setup:
+
+| Item | Setting |
+|------|---------|
+| Input | 512×512 RGB patch at native resolution (about 0.49 µm/px), ImageNet mean/std |
+| Augmentation | Random horizontal and vertical flips, 90° rotations (no interpolation, masks stay exact) |
+| Sampling | Uniform random |
+| Loss | Cross-entropy with `ignore_index=255`, no class weights |
+| Optimizer | AdamW, lr 3e-4, weight decay 1e-4 |
+| Schedule | 200-step linear warmup, then cosine decay to 0; 10 epochs, batch size 8 |
+| Model selection | Best Validation mIoU over epochs |
+| Metrics | Per-class IoU and Dice from a confusion matrix summed over the whole split, 255 excluded; mIoU is the main score |
+| Seed | 42 |
+
+Baselines deliberately skip class balancing and color augmentation, so each planned modification can be measured against them.
+
+Early result: after 9 of 10 epochs, B1 reaches Validation mIoU 0.35 but IoU 0 on In situ and Normal gland. It never predicts these two classes: most In situ pixels become Invasive tumor, and Normal gland pixels become Invasive tumor or Other.
+
+## Planned modifications
+
+Each modification changes one thing from the best baseline and is compared on Validation only.
+
+| ID | Modification | Challenge | References |
+|----|--------------|--------------------|------------|
+| M1 | Class-weighted patch sampling (oversample patches with In situ or Normal gland) | C1 | [Biototem](https://github.com/biototem/TIGER_challenge_2022), [Buda et al. 2018](https://arxiv.org/abs/1710.05381) |
+| M2 | Loss: CE + Dice, or CE + Lovász-Softmax | C1 | [Lovász-Softmax](https://arxiv.org/abs/1705.08790), [TIAger](https://arxiv.org/abs/2311.06185) |
+| M3 | HED stain augmentation (no stain normalization) | C3 | [Tellez et al. 2019](https://arxiv.org/abs/1902.06543), [RandStainNA](https://arxiv.org/abs/2206.12694) |
+| M4 | Stronger encoder or decoder: EfficientNet U-Net, UPerNet | Overall mIoU | [TIAger code](https://github.com/adamshephard/TIAger), [UPerNet](https://arxiv.org/abs/1807.10221) |
+| M5 | Multi-resolution context from neighboring patches (HookNet-style) | C2 | [HookNet](https://arxiv.org/abs/2006.12230) |
+| M6 | Inference: overlapping sliding window, flip/rotation TTA, ensemble | C5, final model | [TIAger](https://arxiv.org/abs/2206.11943) |
+| M7 (optional) | Pathology foundation model encoder (for example Phikon-v2) with a CNN decoder | Overall mIoU | [Phikon-v2](https://arxiv.org/abs/2409.09173), [PFM-DenseBench](https://arxiv.org/abs/2602.03887) |
+
+Order: run the three baselines, then M1–M3 (cheap and independent), then M4 or M5, and apply M6 to the final model. M5 depends on whether neighboring patches may be combined; we will check with the TAs.
+
 ## Repository layout
 
 ```
@@ -75,7 +132,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Training dependencies (PyTorch and others) will be added later.
+`requirements.txt` includes PyTorch 2.8 and segmentation_models_pytorch 0.5. Training picks CUDA, then Apple MPS, then CPU.
 
 ## Usage
 
@@ -91,17 +148,38 @@ Build the report (A4, requires TeX Live with XeLaTeX):
 cd report && make
 ```
 
-To be added: training, inference, evaluation, and ROI stitching commands.
+Train a model. The best checkpoint by Validation mIoU goes to `weights/<name>/best.pt`, and logs go to `outputs/<name>/`:
+
+```bash
+python scripts/train.py --config configs/b1_unet_r34.yaml
+```
+
+Predict and score a split. This writes PNG masks to `outputs/<name>/pred_<split>/` and metrics to `outputs/<name>/metrics_<split>.json`:
+
+```bash
+python scripts/predict.py --weights weights/b1_unet_r34/best.pt --split validation
+```
+
+Compare runs:
+
+```bash
+python scripts/compare.py b1_unet_r34 b2_deeplabv3plus_r34 b3_segformer_mitb2 --split validation
+```
+
+Run `--split test` only once, on the final model.
+
+To be added: ROI stitching.
 
 ## Results
 
-To be added: baseline and at least two modifications, with per-class Validation and Test scores.
+To be added: per-class Validation scores for the baselines and modifications, and Test scores for the final model.
 
 ## References
 
 - Data: course release derived from the [TIGER challenge](https://tiger.grand-challenge.org/) (CC BY-NC 4.0; TCGA images keep their original terms).
 
-To be added: pretrained weights, reference code, and tools used.
+- Code: [segmentation_models_pytorch](https://github.com/qubvel-org/segmentation_models.pytorch) 0.5.0 for all baseline architectures; ImageNet encoder weights through smp and [timm](https://github.com/huggingface/pytorch-image-models).
+- Architectures: [U-Net](https://arxiv.org/abs/1505.04597), [DeepLabV3+](https://arxiv.org/abs/1802.02611), [SegFormer](https://arxiv.org/abs/2105.15203).
 
 ## Team
 
