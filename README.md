@@ -16,12 +16,12 @@ Masks keep their integer values. Do not divide masks by 255.
 
 ## Dataset
 
-Download `Tiger.zip` from the course link. It contains two packages:
+Download `Tiger.zip` from the course link. It contains two zip files:
 
 - **Patch package**: 5,113 patches of 512×512 for training and evaluation.
 - **Full ROI package**: 288 full ROIs for reference and visualization.
 
-Extract both packages into `data/` and merge folders that have the same name. The `data/` folder is not tracked by git. After extraction the dataset is in `data/TIGER_4class_student/`.
+Extract both zip files into `data/`. They merge into one folder, `data/TIGER_4class_student/`. The `data/` folder is not tracked by git.
 
 | Split | Patients | ROIs | Patches |
 |-------|---------:|-----:|--------:|
@@ -45,7 +45,7 @@ Key findings:
 - **Strong class imbalance.** Other 62.9%, Invasive 33.0%, In situ 3.3%, Normal gland 0.8% of valid pixels. The shares are the same across splits.
 - **Few rare-class cases.** In situ appears in 271 training patches and Normal gland in 127. In Test, In situ comes from only 5 patients, so its score will be noisy.
 - **Source shift.** TCGA (73% of patches) is stained darker and has almost no Normal gland. Normal glands come mostly from the paler RUMC and JB slides.
-- **Ignored areas contain tissue.** Mask pixels labeled 255 in the loss. When stitching ROIs, fill missing grid cells and padding with 255.
+- **Ignored areas contain tissue.** Exclude pixels labeled 255 from the loss; do not treat them as background. When stitching ROIs, fill missing grid cells and padding with 255.
 
 ![Class pixel share per split](docs/figures/class_pixel_share.png)
 
@@ -56,7 +56,7 @@ Key findings:
 ├── configs/     # Experiment configs
 ├── scripts/     # Entry points: train, predict, evaluate, stitch ROIs, analysis
 ├── src/         # Library code: datasets, models, losses, metrics
-├── notebooks/   # Data exploration and analysis
+├── notebooks/   # Exploratory notebooks only; final code goes in src/ and scripts/
 ├── docs/        # Dataset statistics and figures
 ├── report/      # LaTeX report (arXiv style)
 ├── data/        # Dataset (not tracked)
@@ -85,7 +85,7 @@ Dataset analysis:
 python scripts/analyze_dataset.py --data data/TIGER_4class_student --out docs
 ```
 
-Build the report (requires TeX Live with XeLaTeX):
+Build the report (A4, requires TeX Live with XeLaTeX):
 
 ```bash
 cd report && make
@@ -98,6 +98,8 @@ To be added: training, inference, evaluation, and ROI stitching commands.
 To be added: baseline and at least two modifications, with per-class Validation and Test scores.
 
 ## References
+
+- Data: course release derived from the [TIGER challenge](https://tiger.grand-challenge.org/) (CC BY-NC 4.0; TCGA images keep their original terms).
 
 To be added: pretrained weights, reference code, and tools used.
 
