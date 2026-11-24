@@ -14,18 +14,6 @@ We train semantic segmentation models on H&E-stained breast cancer pathology ima
 
 Masks keep their integer values. Do not divide masks by 255.
 
-## Team (Group K)
-
-| Name | Student ID |
-|------|------------|
-| 鄭愷 | N26150671 |
-| 辜勤翰 | N26150639 |
-| 江佩霖 | N26150728 |
-| 王宇成 | P26141013 |
-| 鍾博丞 | Q36151281 |
-| 鄧力豪 | Q36151142 |
-| 洪梓毓 | Q36151338 |
-
 ## Dataset
 
 Download `Tiger.zip` from the course link. It contains two packages:
@@ -76,3 +64,7 @@ To be added: baseline and at least two modifications, with per-class Validation 
 ## References
 
 To be added: pretrained weights, reference code, and tools used.
+
+## Team
+
+Group K: 鄭愷, 辜勤翰, 江佩霖, 王宇成, 鍾博丞, 鄧力豪, 洪梓毓.
