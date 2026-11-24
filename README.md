@@ -37,43 +37,17 @@ Rules:
 
 ## Dataset analysis
 
-Script: [scripts/analyze_dataset.py](scripts/analyze_dataset.py). Summary numbers: [docs/dataset_stats.json](docs/dataset_stats.json).
+Full analysis: [report/main.pdf](report/main.pdf) (Section 2). Script: [scripts/analyze_dataset.py](scripts/analyze_dataset.py). Numbers: [docs/dataset_stats.json](docs/dataset_stats.json).
 
-**Integrity.** All SHA256 checksums pass. Mask values are only {0, 1, 2, 3, 255}. The valid mask equals `mask != 255` at every pixel. No patient appears in more than one split.
+Key findings:
 
-**Class imbalance.** Pixel shares are almost identical across splits. Normal gland is 0.8% of valid pixels, which makes Other about 78 times more frequent than Normal gland.
-
-| Split | Other | Invasive | In situ | Normal gland |
-|-------|------:|---------:|--------:|-------------:|
-| Train | 62.8% | 33.1% | 3.28% | 0.80% |
-| Validation | 63.1% | 32.9% | 3.22% | 0.81% |
-| Test | 63.0% | 32.9% | 3.30% | 0.79% |
+- **Clean data.** Checksums pass, mask values are only {0, 1, 2, 3, 255}, and no patient appears in more than one split.
+- **Strong class imbalance.** Other 62.9%, Invasive 33.0%, In situ 3.3%, Normal gland 0.8% of valid pixels. The shares are the same across splits.
+- **Few rare-class cases.** In situ appears in 271 training patches and Normal gland in 127. In Test, In situ comes from only 5 patients, so its score will be noisy.
+- **Source shift.** TCGA (73% of patches) is stained darker and has almost no Normal gland. Normal glands come mostly from the paler RUMC and JB slides.
+- **Ignored areas contain tissue.** Mask pixels labeled 255 in the loss. When stitching ROIs, fill missing grid cells and padding with 255.
 
 ![Class pixel share per split](docs/figures/class_pixel_share.png)
-
-**Rare classes are concentrated.** Only 271 training patches contain In situ and 127 contain Normal gland. In the Test split, In situ comes from 5 patients, and one ROI holds 38% of its pixels. Per-class Test scores for the rare classes will have high variance.
-
-![Patch class presence](docs/figures/patch_class_presence.png)
-
-**Source shift.** The data comes from three sources. TCGA provides 73% of the patches, has the darkest staining, and has almost no Normal gland (0.1% of its pixels). RUMC and JB provide most Normal gland pixels. A model can learn "pale stain means normal gland" as a shortcut, so color augmentation and per-source evaluation are worth testing.
-
-| Source | ROIs | Patches | Other | Invasive | In situ | Normal gland |
-|--------|-----:|--------:|------:|---------:|--------:|-------------:|
-| TCGA | 151 | 3,741 | 60.7% | 35.9% | 3.3% | 0.1% |
-| RUMC | 81 | 702 | 69.5% | 22.5% | 5.7% | 2.3% |
-| JB | 56 | 670 | 70.1% | 25.0% | 1.3% | 3.7% |
-
-![Sources](docs/figures/sources.png)
-![Stain by source](docs/figures/stain_by_source.png)
-
-**Geometry.** ROIs are 835–6,268 px wide (median 1,369). Resolution is 0.46–0.66 µm/px (median 0.49, about 20×). Patches have 72% valid pixels on average. For 44 irregular ROIs, the 527 grid cells that are fully invalid are not shipped as patches. When stitching predictions back into ROIs, fill these cells with 255 and crop padding to the ROI size.
-
-![ROI geometry](docs/figures/roi_geometry.png)
-
-**Visual notes.** In situ and invasive tumor cells look alike inside a single patch. The difference is whether the cells stay inside a duct, so the model needs spatial context. Some ROIs are rotated rectangles: the ignored area (255) still contains real tissue, so mask it out in the loss rather than treating it as background.
-
-![ROI examples](docs/figures/roi_examples.png)
-![Patch examples](docs/figures/patch_examples.png)
 
 ## Repository layout
 
