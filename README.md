@@ -84,11 +84,24 @@ Shared setup:
 | Schedule | 200-step linear warmup, then cosine decay to 0; 10 epochs, batch size 8 |
 | Model selection | Best Validation mIoU over epochs |
 | Metrics | Per-class IoU and Dice from a confusion matrix summed over the whole split, 255 excluded; mIoU is the main score |
-| Seed | 42 |
+| Seed | 42 (one run per baseline) |
+| Hardware | Apple Silicon (PyTorch MPS); 26 min for B1 and B2, 46 min for B3 |
 
 Baselines deliberately skip class balancing and color augmentation, so each planned modification can be measured against them.
 
-Early result: after 9 of 10 epochs, B1 reaches Validation mIoU 0.35 but IoU 0 on In situ and Normal gland. It never predicts these two classes: most In situ pixels become Invasive tumor, and Normal gland pixels become Invasive tumor or Other.
+### Initial results (Validation)
+
+| ID | Best epoch | mIoU | mDice | Pixel acc | IoU Other | IoU Invasive | IoU In situ | IoU Normal gland |
+|----|-----------:|-----:|------:|----------:|----------:|-------------:|------------:|-----------------:|
+| B1 U-Net R34 | 10 | 0.352 | 0.413 | 0.821 | 0.783 | 0.623 | 0.003 | 0.000 |
+| B2 DeepLabV3+ R34 | 9 | 0.437 | 0.556 | 0.807 | 0.775 | 0.601 | 0.081 | 0.290 |
+| B3 SegFormer MiT-B2 | 8 | **0.483** | **0.610** | **0.828** | **0.790** | **0.644** | **0.141** | **0.358** |
+
+- **B3 is the best baseline.** The planned modifications start from B3.
+- **The gap comes from the rare classes.** Other and Invasive tumor score about the same in all three models. In situ and Normal gland go from almost 0 in B1 to 0.14 and 0.36 in B3.
+- **In situ is the hardest class (C2).** Even B3 labels 58% of In situ pixels as Invasive tumor and gets only 20% right.
+- **B1 never predicts Normal gland.** B2 and B3 use the same loss and data and do predict it, so the architecture matters, not only the class imbalance.
+- **Scores are noisy (C4).** B3's mIoU moves by 0.02–0.03 between neighboring epochs, and only one seed was run. The B2–B3 gap (0.05) needs more seeds to confirm. The gap to B1 is clearly larger than the noise.
 
 ## Planned modifications
 
@@ -172,7 +185,9 @@ To be added: ROI stitching.
 
 ## Results
 
-To be added: per-class Validation scores for the baselines and modifications, and Test scores for the final model.
+Baselines: see [Initial results](#initial-results-validation).
+
+To be added: Validation scores for the modifications, and Test scores for the final model.
 
 ## References
 
