@@ -1,0 +1,29 @@
+# Local-only planning notes
+dev/
+
+# Data, outputs, weights (too large for git; included in the final zip instead)
+data/
+outputs/
+weights/
+*.pth
+*.pt
+*.ckpt
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.env
+
+# Logs
+wandb/
+runs/
+lightning_logs/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
