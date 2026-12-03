@@ -1,0 +1,14 @@
+# Long "SOTA" training recipe shared by CNX, PFM and SF2 (EXPERIMENT_PLAN §2.1).
+# Everything not set here keeps the baseline defaults in src/config.py.
+train:
+  epochs: 50
+  batch_size: 16
+  lr: 1.0e-4            # encoder LR; decoder gets lr * decoder_lr_mult
+  decoder_lr_mult: 10
+  weight_decay: 0.05
+  no_wd_norm_bias: true
+  warmup_epochs: 1
+  grad_clip: 1.0
+  amp: bf16
+  ema: 0.999
+  num_workers: 8

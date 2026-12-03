@@ -1,0 +1,8 @@
+# SF2: SegFormer MiT-B2 (= baseline B3) with the long recipe.
+_base_: configs/base/long.yaml
+model:
+  arch: Segformer
+  encoder: mit_b2
+  encoder_weights: imagenet
+train:
+  lr: 1.0e-4

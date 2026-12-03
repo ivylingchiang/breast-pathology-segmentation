@@ -1,0 +1,12 @@
+# PFM: Phikon-v2 (ViT-L/16, DINOv2 on pathology) + feature pyramid + UPerNet.
+_base_: configs/base/long.yaml
+model:
+  arch: PFM
+  backbone: hf:owkin/phikon-v2
+  layers: [5, 11, 17, 23]
+  adapter: false
+  grad_checkpointing: true
+train:
+  epochs: 30
+  lr: 2.0e-5
+  layer_decay: 0.85

@@ -1,0 +1,8 @@
+# CNX: UPerNet + ConvNeXt-Small (ImageNet-22k, fine-tuned on 1k), 58.7M params.
+_base_: configs/base/long.yaml
+model:
+  arch: UPerNet
+  encoder: tu-convnext_small.fb_in22k_ft_in1k
+  encoder_weights: imagenet
+train:
+  channels_last: true

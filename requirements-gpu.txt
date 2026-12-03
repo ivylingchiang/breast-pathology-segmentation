@@ -1,0 +1,4 @@
+# Extra packages for the SOTA experiments (install after requirements.txt).
+# PyTorch with CUDA: pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
+transformers>=4.45,<5     # Phikon-v2 (Dinov2Model)
+opencv-python-headless    # geometric and colour augmentation

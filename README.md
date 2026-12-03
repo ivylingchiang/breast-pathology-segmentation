@@ -167,10 +167,10 @@ Train a model. The best checkpoint by Validation mIoU goes to `weights/<name>/be
 python scripts/train.py --config configs/b1_unet_r34.yaml
 ```
 
-Predict and score a split. This writes PNG masks to `outputs/<name>/pred_<split>/` and metrics to `outputs/<name>/metrics_<split>.json`:
+Predict and score a split. Metrics (overall, per source, patient-bootstrap 95% CI) go to `outputs/<name>/metrics_<split>_<mode>.json`; `--save-png` writes masks to `outputs/<name>/pred_<split>_<mode>/`. Modes: `plain`, `tta` (8 flips/rotations), `slide` and `tta_slide` (overlapping windows over the full ROI; these use neighbouring patches' images and need `ALLOW_ROI_CONTEXT=1`):
 
 ```bash
-python scripts/predict.py --weights weights/b1_unet_r34/best.pt --split validation
+python scripts/predict.py --weights weights/b1_unet_r34/best.pt --split validation --mode tta --save-png
 ```
 
 Compare runs:
@@ -179,7 +179,24 @@ Compare runs:
 python scripts/compare.py b1_unet_r34 b2_deeplabv3plus_r34 b3_segformer_mitb2 --split validation
 ```
 
-Run `--split test` only once, on the final model.
+Run `--split test` only once, on the final model. Both `predict.py` and `ensemble.py` refuse Test unless `--final` is given.
+
+### SOTA experiments (unattended GPU run)
+
+Two more models: **CNX** (UPerNet + ConvNeXt-Small, [configs/base/cnx.yaml](configs/base/cnx.yaml)) and **PFM** (Phikon-v2 ViT-L pathology foundation model + UPerNet, [configs/base/pfm.yaml](configs/base/pfm.yaml), [src/pfm.py](src/pfm.py)). [scripts/plan.py](scripts/plan.py) defines the stages (LR sweep, single-change screening, full recipe with leave-one-out ablation, final seeds, TTA/ensemble, distillation); [scripts/runner.py](scripts/runner.py) runs them in order and makes the between-stage choices on Validation only.
+
+```bash
+pip install -r requirements.txt -r requirements-gpu.txt
+python scripts/cache_data.py            # decode PNGs once into data/cache/ (about 9 GB)
+python scripts/check_data.py            # augmentation and sampler sanity checks
+python scripts/download_weights.py      # then export HF_HUB_OFFLINE=1
+python scripts/benchmark.py             # speed per model family -> outputs/benchmark.json
+python scripts/runner.py --smoke        # every stage with a few batches, in outputs/_smoke/
+python scripts/runner.py --dry-run --deadline "2026-12-11 12:00"
+DEADLINE="2026-12-11 12:00" ./scripts/run_all.sh   # tmux session "exp"; safe to rerun
+```
+
+Progress: `outputs/LEADERBOARD.md` and `outputs/decisions.md`. Report tables: `python scripts/report_tables.py`. A run killed mid-way resumes from `weights/<run>/last.pt`.
 
 To be added: ROI stitching.
 

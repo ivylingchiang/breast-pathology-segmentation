@@ -1,0 +1,221 @@
+"""Inference helpers shared by predict.py, ensemble.py and make_soft_labels.py.
+
+Probabilities are stored as uint8 (p * 255, rounded) with shape (N, C, H, W),
+in the split's patch-id order. That is about 0.8 GB for Validation.
+
+Modes:
+    plain   one forward pass per patch
+    tta     average softmax over the 8 D4 flips/rotations
+    slide   run on the full ROI with overlapping windows (stride = crop / 2,
+            Gaussian-weighted), then cut each patch out. Uses neighbouring
+            patches' *images* (never labels); needs ALLOW_ROI_CONTEXT=1.
+"""
+import os
+from pathlib import Path
+
+import numpy as np
+import torch
+from PIL import Image
+from torch.utils.data import DataLoader
+
+from .config import from_dict
+from .data import (IGNORE_INDEX, NUM_CLASSES, PATCH, PatchDataset, crop_with_pad, load_manifest, normalize,
+                   read_ids, roi_paths)
+from .metrics import batch_confusion, metrics_from_cm
+from .models import build_model
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def roi_context_allowed():
+    return os.environ.get("ALLOW_ROI_CONTEXT", "0") == "1"
+
+
+def load_checkpoint(path, device):
+    ckpt = torch.load(path, map_location="cpu", weights_only=False)
+    cfg = from_dict(ckpt["config"])
+    model = build_model(cfg, pretrained=False)
+    model.load_state_dict({k: v.float() if v.is_floating_point() else v for k, v in ckpt["model"].items()})
+    return model.to(device).eval(), cfg
+
+
+def autocast_for(device):
+    if device.type == "cuda":
+        dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        return lambda: torch.autocast("cuda", dtype=dtype)
+    from contextlib import nullcontext
+
+    return nullcontext
+
+
+@torch.no_grad()
+def forward_probs(model, images, autocast, tta):
+    """Softmax probabilities (B, C, H, W) in float32, optionally D4-averaged."""
+    if not tta:
+        with autocast():
+            return model(images).float().softmax(1)
+    acc = None
+    for flip in (False, True):
+        x = images.flip(3) if flip else images
+        for k in range(4):
+            xk = torch.rot90(x, k, (2, 3))
+            with autocast():
+                p = model(xk).float().softmax(1)
+            p = torch.rot90(p, -k, (2, 3))
+            if flip:
+                p = p.flip(3)
+            acc = p if acc is None else acc + p
+    return acc / 8.0
+
+
+def to_uint8(p):
+    return (p.clamp(0, 1) * 255.0 + 0.5).to(torch.uint8)
+
+
+@torch.no_grad()
+def predict_patches(model, data_root, split, device, tta=False, batch_size=8, num_workers=4):
+    """Yields (start_index, uint8 probs (B, C, H, W) on CPU) in id order."""
+    ds = PatchDataset(data_root, split, augment=False)
+    loader = DataLoader(ds, batch_size=batch_size, shuffle=False, num_workers=num_workers)
+    autocast = autocast_for(device)
+    start = 0
+    for batch in loader:
+        p = forward_probs(model, batch["image"].to(device), autocast, tta)
+        yield start, to_uint8(p).cpu()
+        start += p.shape[0]
+
+
+def _gauss_window(size, device):
+    ax = torch.linspace(-1, 1, size, device=device)
+    g = torch.exp(-(ax ** 2) / (2 * 0.5 ** 2))
+    return (g[:, None] * g[None, :]).clamp(min=1e-3)
+
+
+@torch.no_grad()
+def predict_slide(model, data_root, split, device, crop=1024, tta=False, batch_size=4, max_rois=None):
+    """Yields (start_index, uint8 probs) per ROI, in patch-id order of the split."""
+    if not roi_context_allowed():
+        raise RuntimeError("slide inference uses neighbouring patches; set ALLOW_ROI_CONTEXT=1 if the TAs allow it")
+    autocast = autocast_for(device)
+    ids = read_ids(data_root, split)
+    pos = {pid: i for i, pid in enumerate(ids)}
+    man = load_manifest(str(data_root)).set_index("patch_id").loc[ids]
+    out = torch.zeros((len(ids), NUM_CLASSES, PATCH, PATCH), dtype=torch.uint8)
+    stride = crop // 2
+    win = _gauss_window(crop, device)
+    for r_i, (rid, rows) in enumerate(man.groupby("roi_id", sort=False)):
+        if max_rois is not None and r_i >= max_rois:
+            break
+        ipath, _ = roi_paths(data_root, split, rid)
+        img = np.load(ipath, mmap_mode="r")
+        # Cover every patch, including the padded part past the ROI edge, with
+        # half a stride of margin so border pixels are also seen off-centre.
+        eh = max(img.shape[0], int(rows["y"].max()) + PATCH)
+        ew = max(img.shape[1], int(rows["x"].max()) + PATCH)
+
+        def starts(extent):
+            s = [-(stride // 2)]
+            while s[-1] + crop < extent + stride // 2:
+                s.append(s[-1] + stride)
+            return s
+
+        ys, xs = starts(eh), starts(ew)
+        y_off = x_off = stride // 2
+        H, W = ys[-1] + crop + y_off, xs[-1] + crop + x_off
+        acc = torch.zeros((NUM_CLASSES, H, W), device=device)
+        wsum = torch.zeros((H, W), device=device)
+        coords = [(y, x) for y in ys for x in xs]
+        for i in range(0, len(coords), batch_size):
+            chunk = coords[i:i + batch_size]
+            batch = torch.stack([normalize(crop_with_pad(img, y, x, crop, 255)) for y, x in chunk]).to(device)
+            p = forward_probs(model, batch, autocast, tta)
+            for (y, x), pk in zip(chunk, p):
+                acc[:, y + y_off:y + y_off + crop, x + x_off:x + x_off + crop] += pk * win
+                wsum[y + y_off:y + y_off + crop, x + x_off:x + x_off + crop] += win
+        probs = acc / wsum.clamp(min=1e-6)
+        for pid, r in rows.iterrows():
+            y, x = int(r["y"]) + y_off, int(r["x"]) + x_off
+            out[pos[pid]] = to_uint8(probs[:, y:y + PATCH, x:x + PATCH]).cpu()
+    yield 0, out
+
+
+def predict_split(model, cfg, split, device, mode="plain", batch_size=8, limit=None):
+    """Full uint8 prob array (N, C, H, W) for a split.
+
+    limit (smoke tests only): predict roughly the first `limit` patches (or 2
+    ROIs in slide mode); the rest stay 0.
+    """
+    data_root = ROOT / cfg["data_root"]
+    n = len(read_ids(data_root, split))
+    out = torch.zeros((n, NUM_CLASSES, PATCH, PATCH), dtype=torch.uint8)
+    tta = "tta" in mode
+    if "slide" in mode:
+        gen = predict_slide(model, data_root, split, device, crop=max(cfg["data"]["crop"], 1024), tta=tta,
+                            batch_size=max(1, batch_size // 2), max_rois=2 if limit else None)
+    else:
+        gen = predict_patches(model, data_root, split, device, tta=tta, batch_size=batch_size)
+    for start, p in gen:
+        out[start:start + p.shape[0]] = p
+        if limit and start + p.shape[0] >= limit:
+            break
+    return out.numpy()
+
+
+# --- Scoring ---------------------------------------------------------------------
+
+def load_masks(data_root, split):
+    ds = PatchDataset(data_root, split, augment=False)
+    if ds.use_cache:
+        return np.load(ds.cache_mask, mmap_mode="r"), ds
+    return np.stack([ds.load(i)[1] for i in range(len(ds))]), ds
+
+
+def per_patch_cm(pred, masks, chunk=64):
+    """pred, masks: (N, H, W) uint8 arrays. Returns (N, C, C) int64."""
+    out = []
+    for i in range(0, len(pred), chunk):
+        p = torch.from_numpy(np.asarray(pred[i:i + chunk]).astype(np.int64))
+        m = torch.from_numpy(np.asarray(masks[i:i + chunk]).astype(np.int64))
+        out.append(batch_confusion(p, m))
+    return torch.cat(out).numpy()
+
+
+def report(cms, data_root, split, n_boot=1000, seed=0):
+    """Overall, per-source and patient-bootstrap metrics from per-patch confusion matrices."""
+    ds = PatchDataset(data_root, split, augment=False)
+    res = {k: v for k, v in metrics_from_cm(cms.sum(0)).items()}
+    res["per_source"] = {}
+    sources = np.array(ds.sources)
+    for s in sorted(set(ds.sources)):
+        m = metrics_from_cm(cms[sources == s].sum(0))
+        m.pop("confusion_matrix")
+        res["per_source"][s] = m
+    patients = np.array(ds.patients)
+    uniq = sorted(set(ds.patients))
+    per_pat = np.stack([cms[patients == p].sum(0) for p in uniq])
+    rng = np.random.default_rng(seed)
+    boot = []
+    for _ in range(n_boot):
+        pick = rng.integers(0, len(uniq), len(uniq))
+        m = metrics_from_cm(per_pat[pick].sum(0))
+        boot.append([m["mIoU"]] + [m[f"IoU_{c}"] for c in range(NUM_CLASSES)])
+    boot = np.array(boot)
+    keys = ["mIoU"] + [f"IoU_{c}" for c in range(NUM_CLASSES)]
+    res["bootstrap_95ci"] = {k: [float(np.percentile(boot[:, i], 2.5)), float(np.percentile(boot[:, i], 97.5))]
+                             for i, k in enumerate(keys)}
+    res["n_patients"] = len(uniq)
+    return res
+
+
+def write_pngs(pred, data_root, split, out_dir):
+    """Write 512x512 single-channel PNGs. Pixels outside the provided valid mask are 255."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ids = read_ids(data_root, split)
+    vdir = Path(data_root) / "patches" / split / "valid_masks"
+    for i, pid in enumerate(ids):
+        p = np.asarray(pred[i]).astype(np.uint8).copy()
+        vpath = vdir / f"{pid}.png"
+        if vpath.exists():
+            p[np.asarray(Image.open(vpath)) == 0] = IGNORE_INDEX
+        Image.fromarray(p, mode="L").save(out_dir / f"{pid}.png")
