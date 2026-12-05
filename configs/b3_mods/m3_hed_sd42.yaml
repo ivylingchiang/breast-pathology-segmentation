@@ -1,0 +1,8 @@
+# M3: HED stain augmentation (challenge C3). B3 + data.aug.hed only (no colour jitter).
+# Stain scale U(0.75, 1.25), shift U(-0.05, 0.05) OD, per stain and per image.
+# Train H density is about 0.24 (RUMC) to 0.51 (TCGA), hence a wider scale
+# than the HED-light default (0.05).
+_base_: configs/b3_segformer_mitb2.yaml
+name: v2_b3_m3_hed_sd42
+data:
+  aug: {hed: true, hed_sigma: 0.25, hed_beta_sigma: 0.05}

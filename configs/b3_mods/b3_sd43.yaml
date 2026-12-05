@@ -1,0 +1,4 @@
+# Same as b3_sd42.yaml except seed.
+_base_: configs/b3_mods/b3_sd42.yaml
+name: v2_b3_sd43
+seed: 43

@@ -38,7 +38,9 @@ DEFAULTS = {
         "roi_crop_mix": {"uniform": 0.5, "insitu": 0.25, "normal": 0.25},
         "sampler": "uniform",        # uniform | class_aware
         "sampler_weights": {"insitu": 3.0, "normal": 6.0, "min_frac": 0.01},
-        "aug": {"d4": True, "hed": False, "color": False, "geo": False, "blur": False},
+        "aug": {"d4": True, "hed": False, "color": False, "geo": False, "blur": False,
+                # HED jitter strength: scale U(1-s, 1+s), shift U(-b, b); b = s when None
+                "hed_sigma": 0.05, "hed_beta_sigma": None},
     },
     "loss": {
         "ce": 1.0,
