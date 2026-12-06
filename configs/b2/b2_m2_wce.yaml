@@ -1,0 +1,5 @@
+# M2c (C1): class-weighted cross-entropy, weight = 1/sqrt(pixel share), normalised to mean 1.
+_base_: configs/b2/b2_base.yaml
+name: b2_m2_wce
+loss:
+  class_weights: sqrt_inv
