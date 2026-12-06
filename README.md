@@ -232,7 +232,45 @@ To be added: ROI stitching.
 
 Baselines: see [Initial results](#initial-results-validation).
 
-To be added: Validation scores for the modifications, and Test scores for the final model and the control.
+### B2 modifications (Validation)
+
+We applied M1–M3 to B2 (DeepLabV3+ R34) one change at a time, then combined the changes that helped. Configs: [configs/b2/](configs/b2/).
+
+Setup: same as the baselines, except training ran on a CUDA GPU (Quadro RTX 4000) with fp16 mixed precision. We reran B2 under these settings as the reference, `b2_base`. Its best mIoU over three seeds is 0.433 ± 0.015, close to the 0.437 measured on Apple MPS.
+
+The main score is **stable mIoU**: the mean Validation mIoU over the last 2 of 10 epochs. The best epoch is the luckiest of 10 noisy values, so it overstates the score. Values are mean ± std over seeds 42, 43 and 44. Δ is the difference to the three-seed mean of `b2_base`. Per-class IoU is also the stable value.
+
+| Config | Change | Seeds | Stable mIoU | Δ | Best mIoU | IoU Other | IoU Invasive | IoU In situ | IoU Normal gland |
+|--------|--------|------:|------------:|--:|----------:|----------:|-------------:|------------:|-----------------:|
+| `b2_base` | none | 3 | 0.417 ± 0.012 | | 0.433 ± 0.015 | 0.773 | 0.554 | 0.086 | 0.255 |
+| `b2_m1_samp` | M1 class-aware sampling | 3 | 0.435 ± 0.016 | +0.018 | 0.456 ± 0.018 | 0.762 | 0.551 | 0.082 | 0.345 |
+| `b2_m3_hed` | M3 HED + colour augmentation | 3 | 0.451 ± 0.021 | +0.034 | 0.454 ± 0.021 | 0.777 | 0.579 | 0.111 | 0.335 |
+| `b2_m13_samp_hed` | M1 + M3 | 3 | 0.459 ± 0.007 | +0.042 | 0.481 ± 0.011 | 0.767 | 0.563 | 0.099 | 0.406 |
+| `b2_m13_dice` | M1 + M3 + M2 CE + Dice | 3 | 0.461 ± 0.006 | +0.044 | 0.472 ± 0.009 | 0.769 | 0.574 | 0.105 | 0.396 |
+| `b2_m2_dice` | M2 CE + Dice | 1 | 0.422 | +0.005 | 0.442 | 0.769 | 0.578 | 0.107 | 0.235 |
+| `b2_m2_lovasz` | M2 CE + Lovász | 1 | 0.412 | −0.005 | 0.447 | 0.774 | 0.539 | 0.078 | 0.258 |
+| `b2_m2_wce` | M2 weighted CE | 1 | 0.416 | −0.002 | 0.427 | 0.747 | 0.546 | 0.086 | 0.283 |
+
+Findings:
+
+- **We recommend M1 + M3 as the B2 recipe.** It raises stable mIoU by 0.042, and each of its three seeds beats every `b2_base` seed. Adding Dice (`b2_m13_dice`) changes stable mIoU by only +0.002, well within noise, so we keep the simpler recipe.
+- **M3 helps on its own (+0.034). M1 alone does not clearly help (+0.018).** On seed 42 alone, M1 looked like +0.048; seeds 43 and 44 did not confirm it (C4).
+- **The gain is in Normal gland**: stable IoU goes from 0.25 to 0.41. At the best epoch it improves on all three sources. On TCGA it nearly doubles (0.17 to 0.31), which supports C3. The cost is Invasive tumor on TCGA (0.62 to 0.55).
+- **In situ does not improve** (0.09 to 0.10). At the best epoch, M1 + M3 still labels half of the In situ pixels as Invasive tumor and gets only a quarter right (C2).
+- **The M2 losses alone** are within noise on seed 42. We did not run more seeds for them.
+- **TTA** (8 flips and rotations) changes mIoU by −0.008 to +0.008 per seed, so we do not use it.
+- **Validation has only 29 patients.** The patient-bootstrap 95% intervals overlap (`b2_base` about 0.35–0.51, M1 + M3 about 0.41–0.54). The gain is consistent across seeds, but its size on new patients is uncertain.
+
+Reproduce (about 10 minutes per run on a Quadro RTX 4000):
+
+```bash
+./scripts/run_b2.sh                     # every config in configs/b2/ with seed 42
+SEEDS="43 44" ./scripts/run_b2.sh configs/b2/b2_base.yaml configs/b2/b2_m13_samp_hed.yaml
+python scripts/compare_seeds.py b2_ --ref b2_base
+python scripts/predict.py --run b2_m13_samp_hed_sd42 --split validation --mode tta
+```
+
+To be added: Validation scores for the other modifications, and Test scores for the final model and the control.
 
 ## References
 
