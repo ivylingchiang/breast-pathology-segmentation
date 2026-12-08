@@ -83,7 +83,7 @@ Shared setup:
 | Optimizer | AdamW, lr 3e-4, weight decay 1e-4 |
 | Schedule | 200-step linear warmup, then cosine decay to 0; 10 epochs, batch size 8 |
 | Model selection | Best Validation mIoU over epochs |
-| Metrics | Per-class IoU and Dice from a confusion matrix summed over the whole split, 255 excluded; mIoU is the main score |
+| Metrics | Per-class IoU and Dice from a confusion matrix summed over the whole split, 255 excluded; mIoU is the main score (see [Evaluation protocol](#evaluation-protocol)) |
 | Seed | 42 (one run per baseline) |
 | Hardware | Apple Silicon (PyTorch MPS); 26 min for B1 and B2, 46 min for B3 |
 
@@ -102,6 +102,26 @@ Baselines deliberately skip class balancing and color augmentation, so each plan
 - **In situ is the hardest class (C2).** Even B3 labels 58% of In situ pixels as Invasive tumor and gets only 20% right.
 - **B1 never predicts Normal gland.** B2 and B3 use the same loss and data and do predict it, so the architecture matters, not only the class imbalance.
 - **Scores are noisy (C4).** B3's mIoU moves by 0.02–0.03 between neighboring epochs, and only one seed was run. The B2–B3 gap (0.05) needs more seeds to confirm. The gap to B1 is clearly larger than the noise.
+
+## Evaluation protocol
+
+Definitions, the survey of alternative metrics, and the reasons for each choice: [docs/evaluation.md](docs/evaluation.md).
+
+- **Primary metric: mIoU over the 4 classes, pooled over the split** (one confusion matrix, 255 excluded). It gives the rare classes equal weight and, unlike a per-patch average, needs no rule for classes absent from a patch. Only mIoU is used to choose.
+- **Complementary metrics** cover what pooled mIoU misses:
+  - per-class precision and recall;
+  - tumour-vs-rest Dice and the In situ→Invasive rate, which separate "tumour missed" from "wrong subtype";
+  - per-ROI, worst-10% ROI and per-patient mIoU, where every case counts once;
+  - boundary F1 within 16 px;
+  - lesion-level F1 for In situ and Normal gland;
+  - per-source mIoU.
+- **Uncertainty.** Patient bootstrap 95% CI for every score; paired patient bootstrap for the difference between two models.
+- **Control.** The B3 recipe trained with seeds 42–44 on the GPU machine (`t1_sf2_r0_sd42`–`44`).
+- **When a difference counts.** Between 3-seed means, Δ ≥ 0.0134 (seed noise σ = 0.0164). For the final model against the control, the paired-bootstrap 95% CI of ΔmIoU must exclude 0. The full step-by-step rule, and where the pipeline applies it, is in [Section 5.4](docs/evaluation.md#54-deciding-that-one-model-is-better).
+- **Metric reference.** The formula, unit, direction (higher or lower is better) and output key of every metric are in [Section 8](docs/evaluation.md#8-metric-reference-formulas-units-and-keys). All scores are fractions from 0 to 1, not percentages. `scripts/evaluate.py` computes all of them. It gives every score a patient-bootstrap CI and every difference a paired-bootstrap CI, including the per-ROI, per-patient, boundary and lesion metrics.
+- **Test.** Once per model, on a list fixed before any Test run (the final model and the control). Nothing changes after Test.
+
+Pixel accuracy, kappa and per-patch averages are reported only for comparison with other groups.
 
 ## Planned modifications
 
@@ -127,7 +147,7 @@ Order: run the three baselines, then M1–M3 (cheap and independent), then M4 or
 ├── scripts/     # Entry points: train, predict, evaluate, stitch ROIs, analysis
 ├── src/         # Library code: datasets, models, losses, metrics
 ├── notebooks/   # Exploratory notebooks only; final code goes in src/ and scripts/
-├── docs/        # Dataset statistics and figures
+├── docs/        # Dataset statistics, figures, evaluation protocol
 ├── report/      # LaTeX report (arXiv style)
 ├── data/        # Dataset (not tracked)
 ├── outputs/     # Predictions, logs (not tracked)
@@ -173,13 +193,21 @@ Predict and score a split. Metrics (overall, per source, patient-bootstrap 95% C
 python scripts/predict.py --weights weights/b1_unet_r34/best.pt --split validation --mode tta --save-png
 ```
 
-Compare runs:
+Compare runs (training scores; add `--mode tta` for `predict.py` scores):
 
 ```bash
-python scripts/compare.py b1_unet_r34 b2_deeplabv3plus_r34 b3_segformer_mitb2 --split validation
+python scripts/compare.py b1_unet_r34 b2_deeplabv3plus_r34 b3_segformer_mitb2
 ```
 
-Run `--split test` only once, on the final model. Both `predict.py` and `ensemble.py` refuse Test unless `--final` is given.
+Full metric panel, with a paired comparison against the control ([docs/evaluation.md](docs/evaluation.md)). Boundary and lesion metrics need `opencv-python-headless` from `requirements-gpu.txt`:
+
+```bash
+python scripts/check_metrics.py         # sanity checks on synthetic cases
+python scripts/evaluate.py outputs/final w_pfm_e6_lr5e-05_base_sd42:tta \
+    --baseline t1_sf2_r0_sd42:best t1_sf2_r0_sd43:best t1_sf2_r0_sd44:best
+```
+
+Run Test once per model, on a list fixed before any Test run (the final model and the control). `predict.py`, `ensemble.py` and `evaluate.py` refuse Test unless `--final` is given.
 
 ### SOTA experiments (unattended GPU run)
 
@@ -204,7 +232,7 @@ To be added: ROI stitching.
 
 Baselines: see [Initial results](#initial-results-validation).
 
-To be added: Validation scores for the modifications, and Test scores for the final model.
+To be added: Validation scores for the modifications, and Test scores for the final model and the control.
 
 ## References
 
