@@ -244,7 +244,30 @@ The analysis suggests the following design choices, which we test in Section~\re
 \label{sec:exp}
 
 \subsection{Evaluation metrics}
-\todo{Define per-class IoU and Dice, mean IoU, and the confusion matrix. Explain why we accumulate true positives, false positives, and false negatives over the whole split instead of averaging per patch, and that pixels labeled 255 are excluded.}
+\label{sec:metrics}
+
+We chose the metrics from the properties of the task, following the recommendations of Metrics Reloaded~\cite{maierhein2024metrics,reinke2024pitfalls}: severe class imbalance, a clinically important distinction between two similar classes (In situ and Invasive), rare classes that come from few patients and regions, three data sources, and coarse polygon annotations. The full protocol and the survey of alternatives are in \texttt{docs/evaluation.md}; the code is \texttt{src/evaluation.py}.
+
+\paragraph{Primary metric.} For each class $c$ we sum true positives $\mathrm{TP}_c$, false positives $\mathrm{FP}_c$, and false negatives $\mathrm{FN}_c$ over every valid pixel of the split, that is, over one confusion matrix. Pixels labeled 255 are excluded. Then
+\begin{equation}
+  \mathrm{IoU}_c = \frac{\mathrm{TP}_c}{\mathrm{TP}_c+\mathrm{FP}_c+\mathrm{FN}_c}, \qquad
+  \mathrm{Dice}_c = \frac{2\,\mathrm{TP}_c}{2\,\mathrm{TP}_c+\mathrm{FP}_c+\mathrm{FN}_c}, \qquad
+  \mathrm{mIoU} = \frac{1}{4}\sum_{c=0}^{3}\mathrm{IoU}_c .
+\end{equation}
+mIoU is the only score we use to choose between models. It gives the four classes equal weight, so the rare classes count as much as Other; pixel accuracy does not (our final ensemble reaches 85.5\% pixel accuracy with an In situ IoU of 0.19). We pool over the split instead of averaging per patch because most patches lack the rare classes: a per-patch average must decide how to score an absent class, and that choice alone moves our ensemble's Validation score from 0.58 to 0.83. Unlike recall, IoU cannot be raised by predicting a rare class everywhere. Dice orders models the same way per class ($\mathrm{Dice}=2\,\mathrm{IoU}/(1+\mathrm{IoU})$), so we report it only for comparability.
+
+\paragraph{Complementary metrics.} Pooled mIoU weighs every pixel of a class equally, so large regions and large ROIs dominate. It changes little when a small region is missed or an outline is wrong~\cite{cheng2021boundary}, and it does not show the type of error. We therefore also report:
+\begin{itemize}[nosep]
+  \item per-class precision and recall, and the confusion matrix;
+  \item tumor-vs-rest Dice (Invasive and In situ merged), a 3-class mIoU with In situ merged into tumor, and the share of true In situ pixels labeled Invasive. These separate ``tumor missed'' from ``wrong subtype'';
+  \item mIoU averaged per ROI and per patient, and over the worst 10\% of ROIs~\cite{csurka2013good,wang2023finegrained}. Each case counts once, regardless of its size;
+  \item boundary F1 on ROIs stitched from the patch predictions. Predicted and true class edges count as matched within 16 pixels (about 8\,$\mu$m), which allows for the coarse annotations;
+  \item lesion-level recall, precision, and F1 for In situ and Normal gland. A lesion is a connected region of at least 1{,}000 pixels; it is detected when at least half of it is predicted as its class;
+  \item mIoU per data source.
+\end{itemize}
+Pixel accuracy, Cohen's kappa, and per-patch averages are reported only for comparison with other work.
+
+\paragraph{Uncertainty and comparisons.} Patients are the independent unit, so we compute 95\% confidence intervals by resampling patients with replacement (1{,}000 resamples). The control is the B3 recipe trained with three seeds; their standard deviation, $\sigma=0.0164$ mIoU, measures training noise. A recipe change counts as a gain when the difference between two 3-seed means is at least $\max(0.01,\sigma\sqrt{2/3})=0.0134$. For the final model against the control we use a paired patient bootstrap: both are scored on the same resampled patients, and the gain counts when the 95\% interval of $\Delta$mIoU excludes 0. Every choice, including ensemble members and class biases, uses Validation only. Scores of the chosen model on Validation are therefore optimistic. The final model and the control are evaluated once on Test, on a list fixed in advance.
 
 \subsection{Implementation details}
 \todo{Hardware, software versions, random seeds, pretrained weights and their sources.}
