@@ -1,0 +1,24 @@
+_base_: configs/base/sf2.yaml
+data:
+  aug:
+    hed: true
+    color: true
+    geo: true
+  sampler: class_aware
+loss:
+  lovasz: 1.0
+  label_smoothing: 0.05
+train:
+  ema: 0.999
+  epochs: 50
+  lr: 0.0001
+model: {}
+kd:
+  soft_labels: outputs/t7_softlabels/train_probs.npy
+  alpha: 0.5
+  T: 2.0
+  on_ignored_tissue: true
+name: t7_sf2_kd_sd42
+stage: 7
+priority: P1
+seed: 42

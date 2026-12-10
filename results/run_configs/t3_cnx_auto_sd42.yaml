@@ -1,0 +1,13 @@
+_base_: configs/base/cnx.yaml
+data:
+  aug: {}
+loss:
+  lovasz: 1.0
+train:
+  ema: 0.999
+  lr: 5.0e-05
+model: {}
+name: t3_cnx_auto_sd42
+stage: 3
+priority: P0
+seed: 42

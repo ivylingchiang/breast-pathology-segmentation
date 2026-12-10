@@ -1,0 +1,13 @@
+_base_: configs/base/cnx.yaml
+data:
+  aug: {}
+loss:
+  class_weights: sqrt_inv
+train:
+  ema: 0.999
+  lr: 5.0e-05
+model: {}
+name: t2_cnx_wce_sd42
+stage: 2
+priority: P0
+seed: 42

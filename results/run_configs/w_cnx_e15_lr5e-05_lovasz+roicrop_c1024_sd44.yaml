@@ -1,0 +1,21 @@
+_base_: configs/base/cnx.yaml
+data:
+  aug: {}
+  source: roi_crop
+  roi_crop_mix:
+    uniform: 1.0
+  crop: 1024
+  epoch_len: 1792
+loss:
+  lovasz: 1.0
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 15
+  save_final: true
+  batch_size: 8
+model: {}
+name: w_cnx_e15_lr5e-05_lovasz+roicrop_c1024_sd44
+stage: 12
+priority: P0
+seed: 44

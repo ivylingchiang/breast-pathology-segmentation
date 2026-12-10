@@ -1,0 +1,14 @@
+_base_: configs/base/pfm.yaml
+data:
+  aug: {}
+loss: {}
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true
+model: {}
+name: w_pfm_e6_lr5e-05_base_sd46
+stage: 13
+priority: P0
+seed: 46

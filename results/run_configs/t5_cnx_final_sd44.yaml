@@ -1,0 +1,14 @@
+_base_: configs/base/cnx.yaml
+data:
+  aug: {}
+loss:
+  lovasz: 1.0
+train:
+  ema: 0.999
+  epochs: 75
+  lr: 5.0e-05
+model: {}
+name: t5_cnx_final_sd44
+stage: 5
+priority: P0
+seed: 44

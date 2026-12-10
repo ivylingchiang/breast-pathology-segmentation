@@ -1,0 +1,21 @@
+_base_: configs/base/cnx.yaml
+data:
+  aug:
+    hed: true
+    color: true
+    geo: true
+  source: roi_crop
+  roi_crop_mix:
+    uniform: 0.5
+    insitu: 0.25
+    normal: 0.25
+loss:
+  label_smoothing: 0.05
+train:
+  ema: 0.999
+  lr: 5.0e-05
+model: {}
+name: t3_cnx_full-lovasz_sd43
+stage: 3
+priority: P2
+seed: 43

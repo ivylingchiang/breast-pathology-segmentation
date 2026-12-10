@@ -1,0 +1,18 @@
+_base_: configs/base/pfm.yaml
+data:
+  aug: {}
+  source: roi_crop
+  roi_crop_mix:
+    uniform: 1.0
+  scale: 0.5
+loss: {}
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true
+model: {}
+name: w_pfm_e6_lr5e-05_roicrop_s0.5_sd44
+stage: 20
+priority: P0
+seed: 44

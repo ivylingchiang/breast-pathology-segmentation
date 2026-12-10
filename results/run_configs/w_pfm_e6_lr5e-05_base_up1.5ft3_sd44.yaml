@@ -1,0 +1,20 @@
+_base_: configs/base/pfm.yaml
+data:
+  aug: {}
+  scale: 1.5
+  crop: 768
+loss: {}
+train:
+  ema: 0.999
+  lr: 2.5e-05
+  epochs: 3
+  save_final: true
+  warmup_epochs: 0.5
+  batch_size: 8
+  grad_accum: 2
+model: {}
+name: w_pfm_e6_lr5e-05_base_up1.5ft3_sd44
+stage: 21
+priority: P0
+seed: 44
+init_from: weights/w_pfm_e6_lr5e-05_base_sd44/final.pt

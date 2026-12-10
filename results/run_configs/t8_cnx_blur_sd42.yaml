@@ -1,0 +1,14 @@
+_base_: configs/base/cnx.yaml
+data:
+  aug:
+    blur: true
+loss:
+  lovasz: 1.0
+train:
+  ema: 0.999
+  lr: 5.0e-05
+model: {}
+name: t8_cnx_blur_sd42
+stage: 8
+priority: P2
+seed: 42

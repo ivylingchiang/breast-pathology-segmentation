@@ -1,0 +1,20 @@
+_base_: configs/base/cnx.yaml
+data:
+  aug:
+    hed: true
+    color: true
+    geo: true
+  source: roi_crop
+  roi_crop_mix:
+    uniform: 1.0
+loss:
+  lovasz: 1.0
+  label_smoothing: 0.05
+train:
+  ema: 0.999
+  lr: 5.0e-05
+model: {}
+name: t3_cnx_full-samp_sd42
+stage: 3
+priority: P0
+seed: 42

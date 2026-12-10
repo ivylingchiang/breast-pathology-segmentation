@@ -1,0 +1,5 @@
+_base_: configs/b3_segformer_mitb2.yaml
+name: t1_sf2_r0_sd43
+stage: 1
+priority: P0
+seed: 43

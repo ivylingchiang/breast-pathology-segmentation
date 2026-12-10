@@ -1,0 +1,19 @@
+_base_: configs/base/pfm.yaml
+data:
+  aug:
+    hed: true
+    color: true
+    geo: true
+  sampler: class_aware
+loss:
+  lovasz: 1.0
+  label_smoothing: 0.05
+train:
+  ema: 0.999
+  lr: 5.0e-05
+model:
+  adapter: true
+name: t3_pfm_full-roicrop_sd42
+stage: 3
+priority: P2
+seed: 42

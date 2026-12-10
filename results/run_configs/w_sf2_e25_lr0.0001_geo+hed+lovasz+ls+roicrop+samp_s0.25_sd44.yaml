@@ -1,0 +1,26 @@
+_base_: configs/base/sf2.yaml
+data:
+  aug:
+    hed: true
+    color: true
+    geo: true
+  source: roi_crop
+  roi_crop_mix:
+    uniform: 0.5
+    insitu: 0.25
+    normal: 0.25
+  scale: 0.25
+  crop: 384
+loss:
+  lovasz: 1.0
+  label_smoothing: 0.05
+train:
+  ema: 0.999
+  lr: 0.0001
+  epochs: 25
+  save_final: true
+model: {}
+name: w_sf2_e25_lr0.0001_geo+hed+lovasz+ls+roicrop+samp_s0.25_sd44
+stage: 20
+priority: P0
+seed: 44
