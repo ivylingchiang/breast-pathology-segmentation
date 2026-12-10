@@ -9,7 +9,29 @@ import segmentation_models_pytorch as smp
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .data import NUM_CLASSES
+from .data import NUM_CLASSES, scaled_size
+
+
+class ScaledModel(nn.Module):
+    """For a model trained at data.scale != 1: resize the native-resolution input by `scale`,
+    run the model, and resize the logits back to the input size. Used for evaluation and
+    inference only; checkpoints hold the inner model."""
+
+    def __init__(self, model, scale):
+        super().__init__()
+        self.model, self.scale = model, scale
+
+    def forward(self, x):
+        h, w = x.shape[-2:]
+        size = (scaled_size(h, self.scale), scaled_size(w, self.scale))
+        y = F.interpolate(x, size=size, mode="bilinear", align_corners=False, antialias=self.scale < 1)
+        return F.interpolate(self.model(y), size=(h, w), mode="bilinear", align_corners=False)
+
+
+def with_scale(model, cfg):
+    """The model as evaluation and inference should call it (wrapped when data.scale != 1)."""
+    scale = cfg["data"].get("scale", 1.0)
+    return ScaledModel(model, scale) if scale != 1 else model
 
 
 class _MpsSafeAdaptiveAvgPool2d(nn.AdaptiveAvgPool2d):
@@ -59,7 +81,8 @@ def build_model(cfg, pretrained=True):
         return _mps_fixes(PFMSegmenter(
             backbone=m["backbone"], layers=m["layers"], num_classes=NUM_CLASSES,
             pretrained=pretrained and m.get("pretrained", True), adapter=m["adapter"],
-            grad_checkpointing=m["grad_checkpointing"]))
+            grad_checkpointing=m["grad_checkpointing"], drop_path=m.get("drop_path", 0.0),
+            freeze_blocks=m.get("freeze_blocks", 0)))
     model = smp.create_model(
         arch=m["arch"],
         encoder_name=m["encoder"],

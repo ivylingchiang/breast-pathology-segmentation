@@ -11,9 +11,10 @@ Outputs (outputs/<name>/, or outputs/_smoke/<name>/ with --smoke):
     best_metrics.json  Validation metrics of the best epoch (by mIoU)
     patch_cm_best.npz  per-patch confusion matrices at the best epoch
     summary.json       written last; its presence marks the run as finished
-Weights: weights/<name>/best.pt (EMA weights if EMA is on, fp16). While the
-run is in progress, weights/<name>/last.pt holds the full training state, and
-restarting the same command resumes from it.
+Weights: weights/<name>/best.pt (EMA weights if EMA is on, fp16). With
+train.save_final, weights/<name>/final.pt holds the last epoch's weights in the
+same format. While the run is in progress, weights/<name>/last.pt holds the
+full training state, and restarting the same command resumes from it.
 
 Exit codes: 0 ok, 3 out of memory, 4 loss NaN/inf for 20 steps in a row, 1 other.
 
@@ -45,7 +46,7 @@ from src.data import (IGNORE_INDEX, PatchDataset, RoiCropDataset, class_aware_we
                       class_freq)
 from src.losses import build_loss  # noqa: E402
 from src.metrics import batch_confusion, format_metrics, metrics_from_cm  # noqa: E402
-from src.models import build_model, param_groups  # noqa: E402
+from src.models import build_model, param_groups, with_scale  # noqa: E402
 
 EXIT_OOM, EXIT_NAN = 3, 4
 
@@ -157,9 +158,11 @@ def build_train_set(cfg, data_root):
         if kd:
             raise ValueError("kd works with data.source=patches only")
         return RoiCropDataset(data_root, "train", crop=d["crop"], mix=d["roi_crop_mix"],
-                              epoch_len=d["epoch_len"], aug_cfg=d["aug"])
+                              epoch_len=d["epoch_len"], aug_cfg=d["aug"], scale=d["scale"])
+    if d["scale"] < 1:
+        raise ValueError("data.scale < 1 needs data.source=roi_crop (a 512 px patch has no wider view)")
     soft = (ROOT / kd["soft_labels"]) if kd else None
-    return PatchDataset(data_root, "train", augment=True, aug_cfg=d["aug"], soft_labels=soft)
+    return PatchDataset(data_root, "train", augment=True, aug_cfg=d["aug"], soft_labels=soft, scale=d["scale"])
 
 
 def main():
@@ -340,7 +343,8 @@ def main():
         if epoch % eval_every == 0 or epoch == t["epochs"]:
             eval_model = ema.module if ema is not None else model
             t1 = time.time()
-            metrics, cms, ids = evaluate(eval_model, val_loader, device, autocast, channels_last,
+            # Validation patches stay at 512 native px; with data.scale != 1 the model input is resized.
+            metrics, cms, ids = evaluate(with_scale(eval_model, cfg), val_loader, device, autocast, channels_last,
                                          args.max_val_batches)
             row["eval_sec"] = round(time.time() - t1, 1)
             row.update({k: v for k, v in metrics.items() if k != "confusion_matrix"})
@@ -375,6 +379,12 @@ def main():
             "state": state, "config": cfg,
         }, last_path)
 
+    if t.get("save_final"):
+        # Last epoch's weights; also right after a resume that found every epoch done.
+        final_model = ema.module if ema is not None else model
+        atomic_save({"model": half_state_dict(final_model), "config": cfg, "epoch": state["epoch"],
+                     "ema": ema is not None}, w_dir / "final.pt")
+
     evals = [r for r in state["history"] if "mIoU" in r]
     k = max(1, math.ceil(0.2 * len(evals)))
     tail = evals[-k:]
@@ -384,6 +394,7 @@ def main():
         "last_mIoU": evals[-1]["mIoU"] if evals else None,
         "stable_mIoU": float(np.mean([r["mIoU"] for r in tail])) if tail else None,
         **{f"stable_IoU_{c}": float(np.mean([r[f"IoU_{c}"] for r in tail])) for c in range(4) if tail},
+        "final_weights": bool(t.get("save_final")),
         "epochs": t["epochs"], "sec_per_epoch": float(np.mean([r["train_sec"] for r in state["history"]])),
         "train_minutes": round((time.time() - start) / 60, 1),
         "peak_mem_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if device.type == "cuda" else None,

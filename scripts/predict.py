@@ -12,7 +12,8 @@ Writes (in outputs/<name>/):
     pred_<split>_<mode>/<id>.png  512x512 single-channel PNG               [--save-png]
         Valid pixels hold 0/1/2/3; pixels outside the provided valid mask are 255.
 
-Test is protected: --split test needs --final. Run it once, on the final model.
+Test is protected: --split test needs --final. Run it once per model on the fixed Test list
+(the final model and the control; docs/evaluation.md, Section 5.5).
 """
 import argparse
 import json
@@ -38,8 +39,9 @@ def guard_test(split, final):
 def main():
     parser = argparse.ArgumentParser()
     src = parser.add_mutually_exclusive_group(required=True)
-    src.add_argument("--run", help="run name; loads weights/<run>/best.pt")
+    src.add_argument("--run", help="run name; loads weights/<run>/<--ckpt>.pt")
     src.add_argument("--weights")
+    parser.add_argument("--ckpt", default="best", choices=["best", "final"], help="with --run: which weights")
     parser.add_argument("--split", default="validation", choices=["train", "validation", "test"])
     parser.add_argument("--mode", default="plain", choices=["plain", "tta", "slide", "tta_slide"])
     parser.add_argument("--batch-size", type=int, default=8)
@@ -51,7 +53,7 @@ def main():
     args = parser.parse_args()
     guard_test(args.split, args.final)
 
-    weights = Path(args.weights) if args.weights else ROOT / "weights" / args.run / "best.pt"
+    weights = Path(args.weights) if args.weights else ROOT / "weights" / args.run / f"{args.ckpt}.pt"
     device = pick_device()
     model, cfg = load_checkpoint(weights, device)
     name = cfg["name"]

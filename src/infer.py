@@ -22,7 +22,7 @@ from .config import from_dict
 from .data import (IGNORE_INDEX, NUM_CLASSES, PATCH, PatchDataset, crop_with_pad, load_manifest, normalize,
                    read_ids, roi_paths)
 from .metrics import batch_confusion, metrics_from_cm
-from .models import build_model
+from .models import build_model, with_scale
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,7 +36,8 @@ def load_checkpoint(path, device):
     cfg = from_dict(ckpt["config"])
     model = build_model(cfg, pretrained=False)
     model.load_state_dict({k: v.float() if v.is_floating_point() else v for k, v in ckpt["model"].items()})
-    return model.to(device).eval(), cfg
+    # data.scale != 1: the model takes native-resolution input and resizes it itself.
+    return with_scale(model, cfg).to(device).eval(), cfg
 
 
 def autocast_for(device):
@@ -150,7 +151,9 @@ def predict_split(model, cfg, split, device, mode="plain", batch_size=8, limit=N
     out = torch.zeros((n, NUM_CLASSES, PATCH, PATCH), dtype=torch.uint8)
     tta = "tta" in mode
     if "slide" in mode:
-        gen = predict_slide(model, data_root, split, device, crop=max(cfg["data"]["crop"], 1024), tta=tta,
+        # Windows of at least 1024 model pixels; at data.scale s they cover 1024 / s native pixels.
+        crop = int(round(max(cfg["data"]["crop"], 1024) / cfg["data"].get("scale", 1.0)))
+        gen = predict_slide(model, data_root, split, device, crop=crop, tta=tta,
                             batch_size=max(1, batch_size // 2), max_rois=2 if limit else None)
     else:
         gen = predict_patches(model, data_root, split, device, tta=tta, batch_size=batch_size)

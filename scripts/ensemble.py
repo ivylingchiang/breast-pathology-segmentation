@@ -132,7 +132,8 @@ def build(args):
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    spec = {"members": [{"run": m.split(":")[0], "mode": m.split(":")[1]} for m in members],
+    spec = {"members": [{"run": m.split(":")[0], "mode": m.split(":")[1],
+                         "weights": weights_file(args.root, *m.split(":"))} for m in members],
             "bias": [float(b) for b in bias],
             "fitted_bias": fitted_bias,
             "bias_kept": bias_kept,
@@ -149,6 +150,16 @@ def build(args):
           f"± {spec['honest_bias_gain']['std']:.4f} | {time.time() - t0:.0f}s")
 
 
+def weights_file(root, run, mode):
+    """File name of the weights the saved Validation probabilities came from (best.pt or final.pt)."""
+    p = Path(root) / run / f"metrics_validation_{mode}.json"
+    if p.exists():
+        w = json.loads(p.read_text()).get("weights")
+        if w:
+            return Path(w).name
+    return "best.pt"
+
+
 def member_probs(member, split, root, weights_root):
     path = Path(root) / member["run"] / f"probs_{split}_{member['mode']}.npy"
     if path.exists():
@@ -156,7 +167,7 @@ def member_probs(member, split, root, weights_root):
     from train import pick_device
 
     device = pick_device()
-    model, cfg = load_checkpoint(Path(weights_root) / member["run"] / "best.pt", device)
+    model, cfg = load_checkpoint(Path(weights_root) / member["run"] / member.get("weights", "best.pt"), device)
     return predict_split(model, cfg, split, device, member["mode"])
 
 

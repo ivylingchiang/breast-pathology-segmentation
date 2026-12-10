@@ -30,10 +30,14 @@ DEFAULTS = {
         "layers": [5, 11, 17, 23],
         "adapter": False,
         "grad_checkpointing": False,
+        "drop_path": 0.0,            # stochastic depth rate of the ViT blocks
+        "freeze_blocks": 0,          # freeze the patch embedding and the first N ViT blocks
     },
     "data": {
         "source": "patches",         # patches | roi_crop
         "crop": 512,
+        "scale": 1.0,                # model input resolution / native (0.5: half resolution, twice the field
+                                     # of view per pixel); crop is in model pixels. Inference resizes to match.
         "epoch_len": None,           # roi_crop: samples per epoch (default = #train patches)
         "roi_crop_mix": {"uniform": 0.5, "insitu": 0.25, "normal": 0.25},
         "sampler": "uniform",        # uniform | class_aware
@@ -65,6 +69,7 @@ DEFAULTS = {
         "amp": "off",                # off | bf16 | fp16 (CUDA only)
         "ema": None,                 # e.g. 0.999
         "eval_every": 1,
+        "save_final": False,         # also keep the last epoch's weights as weights/<name>/final.pt
         "num_workers": 6,
         "channels_last": False,
     },

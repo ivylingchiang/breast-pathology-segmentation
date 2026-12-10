@@ -3,6 +3,8 @@
 # Safe to call again: finished runs are skipped and unfinished ones resume.
 #
 #   DEADLINE="2026-12-11 12:00" ALLOW_ROI_CONTEXT=0 GPUS=0 ./scripts/run_all.sh
+#   PLAN=w2 DEADLINE=... ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh    # week 2 (scripts/plan_w2.py)
+#   PLAN=w3 DEADLINE=... ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh    # week 3 (scripts/plan_w3.py)
 #
 # Add to crontab so it restarts after a reboot:
 #   @reboot cd /path/to/FinalProject && ./scripts/run_all.sh
@@ -11,6 +13,7 @@ cd "$(dirname "$0")/.."
 
 DEADLINE="${DEADLINE:-2026-12-11 12:00}"
 ALLOW_ROI_CONTEXT="${ALLOW_ROI_CONTEXT:-0}"
+PLAN="${PLAN:-w1}"
 GPUS="${GPUS:-}"
 mkdir -p outputs/logs
 
@@ -24,7 +27,7 @@ GPU_ARG=""
 
 tmux new-session -d -s exp "\
   source .venv/bin/activate && \
-  export HF_HUB_OFFLINE=1 ALLOW_ROI_CONTEXT=$ALLOW_ROI_CONTEXT && \
+  export HF_HUB_OFFLINE=1 ALLOW_ROI_CONTEXT=$ALLOW_ROI_CONTEXT PLAN=$PLAN && \
   python scripts/runner.py --deadline '$DEADLINE' $GPU_ARG 2>&1 | tee -a outputs/logs/runner.out; \
   echo 'runner exited'; sleep infinity"
 

@@ -64,6 +64,30 @@ def _rng():
     return np.random.default_rng(np.random.randint(0, 2**31 - 1))
 
 
+def scaled_size(n, scale):
+    """Side length in model pixels of n native pixels at data.scale (a multiple of 32)."""
+    return max(32, int(round(n * scale / 32)) * 32)
+
+
+def rescale(image, mask, extras, size):
+    """Resize a square sample to size x size: the image by area (down) or linear (up) interpolation,
+    the mask and tissue map by nearest neighbour, so labels keep their values."""
+    import cv2
+
+    if image.shape[0] == size and image.shape[1] == size:
+        return image, mask, extras
+    if "soft" in extras:
+        raise ValueError("data.scale != 1 does not support KD soft labels")
+    interp = cv2.INTER_AREA if size < image.shape[0] else cv2.INTER_LINEAR
+    image = cv2.resize(np.ascontiguousarray(image), (size, size), interpolation=interp)
+    mask = cv2.resize(np.ascontiguousarray(mask), (size, size), interpolation=cv2.INTER_NEAREST)
+    extras = dict(extras)
+    if "tissue" in extras:
+        extras["tissue"] = cv2.resize(np.ascontiguousarray(extras["tissue"]), (size, size),
+                                      interpolation=cv2.INTER_NEAREST)
+    return image, mask, extras
+
+
 def _to_sample(image, mask, sid, extras):
     out = {"image": normalize(image), "mask": torch.from_numpy(mask.astype(np.int64)), "id": sid}
     if "tissue" in extras:
@@ -78,13 +102,17 @@ class PatchDataset(Dataset):
 
     augment=True with aug_cfg=None keeps the baseline augmentation (D4 only).
     soft_labels: path to a (N, H, W, C) uint8 .npy aligned with the split's id list.
+    scale: resize every patch to scaled_size(512, scale) before augmentation (training only;
+    Validation is always read at 512 and the model input is resized instead, see ScaledModel).
     """
 
-    def __init__(self, data_root, split, augment=False, aug_cfg=None, soft_labels=None, return_tissue=False):
+    def __init__(self, data_root, split, augment=False, aug_cfg=None, soft_labels=None, return_tissue=False,
+                 scale=1.0):
         from .transforms import Augmenter
 
         self.data_root = Path(data_root)
         self.split = split
+        self.scale = scale
         self.ids = read_ids(data_root, split)
         self.augmenter = Augmenter(aug_cfg if aug_cfg is not None else {"d4": True}) if augment else None
         self.soft_path = soft_labels
@@ -134,6 +162,8 @@ class PatchDataset(Dataset):
             if self._soft is None:
                 self._soft = np.load(self.soft_path, mmap_mode="r")
             extras["soft"] = np.array(self._soft[idx])
+        if self.scale != 1:
+            image, mask, extras = rescale(image, mask, extras, scaled_size(PATCH, self.scale))
         if self.augmenter is not None:
             image, mask, extras = self.augmenter(image, mask, extras, _rng())
         return _to_sample(image, mask, self.ids[idx], extras)
@@ -189,14 +219,18 @@ class RoiCropDataset(Dataset):
     weighted by how many index points it has for that mode, then a point, and
     crops `crop` x `crop` around it with jitter. Outside the ROI the image is
     white and the mask 255, as in the course padding.
+
+    scale != 1: the crop covers crop / scale native pixels and is resized to
+    crop x crop (scale 0.5: a 512 px crop shows 1024 native pixels).
     """
 
-    def __init__(self, data_root, split="train", crop=512, mix=None, epoch_len=None, aug_cfg=None):
+    def __init__(self, data_root, split="train", crop=512, mix=None, epoch_len=None, aug_cfg=None, scale=1.0):
         from .transforms import Augmenter
 
         self.data_root = Path(data_root)
         self.split = split
         self.crop = crop
+        self.src = int(round(crop / scale))  # crop side in native pixels
         mix = mix or {"uniform": 1.0}
         self.modes = list(mix)
         p = np.array([mix[k] for k in self.modes], dtype=np.float64)
@@ -228,22 +262,25 @@ class RoiCropDataset(Dataset):
         rid = self.rois[rng.choice(len(self.rois), p=self.roi_w[mode])]
         pts = self.index[rid][mode]
         cy, cx = pts[rng.integers(len(pts))] * GRID + rng.integers(0, GRID, size=2)
-        j = self.crop // 4
-        y0 = int(cy - self.crop // 2 + rng.integers(-j, j + 1))
-        x0 = int(cx - self.crop // 2 + rng.integers(-j, j + 1))
+        src = self.src
+        j = src // 4
+        y0 = int(cy - src // 2 + rng.integers(-j, j + 1))
+        x0 = int(cx - src // 2 + rng.integers(-j, j + 1))
         img_arr, mask_arr = self.arrays(rid)
-        image = crop_with_pad(img_arr, y0, x0, self.crop, 255)
-        mask = crop_with_pad(mask_arr, y0, x0, self.crop, IGNORE_INDEX)
+        image = crop_with_pad(img_arr, y0, x0, src, 255)
+        mask = crop_with_pad(mask_arr, y0, x0, src, IGNORE_INDEX)
         extras = {"tissue": self._tissue(mask_arr.shape, y0, x0)}
+        if src != self.crop:
+            image, mask, extras = rescale(image, mask, extras, self.crop)
         if self.augmenter is not None:
             image, mask, extras = self.augmenter(image, mask, extras, rng)
         return _to_sample(image, mask, f"{rid}@{y0},{x0}", extras)
 
     def _tissue(self, shape, y0, x0):
-        t = np.zeros((self.crop, self.crop), dtype=np.uint8)
+        t = np.zeros((self.src, self.src), dtype=np.uint8)
         h, w = shape
         ys, xs = max(y0, 0), max(x0, 0)
-        ye, xe = min(y0 + self.crop, h), min(x0 + self.crop, w)
+        ye, xe = min(y0 + self.src, h), min(x0 + self.src, w)
         if ye > ys and xe > xs:
             t[ys - y0:ye - y0, xs - x0:xe - x0] = 1
         return t

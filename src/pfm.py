@@ -31,21 +31,25 @@ def _conv_bn_relu(cin, cout, k=3, s=1):
 
 
 class _HFViT(nn.Module):
-    def __init__(self, repo, pretrained, grad_ckpt):
+    def __init__(self, repo, pretrained, grad_ckpt, drop_path=0.0, reentrant=True):
         super().__init__()
         from transformers import AutoConfig, AutoModel
 
         # SDPA uses flash / memory-efficient attention on CUDA; eager attention
         # would materialise B x heads x N x N scores (N = 4096 tokens at 1024 px).
         if pretrained:
-            self.vit = AutoModel.from_pretrained(repo, attn_implementation="sdpa")
+            self.vit = AutoModel.from_pretrained(repo, attn_implementation="sdpa", drop_path_rate=drop_path)
         else:
-            self.vit = AutoModel.from_config(AutoConfig.from_pretrained(repo), attn_implementation="sdpa")
+            self.vit = AutoModel.from_config(AutoConfig.from_pretrained(repo, drop_path_rate=drop_path),
+                                             attn_implementation="sdpa")
         cfg = self.vit.config
         self.dim, self.depth, self.patch = cfg.hidden_size, cfg.num_hidden_layers, cfg.patch_size
         self.n_prefix = 1 + getattr(cfg, "num_register_tokens", 0)
         if grad_ckpt:
-            self.vit.gradient_checkpointing_enable()
+            # Reentrant checkpointing drops the gradients of a block whose input needs none, which is
+            # every block after a frozen one; the non-reentrant form does not.
+            self.vit.gradient_checkpointing_enable(
+                gradient_checkpointing_kwargs=None if reentrant else {"use_reentrant": False})
 
     def forward(self, x, layers):
         out = self.vit(pixel_values=x, output_hidden_states=True)
@@ -68,11 +72,11 @@ class _HFViT(nn.Module):
 
 
 class _TimmViT(nn.Module):
-    def __init__(self, name, pretrained, grad_ckpt):
+    def __init__(self, name, pretrained, grad_ckpt, drop_path=0.0, reentrant=True):
         super().__init__()
         import timm
 
-        kwargs = {"dynamic_img_size": True}
+        kwargs = {"dynamic_img_size": True, "drop_path_rate": drop_path}
         if "MahmoodLab/uni" in name.lower() or "mahmoodlab/uni" in name.lower():
             kwargs["init_values"] = 1e-5
         self.vit = timm.create_model(name, pretrained=pretrained, num_classes=0, **kwargs)
@@ -98,11 +102,16 @@ class _TimmViT(nn.Module):
 class PFMSegmenter(nn.Module):
     def __init__(self, backbone="hf:owkin/phikon-v2", layers=(5, 11, 17, 23), num_classes=4,
                  pretrained=True, adapter=False, grad_checkpointing=False, pyramid_dim=256,
-                 decoder_channels=256):
+                 decoder_channels=256, drop_path=0.0, freeze_blocks=0):
         super().__init__()
         kind, name = backbone.split(":", 1)
         cls = {"hf": _HFViT, "timm": _TimmViT}[kind]
-        self.encoder = cls(name, pretrained, grad_checkpointing)
+        self.encoder = cls(name, pretrained, grad_checkpointing, drop_path, reentrant=not freeze_blocks)
+        if freeze_blocks:
+            # Layer id 0 is the patch embedding, 1..depth the blocks, depth + 1 the final norm.
+            for pname, p in self.encoder.named_parameters():
+                if self.encoder.layer_id(pname, self.encoder.depth) <= freeze_blocks:
+                    p.requires_grad_(False)
         self.layers = list(layers)
         d, p = self.encoder.dim, pyramid_dim
 

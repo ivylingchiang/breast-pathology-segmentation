@@ -6,10 +6,12 @@ Usage:
     python scripts/runner.py --smoke                                   # every stage, a few batches each
     python scripts/runner.py --gpus 0,1 ...                            # one worker per GPU
 
-Order: all P0 runs stage by stage (1 -> 9), then P1, then P2, then the final
-ensemble (stage 9). Inside a stage, runs go in parallel over the GPUs; a stage
-finishes before the next starts, because the next one's automatic decisions
-read its results (scripts/plan.py).
+Order: all P0 runs stage by stage (1 -> 8), then P1, then P2, then the final
+ensemble (stage 9); with PLAN=w2, scripts/plan_w2.py's stages 10-16, then 17;
+with PLAN=w3, scripts/plan_w3.py's stages 20-21, then 22.
+Inside a stage, runs go in parallel over the GPUs; a stage finishes before the
+next starts, because the next one's automatic decisions read its results
+(scripts/plan.py).
 
 Safety:
 - A run is done when outputs/<run>/summary.json exists (train) or its marker
@@ -19,6 +21,8 @@ Safety:
   Exit 4 (NaN): retry once with half the LR. Other failures: retry once.
 - Timeout per run: 2 x estimate + 15 min.
 - A run that would end after the deadline is skipped (stage 9 gets the reserve).
+- A finished ensemble is copied to outputs/final; week 2's w2b only if its
+  Validation mIoU is not below w2a's, week 3's w3 only if not below outputs/final's.
 - ALLOW_ROI_CONTEXT=1 enables stage 4 and slide inference.
 - Never passes --split test.
 """
@@ -28,6 +32,7 @@ import json
 import logging
 import os
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -72,6 +77,15 @@ class Estimator:
         base = family.split("_infer_")[0]
         if base != family:
             return self.speed(base)
+        if family == "pfm_1024":
+            # Not benchmarked; at 512 px the adapter adds under 2%, so use the adapter's 1024 px speed.
+            return self.speed("pfm_adapter_1024")
+        m = re.fullmatch(r"(.+)_(\d+)", family)
+        if m and self.bench.get(m.group(1), {}).get("train_img_s"):
+            # Crop not benchmarked (week 3: 384, 768): the 512 px speed scaled by pixel count, 25% margin.
+            f = (512 / int(m.group(2))) ** 2 * 0.75
+            train_s, infer_s = self.speed(m.group(1))
+            return train_s * f, infer_s * f
         return DEFAULT_SPEED.get(family, DEFAULT_SPEED["cnx"])
 
     def loader(self, source):
@@ -88,7 +102,11 @@ class Estimator:
             sec = t["epochs"] * n / rate + evals * 764 / infer_s + 90
             return sec * 1.1 / 3600
         if fam == "ensemble":
-            return 0.25
+            # ~0.2 h for 20 candidates (week 1's ensembles); greedy selection grows with the count.
+            argv = run["argv"]
+            i = argv.index("--candidates") + 1 if "--candidates" in argv else len(argv)
+            n = next((j for j, a in enumerate(argv[i:]) if a.startswith("--")), len(argv) - i)
+            return 0.25 * max(1.0, n / 20)
         if fam == "softlabels":
             return 0.6
         base, mode = fam.split("_infer_")
@@ -226,11 +244,7 @@ class Runner:
                                   ended=time.strftime("%Y-%m-%d %H:%M:%S"))
                 log.info(f"done  {name} in {took:.2f} h")
                 if run.get("publish"):
-                    final = self.out_root / "final"
-                    if final.exists():
-                        shutil.rmtree(final)
-                    shutil.copytree(run["publish"], final)
-                    log.info(f"published {run['publish']} -> {final}")
+                    self.publish(run)
                 return
             self.state.update(name, status="failed", last_exit=code)
             log.warning(f"FAIL  {name} exit {code} (attempt {attempt}); see {logf}")
@@ -255,6 +269,27 @@ class Runner:
             else:
                 max_attempts = min(max_attempts, 2)
             st = self.state.get(name)
+
+    def publish(self, run):
+        """Copy a finished ensemble to outputs/final. With publish_unless_below, keep the current
+        final when that other ensemble scored higher on Validation."""
+        src, final = Path(run["publish"]), self.out_root / "final"
+
+        def miou(d):
+            p = Path(d) / "metrics_validation.json"
+            return json.loads(p.read_text())["mIoU"] if p.exists() else None
+
+        rival = run.get("publish_unless_below")
+        if rival:
+            new, old = miou(src), miou(rival)
+            if old is not None and (new is None or new < old):
+                log.info(f"not published {src.name}: Validation mIoU {new} below {Path(rival).name} {old:.4f}; "
+                         f"outputs/final unchanged")
+                return
+        if final.exists():
+            shutil.rmtree(final)
+        shutil.copytree(src, final)
+        log.info(f"published {src} -> {final}")
 
     def run_batch(self, runs):
         """Run a list of runs over the GPU pool; returns when all are handled."""
@@ -311,10 +346,11 @@ class Runner:
 
     def run(self):
         prios = PRIORITIES[: PRIORITIES.index(self.args.max_priority) + 1] + ["END"]
-        log.info(f"runner start: gpus {self.gpus}, deadline {self.deadline}, context {self.allow_context}, "
-                 f"smoke {self.smoke}, priorities {prios}")
+        main_stages, end_stages = plan.stage_order()
+        log.info(f"runner start: plan {plan.PLAN}, gpus {self.gpus}, deadline {self.deadline}, "
+                 f"context {self.allow_context}, smoke {self.smoke}, priorities {prios}")
         for prio in prios:
-            stages = [9] if prio == "END" else range(1, 9)
+            stages = end_stages if prio == "END" else main_stages
             for stage in stages:
                 for phase in (0, 1):
                     runs = [r for r in self.pending(stage, prio) if r.get("phase", 0) == phase]
@@ -339,7 +375,8 @@ class Runner:
     def prune_probs(self):
         keep = set(self.ctx.candidates(top=10, min_stage=3))
         for p in self.out_root.glob("*/probs_*.npy"):
-            if p.parent.name not in keep:
+            # Week-2 runs (w_*) keep theirs: the w2a/w2b ensembles choose among all of them.
+            if p.parent.name not in keep and not p.parent.name.startswith("w_"):
                 p.unlink()
 
     # -- dry run
@@ -349,8 +386,9 @@ class Runner:
         clock = now
         n_gpu = len(self.gpus)
         print(f"{'prio':4} {'stage':>5} {'run':34} {'family':22} {'est h':>6}  finishes (approx)")
+        main_stages, end_stages = plan.stage_order()
         for prio in PRIORITIES + ["END"]:
-            stages = [9] if prio == "END" else range(1, 9)
+            stages = end_stages if prio == "END" else main_stages
             for stage in stages:
                 runs = plan.stage_runs(stage, self.ctx)
                 for r in runs:
