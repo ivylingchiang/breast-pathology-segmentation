@@ -1,0 +1,11 @@
+Tiger
+.conda-final/
+.cache/
+runs/
+output/
+*.pt
+*.pth
+*.npy
+__pycache__/
+.pytest_cache/
+local_artifacts/

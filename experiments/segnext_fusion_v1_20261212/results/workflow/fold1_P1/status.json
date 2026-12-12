@@ -1,0 +1,5 @@
+{
+  "state": "complete",
+  "best_miou": null,
+  "reason": "fixed_epoch_no_validation"
+}

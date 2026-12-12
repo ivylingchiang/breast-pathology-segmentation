@@ -1,0 +1,4 @@
+base: L0_efficientb0_ce_dice.yaml
+run_name: Q_convnext_tiny_unet
+encoder: tu-convnext_tiny.fb_in1k
+encoder_weights: true

@@ -1,0 +1,9 @@
+{
+  "state": "complete",
+  "best_miou": 0.4956453542222707,
+  "members": [
+    "J_aivis_seed42",
+    "J_aivis_seed43"
+  ],
+  "selection": "fixed equal probability mean"
+}

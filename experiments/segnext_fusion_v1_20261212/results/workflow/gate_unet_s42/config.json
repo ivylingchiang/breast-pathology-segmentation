@@ -1,0 +1,37 @@
+{
+  "kind": "unet",
+  "seed": 42,
+  "epochs": 50,
+  "patience": 8,
+  "train_cache": "/home/kevin/Desktop/ML_Final/output/fusion_optimization_v1/oof",
+  "validation_cache": "/home/kevin/Desktop/ML_Final/output/fusion_optimization_v1/validation_single",
+  "cache_signatures": {
+    "train": {
+      "metadata": "13884c2be4f96144137532e04d7d6f9b86c865c775af2d56b9c0c06c6d80e6e6",
+      "arrays": {
+        "R": "88e35377922a80c61957b7728b7ba90cd9e59929aa94ea254bbb7ddc97fb068b",
+        "S0": "99972c8950ed1ae9cc98591e3fbe7ee866636f5414fed3b0710e504c327fa03c",
+        "S2": "fdb53dfb3a99948fd37d8ea59eb6782ace3ce60d57837f08e988da55229f897a",
+        "P1": "d59203661380536dc5c4b4bceedcd96f059959631a00119913c361e6f72ea332"
+      }
+    },
+    "validation": {
+      "metadata": "2e27d2583a62f3a08f6e7260373e9fb6003940e7072731961c6f56d035e22d35",
+      "arrays": {
+        "R": "b562a817d2de27394d18d6e9420a1fca4fd1cbb22bd041302e7ac813f8e0b5d7",
+        "S0": "7a8238a837f7981153fe1c1b13d6db2d7f67c96147755f8444f696f253c2e8ce",
+        "S2": "19cba0b3d11cadb7e940698a8c915ae19d3e1d94566caa9fb52279ea2e3efe0a",
+        "P1": "fa5e6d9fdb3ba2fe9fd63cf56f508e9235986dcbde59a26dab1b55341960d24e"
+      }
+    }
+  },
+  "batch_size": 4,
+  "workers": 0,
+  "sampling_strategy": "patient_mixed",
+  "sampling_balanced_fraction": 0.35,
+  "sampling_patient_cap_multiplier": 2.0,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "prior_weight": 0.01,
+  "test_evaluated": false
+}

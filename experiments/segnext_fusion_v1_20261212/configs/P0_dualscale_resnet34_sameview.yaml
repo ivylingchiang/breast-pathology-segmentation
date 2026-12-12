@@ -1,0 +1,5 @@
+base: B_unet_ce_dice.yaml
+run_name: P0_dualscale_resnet34_sameview
+architecture: dual_scale_unet
+context_scale: 1
+batch_size: 2

@@ -1,0 +1,11 @@
+base: base.yaml
+run_name: R_segnext_small
+architecture: segnext_small
+encoder: mscan_s
+loss: ce
+optimizer: adamw
+learning_rate: 0.00006
+head_lr_multiplier: 10.0
+weight_decay: 0.01
+scheduler: poly
+calibrate_encoder_bn: true

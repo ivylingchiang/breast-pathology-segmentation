@@ -1,0 +1,21 @@
+{
+  "python": "3.12.16",
+  "torch": "2.9.1+cu128",
+  "cuda_runtime": "12.8",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "amp_dtype": "torch.bfloat16",
+  "manifest_hashes": {
+    "patch_manifest.csv": "7b980b8bb7e69b3b9e89b01b06d43f3ce776eba9c113585e927d4b2c9a736a10",
+    "roi_manifest.csv": "3c8d839d2e8d25a5e19247c928850c927880cb1ab8863663e208e68221ac24cc",
+    "class_map.json": "58b1680672168bdea3ac9450f5e08cf3772c7f1bf66ac9224227055926298816"
+  },
+  "validation_split": "validation",
+  "train_patch_ids": "official Train list",
+  "pretraining": "Fine-tune /home/kevin/Desktop/ML_Final/runs/R_segnext_small/best.pt; fresh optimizer/scheduler; initialization hash recorded in sampling_artifacts",
+  "sampling_artifacts": {
+    "/home/kevin/Desktop/ML_Final/output/hard_negatives/R_segnext_small_train_v1.json": "4689ac6bfdccfef13d927efc2f66fd9fa97f32a3d1beda8d28d82d2c6a0846e5",
+    "/home/kevin/Desktop/ML_Final/output/fusion_optimization_v1/mining/positive.json": "c1afef37a5e14e380ebc5dc43f3a9065e431296621534c234ebf54f667692b30",
+    "/home/kevin/Desktop/ML_Final/runs/R_segnext_small/best.pt": "588895513975b306056d95be05b8b4f4460be28037dd592ec31995c28f731d47"
+  }
+}

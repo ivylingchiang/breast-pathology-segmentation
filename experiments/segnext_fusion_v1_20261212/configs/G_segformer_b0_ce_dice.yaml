@@ -1,0 +1,5 @@
+base: base.yaml
+run_name: G_segformer_b0_ce_dice
+architecture: segformer
+encoder: mit_b0
+loss: ce_dice

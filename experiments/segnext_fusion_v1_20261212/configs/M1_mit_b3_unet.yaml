@@ -1,0 +1,3 @@
+base: M0_mit_b2_unet.yaml
+run_name: M1_mit_b3_unet
+encoder: mit_b3

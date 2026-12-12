@@ -1,0 +1,50 @@
+{
+  "splits": {
+    "train": {
+      "patients": 137,
+      "rois": 199,
+      "patches": 3583,
+      "class_presence_patients_min64": {
+        "other": 137,
+        "invasive_tumor": 133,
+        "in_situ_carcinoma": 23,
+        "normal_glands": 28
+      },
+      "valid_pixel_counts": [
+        422981520,
+        222814557,
+        22115738,
+        5392970
+      ],
+      "valid_pixel_fractions": [
+        0.6282170117059245,
+        0.33092673921810906,
+        0.032846548090401585,
+        0.008009700985564807
+      ]
+    },
+    "validation": {
+      "patients": 29,
+      "rois": 46,
+      "patches": 764,
+      "class_presence_patients_min64": {
+        "other": 29,
+        "invasive_tumor": 29,
+        "in_situ_carcinoma": 7,
+        "normal_glands": 7
+      }
+    },
+    "test": {
+      "patients": 29,
+      "rois": 43,
+      "patches": 766
+    }
+  },
+  "manifest_sha256": {
+    "patch_manifest.csv": "7b980b8bb7e69b3b9e89b01b06d43f3ce776eba9c113585e927d4b2c9a736a10",
+    "roi_manifest.csv": "3c8d839d2e8d25a5e19247c928850c927880cb1ab8863663e208e68221ac24cc",
+    "class_map.json": "58b1680672168bdea3ac9450f5e08cf3772c7f1bf66ac9224227055926298816"
+  },
+  "ignore_index": 255,
+  "no_test_predictions_read": true
+}

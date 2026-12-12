@@ -1,0 +1,5 @@
+{
+  "checkpoint": "/home/kevin/Desktop/ML_Final/runs/R_segnext_small/best.pt",
+  "alpha": null,
+  "selected_on": "Full Validation fusion mIoU, seed42; other seeds confirm rather than replace the selected source"
+}

@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "suite_name": "specialists_v1",
+  "run_name": "T0_equal_experts",
+  "description": "Equal average of R, S0 seed mean and S2 seed mean.",
+  "class_order": [
+    "other",
+    "invasive_tumor",
+    "in_situ_carcinoma",
+    "normal_glands"
+  ],
+  "config": {
+    "architecture": "class_probability_fusion",
+    "run_name": "T0_equal_experts",
+    "data_root": "/home/kevin/Desktop/ML_Final/Tiger",
+    "context_scale": 1,
+    "context_cache_rois": 0,
+    "amp": "bf16",
+    "overfit": 0,
+    "augment": false,
+    "loss": "ce",
+    "member_configs": [
+      {
+        "data_root": "Tiger",
+        "output_root": "runs",
+        "encoder": "mscan_s",
+        "encoder_weights": "imagenet",
+        "batch_size": 4,
+        "workers": 4,
+        "epochs": 80,
+        "patience": 15,
+        "learning_rate": 6e-05,
+        "weight_decay": 0.01,
+        "seed": 42,
+        "amp": "bf16",
+        "augment": true,
+        "dice_weight": 0.5,
+        "run_name": "R_segnext_small",
+        "architecture": "segnext_small",
+        "loss": "ce",
+        "optimizer": "adamw",
+        "head_lr_multiplier": 10.0,
+        "scheduler": "poly",
+        "calibrate_encoder_bn": true,
+        "overfit": 0
+      },
+      {
+        "data_root": "Tiger",
+        "output_root": "runs",
+        "encoder": "mscan_s",
+        "encoder_weights": "imagenet",
+        "batch_size": 4,
+        "workers": 4,
+        "epochs": 80,
+        "patience": 15,
+        "learning_rate": 6e-05,
+        "weight_decay": 0.01,
+        "seed": 42,
+        "amp": "bf16",
+        "augment": true,
+        "dice_weight": 0.5,
+        "run_name": "S0_segnext_ce_dice",
+        "architecture": "segnext_small",
+        "loss": "ce_dice",
+        "optimizer": "adamw",
+        "head_lr_multiplier": 10.0,
+        "scheduler": "poly",
+        "calibrate_encoder_bn": true,
+        "overfit": 0
+      },
+      {
+        "data_root": "Tiger",
+        "output_root": "runs",
+        "encoder": "mscan_s",
+        "encoder_weights": "imagenet",
+        "batch_size": 4,
+        "workers": 4,
+        "epochs": 80,
+        "patience": 15,
+        "learning_rate": 6e-05,
+        "weight_decay": 0.01,
+        "seed": 43,
+        "amp": "bf16",
+        "augment": true,
+        "dice_weight": 0.5,
+        "run_name": "S0_segnext_ce_dice_seed43",
+        "architecture": "segnext_small",
+        "loss": "ce_dice",
+        "optimizer": "adamw",
+        "head_lr_multiplier": 10.0,
+        "scheduler": "poly",
+        "calibrate_encoder_bn": true,
+        "overfit": 0
+      },
+      {
+        "data_root": "Tiger",
+        "output_root": "runs",
+        "encoder": "mscan_s",
+        "encoder_weights": "imagenet",
+        "batch_size": 4,
+        "workers": 4,
+        "epochs": 80,
+        "patience": 15,
+        "learning_rate": 6e-05,
+        "weight_decay": 0.01,
+        "seed": 44,
+        "amp": "bf16",
+        "augment": true,
+        "dice_weight": 0.5,
+        "run_name": "S0_segnext_ce_dice_seed44",
+        "architecture": "segnext_small",
+        "loss": "ce_dice",
+        "optimizer": "adamw",
+        "head_lr_multiplier": 10.0,
+        "scheduler": "poly",
+        "calibrate_encoder_bn": true,
+        "overfit": 0
+      },
+      {
+        "data_root": "Tiger",
+        "output_root": "runs",
+        "encoder": "mscan_s",
+        "encoder_weights": "imagenet",
+        "batch_size": 4,
+        "workers": 4,
+        "epochs": 80,
+        "patience": 15,
+        "learning_rate": 6e-05,
+        "weight_decay": 0.01,
+        "seed": 42,
+        "amp": "bf16",
+        "augment": true,
+        "dice_weight": 0.5,
+        "run_name": "S2_segnext_hard_negatives",
+        "architecture": "segnext_small",
+        "loss": "ce_dice",
+        "optimizer": "adamw",
+        "head_lr_multiplier": 10.0,
+        "scheduler": "poly",
+        "calibrate_encoder_bn": true,
+        "sampling_strategy": "patient_mixed",
+        "sampling_balanced_fraction": 0.35,
+        "sampling_min_class_pixels": 64,
+        "sampling_patient_cap_multiplier": 2.0,
+        "sampling_hard_fraction": 0.15,
+        "sampling_hard_top_fraction": 0.25,
+        "sampling_min_other_pixels": 1024,
+        "hard_negative_checkpoint": "runs/R_segnext_small/best.pt",
+        "hard_negative_manifest": "output/hard_negatives/R_segnext_small_train_v1.json",
+        "overfit": 0
+      },
+      {
+        "data_root": "Tiger",
+        "output_root": "runs",
+        "encoder": "mscan_s",
+        "encoder_weights": "imagenet",
+        "batch_size": 4,
+        "workers": 4,
+        "epochs": 80,
+        "patience": 15,
+        "learning_rate": 6e-05,
+        "weight_decay": 0.01,
+        "seed": 43,
+        "amp": "bf16",
+        "augment": true,
+        "dice_weight": 0.5,
+        "run_name": "S2_segnext_hard_negatives_seed43",
+        "architecture": "segnext_small",
+        "loss": "ce_dice",
+        "optimizer": "adamw",
+        "head_lr_multiplier": 10.0,
+        "scheduler": "poly",
+        "calibrate_encoder_bn": true,
+        "sampling_strategy": "patient_mixed",
+        "sampling_balanced_fraction": 0.35,
+        "sampling_min_class_pixels": 64,
+        "sampling_patient_cap_multiplier": 2.0,
+        "sampling_hard_fraction": 0.15,
+        "sampling_hard_top_fraction": 0.25,
+        "sampling_min_other_pixels": 1024,
+        "hard_negative_checkpoint": "runs/R_segnext_small/best.pt",
+        "hard_negative_manifest": "output/hard_negatives/R_segnext_small_train_v1.json",
+        "overfit": 0
+      },
+      {
+        "data_root": "Tiger",
+        "output_root": "runs",
+        "encoder": "mscan_s",
+        "encoder_weights": "imagenet",
+        "batch_size": 4,
+        "workers": 4,
+        "epochs": 80,
+        "patience": 15,
+        "learning_rate": 6e-05,
+        "weight_decay": 0.01,
+        "seed": 44,
+        "amp": "bf16",
+        "augment": true,
+        "dice_weight": 0.5,
+        "run_name": "S2_segnext_hard_negatives_seed44",
+        "architecture": "segnext_small",
+        "loss": "ce_dice",
+        "optimizer": "adamw",
+        "head_lr_multiplier": 10.0,
+        "scheduler": "poly",
+        "calibrate_encoder_bn": true,
+        "sampling_strategy": "patient_mixed",
+        "sampling_balanced_fraction": 0.35,
+        "sampling_min_class_pixels": 64,
+        "sampling_patient_cap_multiplier": 2.0,
+        "sampling_hard_fraction": 0.15,
+        "sampling_hard_top_fraction": 0.25,
+        "sampling_min_other_pixels": 1024,
+        "hard_negative_checkpoint": "runs/R_segnext_small/best.pt",
+        "hard_negative_manifest": "output/hard_negatives/R_segnext_small_train_v1.json",
+        "overfit": 0
+      }
+    ],
+    "fusion_groups": [
+      {
+        "name": "R",
+        "members": [
+          0
+        ],
+        "temperature": 1.0
+      },
+      {
+        "name": "S0",
+        "members": [
+          1,
+          2,
+          3
+        ],
+        "temperature": 1.0
+      },
+      {
+        "name": "S2",
+        "members": [
+          4,
+          5,
+          6
+        ],
+        "temperature": 1.0
+      }
+    ],
+    "fusion_weights": [
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ]
+    ]
+  },
+  "members": [
+    {
+      "name": "R_segnext_small",
+      "expert": "R",
+      "checkpoint": "/home/kevin/Desktop/ML_Final/runs/R_segnext_small/best.pt",
+      "sha256": "588895513975b306056d95be05b8b4f4460be28037dd592ec31995c28f731d47"
+    },
+    {
+      "name": "S0_segnext_ce_dice",
+      "expert": "S0",
+      "checkpoint": "/home/kevin/Desktop/ML_Final/runs/S0_segnext_ce_dice/best.pt",
+      "sha256": "0e222030d419147685dcc7bdcba924bd89d7140fb42d99ef6a631022b7fc9269"
+    },
+    {
+      "name": "S0_segnext_ce_dice_seed43",
+      "expert": "S0",
+      "checkpoint": "/home/kevin/Desktop/ML_Final/runs/S0_segnext_ce_dice_seed43/best.pt",
+      "sha256": "4746f5389bb4bd7ec7acd03195957bf0d2febd615db988d2224837b7801c4225"
+    },
+    {
+      "name": "S0_segnext_ce_dice_seed44",
+      "expert": "S0",
+      "checkpoint": "/home/kevin/Desktop/ML_Final/runs/S0_segnext_ce_dice_seed44/best.pt",
+      "sha256": "790364736bf4f193f08717d8f4ca85d0b7d1dc9a4b0caa59b2511c9335bde480"
+    },
+    {
+      "name": "S2_segnext_hard_negatives",
+      "expert": "S2",
+      "checkpoint": "/home/kevin/Desktop/ML_Final/runs/S2_segnext_hard_negatives/best.pt",
+      "sha256": "688fcd5530d48c233a4ee869cf9d8ba5b85ff83d43cc46ee49844693687ecd6f"
+    },
+    {
+      "name": "S2_segnext_hard_negatives_seed43",
+      "expert": "S2",
+      "checkpoint": "/home/kevin/Desktop/ML_Final/runs/S2_segnext_hard_negatives_seed43/best.pt",
+      "sha256": "f008b91e52ffb7054dafcea46375949c4db6086f9131b5f39afdc3046e3084b2"
+    },
+    {
+      "name": "S2_segnext_hard_negatives_seed44",
+      "expert": "S2",
+      "checkpoint": "/home/kevin/Desktop/ML_Final/runs/S2_segnext_hard_negatives_seed44/best.pt",
+      "sha256": "ab85f14d2e006f9f287be021c6df68034ed8c454e355aa4579873115c49785a8"
+    }
+  ],
+  "manifest_hashes": {
+    "patch_manifest.csv": "7b980b8bb7e69b3b9e89b01b06d43f3ce776eba9c113585e927d4b2c9a736a10",
+    "roi_manifest.csv": "3c8d839d2e8d25a5e19247c928850c927880cb1ab8863663e208e68221ac24cc",
+    "class_map.json": "58b1680672168bdea3ac9450f5e08cf3772c7f1bf66ac9224227055926298816"
+  },
+  "training_started": false,
+  "test_evaluated": false,
+  "selection_protocol": "Fixed policies compared on official Validation; no learned meta-model or automatic search."
+}

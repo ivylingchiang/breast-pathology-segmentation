@@ -1,0 +1,148 @@
+[
+  {
+    "family": "finetune.json",
+    "variant": "0",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "mean_miou": 0.5370014856351283,
+    "sample_std_miou": 0.0006405017456898698,
+    "per_class": {
+      "other": {
+        "mean_iou": 0.7980685632859515,
+        "sample_std_iou": 0.0018575780962498646
+      },
+      "invasive_tumor": {
+        "mean_iou": 0.6467239254357495,
+        "sample_std_iou": 0.00377893991512732
+      },
+      "in_situ_carcinoma": {
+        "mean_iou": 0.1497989069542166,
+        "sample_std_iou": 0.00840362625976502
+      },
+      "normal_glands": {
+        "mean_iou": 0.5534145468645956,
+        "sample_std_iou": 0.008979799703885129
+      }
+    },
+    "note": "Mean of separate evaluations; not a probability ensemble."
+  },
+  {
+    "family": "finetune.json",
+    "variant": "1",
+    "seeds": [
+      42
+    ],
+    "mean_miou": 0.5369555390375041,
+    "sample_std_miou": null,
+    "per_class": {
+      "other": {
+        "mean_iou": 0.7995090890917887,
+        "sample_std_iou": null
+      },
+      "invasive_tumor": {
+        "mean_iou": 0.6452087238148085,
+        "sample_std_iou": null
+      },
+      "in_situ_carcinoma": {
+        "mean_iou": 0.14503189919051196,
+        "sample_std_iou": null
+      },
+      "normal_glands": {
+        "mean_iou": 0.5580724440529073,
+        "sample_std_iou": null
+      }
+    },
+    "note": "Mean of separate evaluations; not a probability ensemble."
+  },
+  {
+    "family": "finetune.json",
+    "variant": "2",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "mean_miou": 0.5383274958180859,
+    "sample_std_miou": 0.001597811645050145,
+    "per_class": {
+      "other": {
+        "mean_iou": 0.7968016953635061,
+        "sample_std_iou": 0.0017352431100886515
+      },
+      "invasive_tumor": {
+        "mean_iou": 0.6500657869824011,
+        "sample_std_iou": 0.0008905792926852307
+      },
+      "in_situ_carcinoma": {
+        "mean_iou": 0.15258055224160885,
+        "sample_std_iou": 0.001140575851849831
+      },
+      "normal_glands": {
+        "mean_iou": 0.5538619486848275,
+        "sample_std_iou": 0.008037773151740995
+      }
+    },
+    "note": "Mean of separate evaluations; not a probability ensemble."
+  },
+  {
+    "family": "gates.json",
+    "variant": "pointwise",
+    "seeds": [
+      42
+    ],
+    "mean_miou": 0.5553464347112111,
+    "sample_std_miou": null,
+    "per_class": {
+      "other": {
+        "mean_iou": 0.7779984630707236,
+        "sample_std_iou": null
+      },
+      "invasive_tumor": {
+        "mean_iou": 0.6472740967778374,
+        "sample_std_iou": null
+      },
+      "in_situ_carcinoma": {
+        "mean_iou": 0.18548804434783311,
+        "sample_std_iou": null
+      },
+      "normal_glands": {
+        "mean_iou": 0.6106251346484507,
+        "sample_std_iou": null
+      }
+    },
+    "note": "Mean of separate evaluations; not a probability ensemble."
+  },
+  {
+    "family": "gates.json",
+    "variant": "unet",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "mean_miou": 0.5579340925559898,
+    "sample_std_miou": 0.004238951144552162,
+    "per_class": {
+      "other": {
+        "mean_iou": 0.7816608083406482,
+        "sample_std_iou": 0.0023890447404054634
+      },
+      "invasive_tumor": {
+        "mean_iou": 0.6528827526198965,
+        "sample_std_iou": 0.003386456449614329
+      },
+      "in_situ_carcinoma": {
+        "mean_iou": 0.20297044097532546,
+        "sample_std_iou": 0.019592018189682408
+      },
+      "normal_glands": {
+        "mean_iou": 0.5942223682880893,
+        "sample_std_iou": 0.01175153611589043
+      }
+    },
+    "note": "Mean of separate evaluations; not a probability ensemble."
+  }
+]

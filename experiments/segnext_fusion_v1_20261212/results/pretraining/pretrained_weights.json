@@ -1,0 +1,26 @@
+[
+  {
+    "architecture": "unet",
+    "encoder": "resnet34",
+    "weights": "imagenet",
+    "parameters": 24436804,
+    "encoder_weight_source": {
+      "repo_id": "smp-hub/resnet34.imagenet",
+      "revision": "7a57b34f723329ff020b3f8bc41771163c519d0c"
+    },
+    "torch_cache": "/home/kevin/Desktop/ML_Final/.cache/torch",
+    "huggingface_cache": "/home/kevin/Desktop/ML_Final/.cache/huggingface"
+  },
+  {
+    "architecture": "deeplabv3plus",
+    "encoder": "resnet34",
+    "weights": "imagenet",
+    "parameters": 22438228,
+    "encoder_weight_source": {
+      "repo_id": "smp-hub/resnet34.imagenet",
+      "revision": "7a57b34f723329ff020b3f8bc41771163c519d0c"
+    },
+    "torch_cache": "/home/kevin/Desktop/ML_Final/.cache/torch",
+    "huggingface_cache": "/home/kevin/Desktop/ML_Final/.cache/huggingface"
+  }
+]

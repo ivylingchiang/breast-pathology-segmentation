@@ -1,0 +1,4 @@
+# Keep original training CSV bytes and verbatim upstream reference formatting.
+*.csv -text whitespace=cr-at-eol
+references/** whitespace=-trailing-space,-blank-at-eof
+tigerseg/vendor/** whitespace=-trailing-space,-blank-at-eof

@@ -1,0 +1,17 @@
+{
+  "state": "passed",
+  "device": "cpu",
+  "patch_id": "roi_0010_y00000_x00000",
+  "output_shape": [
+    1,
+    4,
+    512,
+    512
+  ],
+  "max_probability_sum_error": 2.384185791015625e-07,
+  "parameters": 146144704,
+  "checkpoint_sha256": "be42ce66a9eab12c167d2304b551fbf973751373718334f2091313ca5f9ab36e",
+  "strict_state_loading": true,
+  "note": "One Validation input verifies portability/loading, not an official CPU score or new model selection.",
+  "test_evaluated": false
+}

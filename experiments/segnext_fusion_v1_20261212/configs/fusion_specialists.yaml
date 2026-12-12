@@ -1,0 +1,37 @@
+# Inference-only suite. Never pass this file to tigerseg.train.
+# Class columns: other, invasive_tumor, in_situ_carcinoma, normal_glands.
+schema_version: 1
+suite_name: specialists_v1
+experts:
+  R:
+    members: [R_segnext_small]
+    temperature: 1.0
+  S0:
+    members: [S0_segnext_ce_dice, S0_segnext_ce_dice_seed43, S0_segnext_ce_dice_seed44]
+    temperature: 1.0
+  S2:
+    members: [S2_segnext_hard_negatives, S2_segnext_hard_negatives_seed43, S2_segnext_hard_negatives_seed44]
+    temperature: 1.0
+  P1:
+    members: [P1_dualscale_resnet34_context2]
+    temperature: 1.0
+profiles:
+  T0_equal_experts:
+    description: Equal average of R, S0 seed mean and S2 seed mean.
+    weights:
+      R:  [1, 1, 1, 1]
+      S0: [1, 1, 1, 1]
+      S2: [1, 1, 1, 1]
+  T1_class_weighted:
+    description: Fixed specialist weights; a hypothesis, not optimized weights.
+    weights:
+      R:  [0.40, 0.30, 0.60, 0.10]
+      S0: [0.40, 0.20, 0.15, 0.70]
+      S2: [0.20, 0.50, 0.25, 0.20]
+  T2_class_weighted_context:
+    description: T1, replacing 30 percent of the in-situ score with P1; other class scores unchanged before renormalization.
+    weights:
+      R:  [0.40, 0.30, 0.420, 0.10]
+      S0: [0.40, 0.20, 0.105, 0.70]
+      S2: [0.20, 0.50, 0.175, 0.20]
+      P1: [0.00, 0.00, 0.300, 0.00]

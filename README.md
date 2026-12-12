@@ -1,5 +1,36 @@
 # Breast Cancer Pathology Segmentation (4-class)
 
+## RTX 5070 Ti experiment release — 2026-12-12
+
+The independent **SegNeXt-S / expert-fusion v1** release is in
+[experiments/segnext_fusion_v1_20261212](experiments/segnext_fusion_v1_20261212/README.md).
+Its README documents exact model parameter counts, training hyperparameters,
+baseline and per-class Validation comparisons, class-aware fusion, all nine
+postprocessing candidates, hard-example fine-tuning, patient-disjoint 3-fold OOF,
+the pointwise/U-Net second-stage gates, seed comparisons, and reproducible commands.
+Machine-readable results and a snapshot of the implementation are included there.
+These runs use a separate training protocol from B1/B2/B3 below; the release
+documents that distinction. Dataset images, probability caches and large model
+checkpoints are stored locally rather than in Git. Test remains held out for this
+experiment release.
+
+All six release stages are complete. Scores below are pooled official Validation
+mIoU; the detailed release includes per-class scores, uncertainty and exact configs.
+
+| Release model | Members | Parameters | Validation mIoU |
+|---|---:|---:|---:|
+| Local A: U-Net / ResNet34, CE baseline | 1 | 24.437M | 48.55% |
+| R: SegNeXt-S, CE | 1 | 13.895M | 50.67% |
+| S2: SegNeXt-S, CE/Dice + hard negatives, seed42 | 1 | 13.895M | 52.85% |
+| T2: class-aware specialist fusion | 8 | 146.145M | 55.59% |
+| T2 + DCIS score multiplier 2 | 8 | 146.145M | **56.20%** |
+| U-Net gate, seed44 | 4 | 91.041M | **56.16%** |
+
+The U-Net gate's three-seed mean is **55.79%**, with sample standard deviation
+**0.42 percentage points**. This is a mean of separate runs, not an ensemble.
+The best postprocessing gain over T2 is exploratory: its paired patient-bootstrap
+interval includes zero. No Test scores are claimed for this release.
+
 Final project for **2026 Machine Learning**, Department of Electrical Engineering, National Cheng Kung University.
 
 We train semantic segmentation models on H&E-stained breast cancer pathology images. The model assigns every valid pixel to one of four classes.

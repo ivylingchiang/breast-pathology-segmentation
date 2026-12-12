@@ -1,0 +1,20 @@
+{
+  "data_root": "Tiger",
+  "output_root": "runs",
+  "encoder": "resnet34",
+  "encoder_weights": "imagenet",
+  "batch_size": 4,
+  "workers": 4,
+  "epochs": 80,
+  "patience": 15,
+  "learning_rate": 0.0001,
+  "weight_decay": 0.0001,
+  "seed": 42,
+  "amp": "bf16",
+  "augment": true,
+  "dice_weight": 0.5,
+  "run_name": "E_unetplusplus_ce_dice",
+  "architecture": "unetplusplus",
+  "loss": "ce_dice",
+  "overfit": 0
+}

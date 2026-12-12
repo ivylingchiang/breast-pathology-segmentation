@@ -1,0 +1,5 @@
+base: S0_segnext_ce_dice.yaml
+run_name: S4_segnext_context_sameview
+architecture: segnext_context
+context_scale: 1
+context_cache_rois: 2

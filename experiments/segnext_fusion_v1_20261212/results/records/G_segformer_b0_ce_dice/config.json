@@ -1,0 +1,20 @@
+{
+  "data_root": "Tiger",
+  "output_root": "runs",
+  "encoder": "mit_b0",
+  "encoder_weights": "imagenet",
+  "batch_size": 4,
+  "workers": 4,
+  "epochs": 80,
+  "patience": 15,
+  "learning_rate": 0.0001,
+  "weight_decay": 0.0001,
+  "seed": 42,
+  "amp": "bf16",
+  "augment": true,
+  "dice_weight": 0.5,
+  "run_name": "G_segformer_b0_ce_dice",
+  "architecture": "segformer",
+  "loss": "ce_dice",
+  "overfit": 0
+}

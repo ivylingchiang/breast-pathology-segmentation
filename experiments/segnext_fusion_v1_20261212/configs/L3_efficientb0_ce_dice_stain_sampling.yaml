@@ -1,0 +1,4 @@
+base: L1_efficientb0_ce_dice_stain.yaml
+run_name: L3_efficientb0_ce_dice_stain_sampling
+# Heuristic Train patch weights [other, invasive, in situ, normal]; not loss weights.
+sampling_class_weights: [1, 1, 5, 10]

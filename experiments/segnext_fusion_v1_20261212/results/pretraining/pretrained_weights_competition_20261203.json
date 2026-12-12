@@ -1,0 +1,43 @@
+[
+  {
+    "config": "/home/kevin/Desktop/ML_Final/configs/H_biototem_van_b2.yaml",
+    "architecture": "biototem_van",
+    "encoder": "van_b2",
+    "weights": "imagenet",
+    "parameters": 34769476,
+    "encoder_weight_source": {
+      "url": "https://huggingface.co/Visual-Attention-Network/VAN-Base-original/resolve/main/van_base_828.pth.tar",
+      "dataset": "ImageNet-1K classification only"
+    },
+    "torch_cache": "/home/kevin/Desktop/ML_Final/.cache/torch",
+    "huggingface_cache": "/home/kevin/Desktop/ML_Final/.cache/huggingface",
+    "sha256": "3fbae1db35c4f1f96c4d66f1c8b13cac9194043171ff8a7e87fd21eb43a93725"
+  },
+  {
+    "config": "/home/kevin/Desktop/ML_Final/configs/I_tiager_seed42.yaml",
+    "architecture": "unet",
+    "encoder": "efficientnet-b0",
+    "weights": "imagenet",
+    "parameters": 6251904,
+    "encoder_weight_source": {
+      "repo_id": "smp-hub/efficientnet-b0.imagenet",
+      "revision": "1bbe7ecc1d5ea1d2058de1a2db063b8701aff314"
+    },
+    "torch_cache": "/home/kevin/Desktop/ML_Final/.cache/torch",
+    "huggingface_cache": "/home/kevin/Desktop/ML_Final/.cache/huggingface"
+  },
+  {
+    "config": "/home/kevin/Desktop/ML_Final/configs/J_aivis_seed42.yaml",
+    "architecture": "aivis_uper",
+    "encoder": "resnet101_v1c_attention",
+    "weights": "imagenet",
+    "parameters": 92899160,
+    "encoder_weight_source": {
+      "url": "https://download.openmmlab.com/pretrain/third_party/resnet101_v1c-e67eebb6.pth",
+      "dataset": "ImageNet-1K classification only"
+    },
+    "torch_cache": "/home/kevin/Desktop/ML_Final/.cache/torch",
+    "huggingface_cache": "/home/kevin/Desktop/ML_Final/.cache/huggingface",
+    "sha256": "e67eebb62faab570c7c2268f93f5b68db2cd1730d5397923f34b39820c691d64"
+  }
+]

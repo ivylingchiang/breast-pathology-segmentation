@@ -1,0 +1,5 @@
+{
+  "state": "complete",
+  "best_miou": 0.5250774292513503,
+  "reason": "early_stopping"
+}

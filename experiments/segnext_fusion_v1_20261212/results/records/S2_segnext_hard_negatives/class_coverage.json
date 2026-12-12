@@ -1,0 +1,34 @@
+{
+  "classes": {
+    "other": {
+      "true_pixels": 90966105,
+      "predicted_pixels": 81404465,
+      "true_positive_pixels": 75145230,
+      "precision": 0.9231094387758706,
+      "recall": 0.8260794501424459
+    },
+    "invasive_tumor": {
+      "true_pixels": 47460832,
+      "predicted_pixels": 58809972,
+      "true_positive_pixels": 41361522,
+      "precision": 0.7033079696076033,
+      "recall": 0.871487503632469
+    },
+    "in_situ_carcinoma": {
+      "true_pixels": 4644222,
+      "predicted_pixels": 2977239,
+      "true_positive_pixels": 1046214,
+      "precision": 0.3514041029289217,
+      "recall": 0.22527217691143964
+    },
+    "normal_glands": {
+      "true_pixels": 1168383,
+      "predicted_pixels": 1047866,
+      "true_positive_pixels": 781393,
+      "precision": 0.7456993546884811,
+      "recall": 0.668781555363267
+    }
+  },
+  "missing_predictions": [],
+  "zero_true_positives": []
+}

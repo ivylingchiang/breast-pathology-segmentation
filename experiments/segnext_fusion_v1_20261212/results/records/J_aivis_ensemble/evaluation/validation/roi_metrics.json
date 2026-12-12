@@ -1,0 +1,278 @@
+[
+  {
+    "roi_id": "roi_0010",
+    "patient_id": "patient_0054",
+    "miou": 0.8334972719901101,
+    "macro_dice": 0.9091346117810266
+  },
+  {
+    "roi_id": "roi_0013",
+    "patient_id": "patient_0191",
+    "miou": 1.0,
+    "macro_dice": 1.0
+  },
+  {
+    "roi_id": "roi_0014",
+    "patient_id": "patient_0068",
+    "miou": 0.49887415272826874,
+    "macro_dice": 0.49943644188376674
+  },
+  {
+    "roi_id": "roi_0030",
+    "patient_id": "patient_0067",
+    "miou": 0.7631006698937025,
+    "macro_dice": 0.8590515110604027
+  },
+  {
+    "roi_id": "roi_0034",
+    "patient_id": "patient_0191",
+    "miou": 0.32158771306531275,
+    "macro_dice": 0.4204164626008842
+  },
+  {
+    "roi_id": "roi_0044",
+    "patient_id": "patient_0119",
+    "miou": 0.7735996725095207,
+    "macro_dice": 0.8713485830840559
+  },
+  {
+    "roi_id": "roi_0068",
+    "patient_id": "patient_0125",
+    "miou": 0.8240419336678683,
+    "macro_dice": 0.9029932470863244
+  },
+  {
+    "roi_id": "roi_0077",
+    "patient_id": "patient_0125",
+    "miou": 1.0,
+    "macro_dice": 1.0
+  },
+  {
+    "roi_id": "roi_0079",
+    "patient_id": "patient_0176",
+    "miou": 0.6812598859530966,
+    "macro_dice": 0.8102946938584179
+  },
+  {
+    "roi_id": "roi_0084",
+    "patient_id": "patient_0176",
+    "miou": 1.0,
+    "macro_dice": 1.0
+  },
+  {
+    "roi_id": "roi_0086",
+    "patient_id": "patient_0067",
+    "miou": 1.0,
+    "macro_dice": 1.0
+  },
+  {
+    "roi_id": "roi_0097",
+    "patient_id": "patient_0027",
+    "miou": 0.4929441081760449,
+    "macro_dice": 0.6083324113207466
+  },
+  {
+    "roi_id": "roi_0103",
+    "patient_id": "patient_0191",
+    "miou": 0.22247425546194918,
+    "macro_dice": 0.23543532043288884
+  },
+  {
+    "roi_id": "roi_0107",
+    "patient_id": "patient_0155",
+    "miou": 0.7412615615990843,
+    "macro_dice": 0.8449624309413066
+  },
+  {
+    "roi_id": "roi_0108",
+    "patient_id": "patient_0039",
+    "miou": 0.5189507710271184,
+    "macro_dice": 0.6787381021625782
+  },
+  {
+    "roi_id": "roi_0114",
+    "patient_id": "patient_0137",
+    "miou": 0.405106201674171,
+    "macro_dice": 0.4466623292666992
+  },
+  {
+    "roi_id": "roi_0117",
+    "patient_id": "patient_0082",
+    "miou": 0.44205796941280534,
+    "macro_dice": 0.46817855061196834
+  },
+  {
+    "roi_id": "roi_0124",
+    "patient_id": "patient_0068",
+    "miou": 0.3399008172875264,
+    "macro_dice": 0.39990523327380245
+  },
+  {
+    "roi_id": "roi_0126",
+    "patient_id": "patient_0191",
+    "miou": 0.4114355970374326,
+    "macro_dice": 0.4971886766794283
+  },
+  {
+    "roi_id": "roi_0134",
+    "patient_id": "patient_0063",
+    "miou": 0.3132376792862521,
+    "macro_dice": 0.3889742678028493
+  },
+  {
+    "roi_id": "roi_0135",
+    "patient_id": "patient_0090",
+    "miou": 0.7470323271076742,
+    "macro_dice": 0.8541707094476142
+  },
+  {
+    "roi_id": "roi_0145",
+    "patient_id": "patient_0191",
+    "miou": 0.19368085528169135,
+    "macro_dice": 0.24500397328413245
+  },
+  {
+    "roi_id": "roi_0148",
+    "patient_id": "patient_0038",
+    "miou": 0.11143627440392442,
+    "macro_dice": 0.18216995513415687
+  },
+  {
+    "roi_id": "roi_0153",
+    "patient_id": "patient_0082",
+    "miou": 0.28932455495647963,
+    "macro_dice": 0.3449437855930616
+  },
+  {
+    "roi_id": "roi_0154",
+    "patient_id": "patient_0111",
+    "miou": 0.399646202128863,
+    "macro_dice": 0.4928401244729799
+  },
+  {
+    "roi_id": "roi_0160",
+    "patient_id": "patient_0091",
+    "miou": 0.49942885070515897,
+    "macro_dice": 0.5619141060991503
+  },
+  {
+    "roi_id": "roi_0166",
+    "patient_id": "patient_0029",
+    "miou": 0.5141637760182344,
+    "macro_dice": 0.5765376811395811
+  },
+  {
+    "roi_id": "roi_0168",
+    "patient_id": "patient_0095",
+    "miou": 0.8341278160410266,
+    "macro_dice": 0.9083383453644369
+  },
+  {
+    "roi_id": "roi_0173",
+    "patient_id": "patient_0191",
+    "miou": 0.3039637304550163,
+    "macro_dice": 0.31797178817272836
+  },
+  {
+    "roi_id": "roi_0183",
+    "patient_id": "patient_0125",
+    "miou": 0.6569865406429878,
+    "macro_dice": 0.7561622039030135
+  },
+  {
+    "roi_id": "roi_0184",
+    "patient_id": "patient_0082",
+    "miou": 0.5661382755033797,
+    "macro_dice": 0.6116931865956025
+  },
+  {
+    "roi_id": "roi_0192",
+    "patient_id": "patient_0068",
+    "miou": 0.505086200862055,
+    "macro_dice": 0.5696540854524265
+  },
+  {
+    "roi_id": "roi_0194",
+    "patient_id": "patient_0033",
+    "miou": 0.3175490166649202,
+    "macro_dice": 0.3779475158513773
+  },
+  {
+    "roi_id": "roi_0206",
+    "patient_id": "patient_0002",
+    "miou": 0.3952437882963953,
+    "macro_dice": 0.44132669219214327
+  },
+  {
+    "roi_id": "roi_0210",
+    "patient_id": "patient_0157",
+    "miou": 0.6556752618036028,
+    "macro_dice": 0.7830449164304258
+  },
+  {
+    "roi_id": "roi_0216",
+    "patient_id": "patient_0120",
+    "miou": 0.37428460345265924,
+    "macro_dice": 0.47033155198986637
+  },
+  {
+    "roi_id": "roi_0220",
+    "patient_id": "patient_0039",
+    "miou": 0.4496762052239198,
+    "macro_dice": 0.5441628429609044
+  },
+  {
+    "roi_id": "roi_0221",
+    "patient_id": "patient_0039",
+    "miou": 0.41762369436438496,
+    "macro_dice": 0.49399891837849935
+  },
+  {
+    "roi_id": "roi_0230",
+    "patient_id": "patient_0067",
+    "miou": 0.4606871547035585,
+    "macro_dice": 0.5340994707024643
+  },
+  {
+    "roi_id": "roi_0237",
+    "patient_id": "patient_0024",
+    "miou": 0.5092762412071847,
+    "macro_dice": 0.575714745847693
+  },
+  {
+    "roi_id": "roi_0245",
+    "patient_id": "patient_0145",
+    "miou": 0.5579750573426031,
+    "macro_dice": 0.6074883542985565
+  },
+  {
+    "roi_id": "roi_0246",
+    "patient_id": "patient_0185",
+    "miou": 0.5968725961063424,
+    "macro_dice": 0.746128719573826
+  },
+  {
+    "roi_id": "roi_0247",
+    "patient_id": "patient_0058",
+    "miou": 0.43443024860701085,
+    "macro_dice": 0.5253355104474308
+  },
+  {
+    "roi_id": "roi_0254",
+    "patient_id": "patient_0152",
+    "miou": 0.30706389571599224,
+    "macro_dice": 0.38038776520000184
+  },
+  {
+    "roi_id": "roi_0260",
+    "patient_id": "patient_0064",
+    "miou": 0.573835389946287,
+    "macro_dice": 0.616110040780793
+  },
+  {
+    "roi_id": "roi_0285",
+    "patient_id": "patient_0176",
+    "miou": 0.5638522459857009,
+    "macro_dice": 0.6109219513003382
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "data_root": "Tiger",
+  "output_root": "runs",
+  "encoder": "resnet34",
+  "encoder_weights": "imagenet",
+  "batch_size": 2,
+  "workers": 4,
+  "epochs": 80,
+  "patience": 15,
+  "learning_rate": 0.0001,
+  "weight_decay": 0.0001,
+  "seed": 42,
+  "amp": "bf16",
+  "augment": true,
+  "dice_weight": 0.5,
+  "run_name": "P0_dualscale_resnet34_sameview",
+  "architecture": "dual_scale_unet",
+  "loss": "ce_dice",
+  "context_scale": 1,
+  "overfit": 0
+}
