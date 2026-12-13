@@ -1,3 +1,0 @@
-# Add to the existing project Conda environment; do not replace Torch/CUDA.
-dynamic-network-architectures==0.3.1
-einops==0.8.1

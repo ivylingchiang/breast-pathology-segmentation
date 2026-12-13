@@ -1,0 +1,36 @@
+base: base.yaml
+run_name: N2_dual_scale_phikon_v2
+architecture: dual_scale_phikon_v2
+encoder: owkin/phikon-v2
+encoder_weights: true
+backbone_repo: owkin/phikon-v2
+vit_layers: [5, 11, 17, 23]
+context_scale: 2
+context_cache_rois: 200
+cross_scale_dim: 256
+spatial_adapter: true
+grad_checkpointing: true
+freeze_blocks: 8
+drop_path: 0.2
+pyramid_dim: 256
+decoder_channels: 256
+loss: ce_dice_lovasz
+dice_weight: 0.35
+lovasz_weight: 0.30
+label_smoothing: 0.03
+stain_augment: true
+batch_size: 4
+gradient_accumulation_steps: 2
+workers: 2
+epochs: 10
+warmup_epochs: 1
+patience: 5
+learning_rate: 0.00005
+head_lr_multiplier: 8.0
+layer_decay: 0.85
+weight_decay: 0.05
+no_wd_norm_bias: true
+scheduler: cosine
+amp: bf16
+seed: 42
+pretraining_description: "Shared owkin/phikon-v2 ViT-L/16 DINOv2 (bottom 8 blocks frozen) on local 1.0x and context 0.5x views; randomly initialized cross-scale fusion, Spatial CNN Adapter, and UPerNet decoder"

@@ -1,0 +1,49 @@
+{
+  "data_root": "Tiger",
+  "output_root": "runs",
+  "encoder": "mscan_s",
+  "encoder_weights": "imagenet",
+  "batch_size": 8,
+  "workers": 4,
+  "epochs": 40,
+  "patience": 12,
+  "learning_rate": 6e-05,
+  "weight_decay": 0.01,
+  "seed": 42,
+  "amp": "bf16",
+  "augment": true,
+  "dice_weight": 0.35,
+  "run_name": "N4_segnext_roicrop_lovasz",
+  "architecture": "segnext_small",
+  "calibrate_encoder_bn": true,
+  "train_roi_crop": true,
+  "roi_crop_scales": [
+    0.85,
+    1.0,
+    1.15,
+    1.35
+  ],
+  "roi_crop_rare_mix": [
+    0.25,
+    0.12
+  ],
+  "roi_crop_length": 3583,
+  "loss": "ce_dice_lovasz",
+  "lovasz_weight": 0.3,
+  "label_smoothing": 0.03,
+  "stain_augment": true,
+  "stain_scale_range": [
+    0.68,
+    1.38
+  ],
+  "stain_shift_range": [
+    -0.04,
+    0.04
+  ],
+  "warmup_epochs": 2,
+  "head_lr_multiplier": 10.0,
+  "scheduler": "poly",
+  "poly_power": 1.0,
+  "pretraining_description": "OpenMMLab MSCAN-S ImageNet-1K backbone + native LightHamHead; trained on multi-scale random Train ROI crops with ce_dice_lovasz and H&E stain augmentation",
+  "overfit": 0
+}

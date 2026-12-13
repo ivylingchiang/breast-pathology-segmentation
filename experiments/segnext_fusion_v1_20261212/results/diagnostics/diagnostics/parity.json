@@ -1,6 +1,0 @@
-{
-  "cached_miou": 0.5558770045927712,
-  "original_t2_miou": 0.5558764384404462,
-  "delta_percentage_points": 5.661523250211076e-05,
-  "note": "FP16 probability cache can change ties; all cached candidates share the same baseline."
-}
