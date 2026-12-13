@@ -204,7 +204,47 @@ To be added: ROI stitching.
 
 Baselines: see [Initial results](#initial-results-validation).
 
-To be added: Validation scores for the modifications, and Test scores for the final model.
+### U-Net Direction A: data-side changes (Validation)
+
+Plan: [docs/unet_experiment_plan.md](docs/unet_experiment_plan.md). Direction A changes only what the model sees during training (`data.*`). It keeps the B1 model (U-Net R34) and the B1 loss (plain cross-entropy).
+
+**Why this direction.** B1 scores IoU 0.003 on In situ and 0.000 on Normal gland (see [Initial results](#initial-results-validation)). Two of the [key challenges](#key-challenges) explain most of this:
+
+- **C1, class imbalance.** In situ and Normal gland are 3.3% and 0.8% of pixels and appear in only 271 and 127 training patches. With uniform sampling and plain cross-entropy, the model can predict only Other and Invasive tumor and still get a low training loss. Class-aware sampling (M1) shows patches that contain the rare classes more often.
+- **C3, stain and source shift.** TCGA slides are stained about twice as dark as RUMC, and Normal gland comes mostly from the paler RUMC and JB slides. The model may learn "pale = Normal gland" instead of gland shape. HED stain augmentation (M3), with color and geometric augmentation as follow-ups, breaks this shortcut.
+
+**Setup.** Same as B1 (U-Net R34, CE loss, AdamW lr 3e-4, warmup + cosine, batch 8, seed 42), except for 30 epochs instead of 10. Each run builds on the previous one, changing one setting:
+
+| Run | Change | Config |
+|-----|--------|--------|
+| ud1 | Class-aware sampler; In situ ×3, Normal gland ×6 | `data.sampler=class_aware` |
+| ud2 | Sampler weights ×6 / ×12 | `data.sampler_weights.insitu=6`, `normal=12` |
+| ud3 | ud2 + HED stain augmentation | `data.aug.hed=true` |
+| ud4 | ud3 + brightness/contrast/saturation jitter | `data.aug.color=true` |
+| ud5 | ud4 + random scale and arbitrary-angle rotation | `data.aug.geo=true` |
+
+ud3 uses ×6 / ×12 because ud2 scored higher than ud1. The plan defined ud5 as ud3 + geo, but the run that was done also has color jitter on, so it is ud4 + geo.
+
+**Results.** "Stable" is the mean over the last 6 epochs. The plan selects settings by stable mIoU, because single-epoch scores move by 0.02–0.03 (C4). Per-class columns are stable IoU.
+
+| Run | Best mIoU (epoch) | Stable mIoU | Other | Invasive | In situ | Normal gland |
+|-----|------------------:|------------:|------:|---------:|--------:|-------------:|
+| B1 (10 ep, reference) | 0.352 (10) | – | 0.783 | 0.623 | 0.003 | 0.000 |
+| ud1 | 0.450 (10) | 0.427 | 0.778 | 0.554 | 0.061 | **0.315** |
+| ud2 | 0.464 (10) | 0.439 | **0.787** | 0.568 | 0.091 | 0.312 |
+| ud3 | 0.464 (16) | **0.447** | 0.783 | 0.585 | 0.108 | 0.312 |
+| ud4 | **0.475** (16) | **0.447** | 0.786 | **0.611** | **0.116** | 0.273 |
+| ud5 | 0.447 (20) | 0.424 | 0.777 | 0.540 | 0.094 | 0.286 |
+
+- **The sampler fixes most of C1.** With class-aware sampling the U-Net starts predicting Normal gland (0 → about 0.31), and In situ rises from 0.003 to 0.06–0.09. This is the largest gain in Direction A.
+- **The later steps are within noise.** ud1 → ud2 → ud3 → ud4 each change stable mIoU by less than 0.03, the threshold the plan set for a single seed. HED (ud3) and color jitter (ud4) raise In situ a little (0.09 → 0.11 → 0.12). ud3 and ud4 tie for the best stable mIoU (0.447).
+- **Geometric augmentation hurts.** ud5 is 0.023 below ud4 and scores lower in almost every epoch from 15 to 30, mostly from a drop in Invasive tumor.
+- **Common classes pay a cost.** Invasive tumor in ud1–ud5 (0.54–0.61) is mostly more than 0.02 below B1 (0.623). Oversampling the rare classes shifts some Invasive pixels to In situ. The B1 number is from a 10-epoch run, so this needs to be confirmed against a 30-epoch baseline.
+- **In situ is still the weakest class (C2).** Even the best run reaches only about 0.12. Changing the data does not give the model the wider context it needs to tell In situ from Invasive tumor.
+
+Limits: one seed per run; trained on Apple MPS (about 8 h per run); the 30-epoch baseline `u0_baseline` has not been run yet, so the B1 row is only a reference. Rerunning ud3 with the same seed gave identical metrics and weights, so the training is deterministic on this setup.
+
+To be added: Test scores for the final model.
 
 ## References
 
