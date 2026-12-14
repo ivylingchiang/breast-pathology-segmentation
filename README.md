@@ -243,7 +243,50 @@ ud3 uses ×6 / ×12 because ud2 scored higher than ud1. The plan defined ud5 as 
 - **In situ is still the weakest class (C2).** Even the best run reaches only about 0.12. Changing the data does not give the model the wider context it needs to tell In situ from Invasive tumor.
 
 Limits: one seed per run; trained on Apple MPS (about 8 h per run); the 30-epoch baseline `u0_baseline` has not been run yet, so the B1 row is only a reference. Rerunning ud3 with the same seed gave identical metrics and weights, so the training is deterministic on this setup.
+*------*
+### U-Net Direction B: loss-side changes (Validation)
 
+Plan: [docs/unet_experiment_plan.md](docs/unet_experiment_plan.md). Direction B changes only the loss (`loss.*`). It keeps the B1 model (U-Net R34) and the B1 data pipeline (uniform sampling, flips and 90° rotations only).
+
+**Why this direction.** Direction A attacks C1 by changing how often the model *sees* rare classes. Direction B attacks C1 by changing how much the model *pays* for getting them wrong. With plain cross-entropy, a pixel of Normal gland (0.8%) costs the same as a pixel of Other (62.9%), so the model can ignore the rare classes. Region losses (Dice, Lovász) score each class as a whole, and class weights raise the cost of rare-class errors.
+
+**Setup.** Same as B1 (U-Net R34, AdamW lr 3e-4, warmup + cosine, batch 8, seed 42), except for 30 epochs instead of 10. Trained on Kaggle (T4, about 2 h per run). Every run starts from the 30-epoch baseline and changes only the loss:
+
+| Run | Change | Config |
+|-----|--------|--------|
+| u0 (b1_30ep) | 30-epoch baseline, plain CE | – |
+| ul1 | CE + Dice | `loss.dice=1.0` |
+| ul2 | CE + Lovász-Softmax | `loss.lovasz=1.0` |
+| ul3 | Class-weighted CE, weights ∝ freq^-0.5 | `loss.class_weights=sqrt_inv` |
+| ul4 | Focal loss only | `loss.ce=0`, `loss.focal=1.0` |
+| ul5 | Class-weighted CE, weights ∝ freq^-0.25 | `loss.class_weights=[0.552, 0.648, 1.155, 1.644]` |
+| ul6 | Class-weighted CE, weights ∝ freq^-1.0 | `loss.class_weights=[0.040, 0.076, 0.762, 3.123]` |
+| ul1_cw (extra) | ul1 + hand-set weights | `loss.dice=1.0`, `loss.class_weights=[1, 1, 3, 2]` |
+
+The plan defines ul5/ul6 as the best of ul1–ul4 with its weight ×0.5 and ×2.0. ul3 won, but multiplying all four class weights by one number only rescales the loss, so we changed the exponent instead (0.25 and 1.0 around ul3's 0.5). Weights are normalized to mean 1 from the training pixel shares (62.8 / 33.1 / 3.3 / 0.8%).
+
+**Results.** "Stable" is the mean over the last 6 epochs; per-class columns are stable IoU. Δ is stable mIoU minus u0.
+
+| Run | Best mIoU (epoch) | Stable mIoU | Δ | Other | Invasive | In situ | Normal gland |
+|-----|------------------:|------------:|------:|------:|---------:|--------:|-------------:|
+| u0 (b1_30ep) | 0.429 (20) | 0.417 | – | 0.781 | 0.560 | 0.065 | 0.263 |
+| ul1 | 0.438 (14) | 0.429 | +0.012 | 0.776 | 0.560 | 0.059 | 0.324 |
+| ul2 | 0.431 (27) | 0.426 | +0.009 | **0.781** | 0.542 | 0.062 | 0.317 |
+| ul3 | **0.448** (26) | **0.441** | **+0.024** | 0.765 | 0.550 | 0.075 | **0.373** |
+| ul4 | 0.442 (20) | 0.421 | +0.004 | 0.774 | **0.577** | **0.098** | 0.237 |
+| ul5 | 0.443 (19) | 0.425 | +0.008 | 0.779 | 0.568 | 0.091 | 0.261 |
+| ul6 | 0.368 (26) | 0.349 | −0.068 | 0.715 | 0.485 | 0.068 | 0.129 |
+| ul1_cw | 0.433 (27) | 0.426 | +0.009 | 0.771 | 0.547 | 0.055 | 0.332 |
+
+- **Class weights (ul3) give the largest gain.** Stable mIoU rises by 0.024, almost all from Normal gland (0.263 → 0.373), the highest Normal gland score in Directions A and B. This clears the 0.0164 single-seed threshold in the main plan but not the 0.03 used for Direction A, so it needs more seeds.
+- **Dice and Lovász help Normal gland only.** Both lift it to about 0.32, but stable mIoU moves by about 0.01, within noise. Neither helps In situ.
+- **Weighting strength has a sweet spot.** freq^-0.25 (ul5) is too weak to move Normal gland, freq^-0.5 (ul3) is best, and freq^-1.0 (ul6) collapses: Other gets weight 0.04, every class drops, and the score swings between epochs.
+- **Focal loss trades Normal gland for In situ.** ul4 has the best In situ in Direction B (0.098) and the best Invasive tumor, but Normal gland falls below u0, so the net change is about zero.
+- **In situ stays below 0.10 for every loss (C2).** Changing what the model pays for errors does not give it the context it needs.
+- **Compared with Direction A**, the sampler (ud1–ud4) helps In situ more and class weights (ul3) help Normal gland more. They act on different classes, so ul3 is the Direction B candidate for the combined run.
+
+Limits: one seed per run. u0 is the 30-epoch baseline for both directions; Direction A's numbers came from MPS and Direction B's from Kaggle, so small differences between the two directions may come from the hardware.
+*------*
 To be added: Test scores for the final model.
 
 ## References
