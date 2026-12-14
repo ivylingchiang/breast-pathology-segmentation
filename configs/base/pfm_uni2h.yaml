@@ -1,0 +1,8 @@
+# UNI2-h (Mahmood Lab): ViT-H/14 (width 1536, 24 blocks), 8 register tokens, SwiGLU, self-supervised on pathology.
+# CC-BY-NC-ND 4.0 (non-commercial research; fine-tuned weights may not be shared); gated.
+# 24 blocks: Phikon-v2's layers and layer decay.
+_base_: configs/base/pfm.yaml
+model:
+  backbone: timm:hf-hub:MahmoodLab/UNI2-h
+  layers: [5, 11, 17, 23]
+  input_norm: model

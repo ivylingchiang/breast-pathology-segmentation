@@ -102,23 +102,51 @@ def git_commit():
 
 
 class EMA:
-    """Exponential moving average of weights, with the usual early-step warm-up."""
+    """Exponential moving average of weights, with the usual early-step warm-up.
 
-    def __init__(self, model, decay):
+    device="cpu" keeps the average in CPU memory (train.ema_device): the same update, for a model
+    whose weights, gradients, AdamW state and a GPU copy of the average do not fit together
+    (H-optimus-0, 1.1B params). Each update copies the weights through pinned buffers; evaluation
+    moves the average to the GPU and back (to_eval / from_eval)."""
+
+    def __init__(self, model, decay, device=None):
         self.module = copy.deepcopy(model).eval()
+        if device is not None:
+            self.module.to(device)
         for p in self.module.parameters():
             p.requires_grad_(False)
         self.decay = decay
         self.updates = 0
+        self.device = torch.device(device) if device is not None else None
+        self._bufs = None
 
     @torch.no_grad()
     def update(self, model):
         self.updates += 1
         d = min(self.decay, (1 + self.updates) / (10 + self.updates))
-        for e, p in zip(self.module.parameters(), model.parameters()):
-            e.lerp_(p.detach(), 1 - d)
+        params = [p.detach() for p in model.parameters()]
+        ema_params = list(self.module.parameters())
+        if params and params[0].device != ema_params[0].device:
+            if self._bufs is None:
+                self._bufs = [torch.empty_like(e, pin_memory=params[0].is_cuda) for e in ema_params]
+            for b, p in zip(self._bufs, params):
+                b.copy_(p, non_blocking=True)
+            if params[0].is_cuda:
+                torch.cuda.synchronize(params[0].device)
+            params = self._bufs
+        for e, p in zip(ema_params, params):
+            e.lerp_(p, 1 - d)
         for e, b in zip(self.module.buffers(), model.buffers()):
             e.copy_(b)
+
+    def to_eval(self, device):
+        if self.device is not None:
+            self.module.to(device)
+        return self.module
+
+    def from_eval(self):
+        if self.device is not None:
+            self.module.to(self.device)
 
 
 @torch.no_grad()
@@ -245,7 +273,7 @@ def main():
     groups = param_groups(model, cfg)
     optimizer = torch.optim.AdamW(groups, lr=t["lr"], weight_decay=t["weight_decay"])
     scaler = torch.amp.GradScaler("cuda") if amp_dtype == torch.float16 else None
-    ema = EMA(model, t["ema"]) if t.get("ema") else None
+    ema = EMA(model, t["ema"], t.get("ema_device")) if t.get("ema") else None
 
     accum = max(1, t["grad_accum"])
     batches = min(len(train_loader), args.max_train_batches or len(train_loader))
@@ -341,7 +369,7 @@ def main():
 
         tag = ""
         if epoch % eval_every == 0 or epoch == t["epochs"]:
-            eval_model = ema.module if ema is not None else model
+            eval_model = ema.to_eval(device) if ema is not None else model
             t1 = time.time()
             # Validation patches stay at 512 native px; with data.scale != 1 the model input is resized.
             metrics, cms, ids = evaluate(with_scale(eval_model, cfg), val_loader, device, autocast, channels_last,
@@ -356,6 +384,8 @@ def main():
                     {"epoch": epoch, "split": "validation", **metrics}, indent=2))
                 np.savez_compressed(out_dir / "patch_cm_best.npz", cm=cms, ids=np.array(ids))
                 tag = " *best*"
+            if ema is not None:
+                ema.from_eval()
             print(f"[{name}] epoch {epoch:02d}/{t['epochs']} loss {row.get('train_loss', float('nan')):.4f} "
                   f"({train_time:.0f}s) | val {format_metrics(metrics)}{tag}", flush=True)
         else:

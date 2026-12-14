@@ -8,7 +8,8 @@ Usage:
 
 Order: all P0 runs stage by stage (1 -> 8), then P1, then P2, then the final
 ensemble (stage 9); with PLAN=w2, scripts/plan_w2.py's stages 10-16, then 17;
-with PLAN=w3, scripts/plan_w3.py's stages 20-21, then 22.
+with PLAN=w3, scripts/plan_w3.py's stages 20-21, then 22; with PLAN=w4, scripts/plan_w4.py's
+stages 30-31, then 32.
 Inside a stage, runs go in parallel over the GPUs; a stage finishes before the
 next starts, because the next one's automatic decisions read its results
 (scripts/plan.py).
@@ -58,6 +59,9 @@ EXIT_OOM, EXIT_NAN = 3, 4
 DEFAULT_SPEED = {
     "sf2_r0": (60, 200), "sf2": (150, 450), "cnx": (55, 170), "cnx_b": (35, 110), "pfm": (22, 70),
     "pfm_adapter": (20, 65), "cnx_1024": (14, 45), "pfm_adapter_1024": (5, 16),
+    # Week 4 backbones until benchmarked: the 5090's Phikon-v2 speed (38, 150) scaled by forward
+    # FLOPs at 512 px (patch 14 pads to 518: 1369 tokens instead of 1024).
+    "hibou": (27, 105), "uni2h": (13, 50), "vir2": (13, 52), "hopt0": (7, 30),
 }
 MODE_COST = {"plain": 1, "tta": 8, "slide": 4, "tta_slide": 32}
 
@@ -109,6 +113,8 @@ class Estimator:
             return 0.25 * max(1.0, n / 20)
         if fam == "softlabels":
             return 0.6
+        if fam == "decide":  # scripts/decide_final.py, CPU: ~20 min for ~120 candidates
+            return 0.5
         base, mode = fam.split("_infer_")
         _, infer_s = self.speed(base)
         return (764 * MODE_COST.get(mode, 8) / infer_s + 90) / 3600

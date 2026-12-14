@@ -1,0 +1,21 @@
+# H-optimus-0 (Bioptimus): ViT-g/14, self-supervised on pathology, 1.1B params.
+# Apache-2.0; gated on Hugging Face (accept the terms first). Card: 224 px tiles at 0.5 um/px,
+# its own mean/std (input_norm: model).
+# 40 blocks: the four layers sit at the same relative depths as Phikon-v2's 5/11/17/23 of 24, and
+# layer decay 0.85^(24/40) = 0.907 gives block 1 the same LR fraction as Phikon-v2's 0.85 does.
+_base_: configs/base/pfm.yaml
+model:
+  backbone: timm:hf-hub:bioptimus/H-optimus-0
+  layers: [9, 19, 29, 39]
+  input_norm: model
+train:
+  layer_decay: 0.907
+  # Memory (32 GB card): weights, gradients and AdamW state take 18.3 GB in fp32. On 12/12 the D
+  # recipe ran out of memory at batch 16 (EMA on the GPU, and also with the EMA on the CPU) and at
+  # batch 8 with the EMA on the GPU. So the EMA lives in CPU memory (same update, train.py EMA) and
+  # each optimizer step accumulates two batches of 8: the same 16 images per step, the same number
+  # of steps and the same schedule. Only the decoder's BatchNorm sees 8 images at a time.
+  # Probe: peak 28.5 GB, 7.4 img/s (10.0 in the no-EMA benchmark at batch 16).
+  ema_device: cpu
+  batch_size: 8
+  grad_accum: 2

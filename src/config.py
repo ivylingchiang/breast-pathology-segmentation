@@ -32,6 +32,7 @@ DEFAULTS = {
         "grad_checkpointing": False,
         "drop_path": 0.0,            # stochastic depth rate of the ViT blocks
         "freeze_blocks": 0,          # freeze the patch embedding and the first N ViT blocks
+        "input_norm": "none",        # none: ViT gets the ImageNet-normalised input | model: its own mean/std
     },
     "data": {
         "source": "patches",         # patches | roi_crop
@@ -68,6 +69,7 @@ DEFAULTS = {
         "grad_clip": None,
         "amp": "off",                # off | bf16 | fp16 (CUDA only)
         "ema": None,                 # e.g. 0.999
+        "ema_device": None,          # "cpu": keep the EMA weights in CPU memory (see train.py EMA)
         "eval_every": 1,
         "save_final": False,         # also keep the last epoch's weights as weights/<name>/final.pt
         "num_workers": 6,
