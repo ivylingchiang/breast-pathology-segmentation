@@ -1,43 +1,45 @@
-# Results (Validation, weeks 1–3)
+# Results (Validation, weeks 1–4)
 
-This page collects the experiment results up to 2026-12-09 and the choice of the final model. Every number is on the Validation split (29 patients). Test has not been run yet: it is run once per model, on the list fixed before any Test run (the final model and the control; [evaluation.md](evaluation.md), Section 5.5).
+This page collects the experiment results up to 2026-12-12 and the choice of the final model. Every number is on the Validation split (29 patients). Test has not been run yet: it is run once per model, on the list fixed before any Test run (the final model and the control; [evaluation.md](evaluation.md), Section 5.5).
 
 How the numbers were made:
 
 - **Stable mIoU**: the mean Validation mIoU over the last 20% of a run's evaluations, logged during training (EMA weights when EMA is on). Weeks 1 and 2 decide on it.
-- **Pooled mIoU of a saved prediction**: `scripts/evaluate.py` on the Validation predictions of one inference mode (`plain`, `tta`, `slide`, `tta_slide`). Week 3 and the final comparisons use it.
+- **Pooled mIoU of a saved prediction**: `scripts/evaluate.py` on the Validation predictions of one inference mode (`plain`, `tta`, `slide`, `tta_slide`). Weeks 3 and 4 and the final comparisons use it.
 - **Decision rules**: [evaluation.md](evaluation.md), Section 5.4. A recipe option must beat its reference by the seed-noise threshold: 0.0164 for one seed each, 0.0134 for 3-seed means. The final model must beat the control by a paired patient bootstrap whose 95% CI excludes 0.
 - **Control**: the B3 recipe (SegFormer MiT-B2) retrained with seeds 42–44 (`t1_sf2_r0_sd42`–`44`, best.pt, no TTA). Its pooled mIoU is 0.471, 0.466 and 0.456 (mean 0.464).
 
-The raw files behind every table are in [`results/`](../results/) (Section 7).
+The raw files behind every table are in [`results/`](../results/) (Section 9).
 
-## 1. Final model: `ens_w2b`
+## 1. Final model: `ens_w4`
 
-`outputs/final` holds `ens_w2b`, published by the week-2 runner on 2026-12-08 17:41. It was kept after the week-3 comparison (Section 5).
+`outputs/final` holds `ens_w4`, published by the week-4 runner on 2026-12-12 17:41 after `scripts/decide_final.py` passed both of its checks (Section 6.3). The previous final, `ens_w2b` (Section 5), is kept in `outputs/final_before_w4`.
 
 | Member | Model | Recipe | Inference |
 |---|---|---|---|
-| `w_pfm_e6_lr5e-05_base_sd46` | Phikon-v2 ViT-L + UPerNet | 6 epochs, encoder LR 5e-5, base recipe, final.pt | `tta` |
-| `w_sf2_e25_lr0.0001_geo+hed+lovasz+ls+roicrop+samp_sd44` | SegFormer MiT-B2 | 25 epochs, LR 1e-4, full recipe, final.pt | `tta_slide` |
+| `w_uni2h_e6_lr5e-05_base_sd43` | UNI2-h ViT-H/14 + UPerNet | 6 epochs, encoder LR 5e-5, base recipe, final.pt | `tta` |
+| `w_hopt0_e6_lr5e-05_base_sd43` | H-optimus-0 ViT-g/14 + UPerNet | the same | `tta` |
 
-The two members' probabilities are averaged and a class bias of [0, −0.5, 0, +1.0] (Other, Invasive, In situ, Normal gland) is added to the log-probabilities. The bias was fitted on Validation. It was kept because it gained +0.004 ± 0.027 mIoU on held-out patient halves (20 random splits).
+The two members' probabilities are averaged, with no class bias. The fitted bias, [0, −0.75, 0, 0], lost 0.011 mIoU on held-out patient halves, so it was dropped.
 
-| Metric | Value |
-|---|--:|
-| mIoU (95% patient-bootstrap CI) | **0.582** (0.487–0.647) |
-| IoU Other / Invasive / In situ / Normal gland | 0.819 / 0.681 / 0.193 / 0.635 |
-| Tumour Dice | 0.830 |
-| In situ→Invasive rate (lower is better) | 0.501 |
-| Per-ROI / per-patient mIoU | 0.634 / 0.624 |
-| Worst-10% ROI mIoU | 0.297 |
-| Boundary F1 (16 px) | 0.471 |
-| In situ regions found | 2 of 9 |
-| Normal gland regions found | 21 of 29 |
-| mIoU by source: TCGA / RUMC / JB | 0.494 / 0.619 / 0.597 |
-| Pixel accuracy / kappa | 0.855 / 0.704 |
-| **Δ mIoU vs the control** (paired patient bootstrap) | **+0.118 (+0.006 to +0.199)**, P(Δ ≤ 0) = 0.017 |
+| Metric | `ens_w4` (final) | `ens_w2b` (previous final, with bias) | Control (3-seed mean) |
+|---|--:|--:|--:|
+| mIoU (95% patient-bootstrap CI) | **0.625** (0.528–0.698) | 0.582 (0.487–0.647) | 0.464 |
+| IoU Other / Invasive / In situ / Normal gland | 0.816 / 0.693 / 0.227 / 0.764 | 0.819 / 0.681 / 0.193 / 0.635 | 0.793 / 0.644 / 0.102 / 0.318 |
+| Per-ROI / per-patient mIoU | 0.689 / 0.682 | 0.634 / 0.624 | 0.552 / 0.535 |
+| Worst-10% ROI mIoU | 0.334 | 0.297 | 0.232 |
+| Boundary F1 (16 px) | 0.546 | 0.471 | 0.382 |
+| Tumour Dice | 0.839 | 0.830 | 0.816 |
+| In situ→Invasive rate (lower is better) | 0.533 | 0.501 | 0.642 |
+| In situ regions found | 3 of 9 | 2 of 9 | 1.3 of 9 |
+| Normal gland regions found | 20 of 29 | 21 of 29 | 15.0 of 29 |
+| mIoU by source: TCGA / RUMC / JB | 0.515 / 0.731 / 0.736 | 0.494 / 0.619 / 0.597 | 0.437 / 0.537 / 0.426 |
+| Pixel accuracy / kappa | 0.858 / 0.716 | 0.855 / 0.704 | 0.830 / 0.657 |
+| **Δ mIoU vs the control** (paired patient bootstrap) | **+0.161 (+0.069 to +0.228)**, P(Δ ≤ 0) < 0.001 | +0.118 (+0.006 to +0.199), P(Δ ≤ 0) = 0.017 | |
 
-The members and the bias were chosen on Validation, so this Validation score is optimistic. The claim against the control is confirmed only if the Test CI also excludes 0.
+Against the control, these differences also have a CI that excludes 0: per-patient mIoU +0.147 (+0.089 to +0.204), per-ROI mIoU +0.137 (+0.088 to +0.180), worst-10% ROI mIoU +0.102 (+0.049 to +0.136), Normal gland IoU +0.446 (+0.195 to +0.687) and Tumour Dice +0.023 (+0.011 to +0.037). In situ IoU gains +0.125, but its CI (−0.041 to +0.316) includes 0.
+
+The members were chosen on Validation, so this Validation score is optimistic. The claim against the control is confirmed only if the Test CI also excludes 0. Test has not been run.
 
 ## 2. Week 1 (stages 1–9, 12/4–12/5, 72 runs)
 
@@ -87,7 +89,7 @@ CNX was not part of any final ensemble, so the P1 weighted-CE result (just above
 
 **Context trades classes.** [evaluation.md](evaluation.md), Section 7, has the full panel. 1024 px context raises In situ IoU (+0.065) and finds more In situ regions, but lowers Normal gland IoU (−0.085). The two cancel in mIoU.
 
-**Ensembles.** `ens_w2a` (after P0) and `ens_w2b` (END) chose the same 2 members (Section 1): mIoU 0.582 with the class bias.
+**Ensembles.** `ens_w2a` (after P0) and `ens_w2b` (END) chose the same 2 members (Section 5.1): mIoU 0.582 with the class bias.
 
 ## 4. Week 3 (stages 20–22, 12/8, 18 runs)
 
@@ -117,6 +119,36 @@ Only SegFormer at scale 0.5 is a real gain, and only with sliding-window inferen
 It scores 0.577 without a class bias. Its fitted bias failed the held-out check (−0.017 ± 0.048) and was dropped. The publish step compared 0.577 with `ens_w2b`'s 0.582, so `ens_w3` was not published. That comparison is not like for like, because `ens_w2b`'s score includes a bias fitted on Validation. Section 5 redoes it.
 
 ## 5. Choosing between `ens_w2b` and `ens_w3`
+
+### 5.1 `ens_w2b`
+
+`ens_w2b` was the final model from 2026-12-08 17:41 (published by the week-2 runner) to 2026-12-12 17:41, when `ens_w4` replaced it (Section 6.3). It is kept in `outputs/final_before_w4`.
+
+| Member | Model | Recipe | Inference |
+|---|---|---|---|
+| `w_pfm_e6_lr5e-05_base_sd46` | Phikon-v2 ViT-L + UPerNet | 6 epochs, encoder LR 5e-5, base recipe, final.pt | `tta` |
+| `w_sf2_e25_lr0.0001_geo+hed+lovasz+ls+roicrop+samp_sd44` | SegFormer MiT-B2 | 25 epochs, LR 1e-4, full recipe, final.pt | `tta_slide` |
+
+The two members' probabilities are averaged and a class bias of [0, −0.5, 0, +1.0] (Other, Invasive, In situ, Normal gland) is added to the log-probabilities. The bias was fitted on Validation. It was kept because it gained +0.004 ± 0.027 mIoU on held-out patient halves (20 random splits).
+
+| Metric | Value |
+|---|--:|
+| mIoU (95% patient-bootstrap CI) | **0.582** (0.487–0.647) |
+| IoU Other / Invasive / In situ / Normal gland | 0.819 / 0.681 / 0.193 / 0.635 |
+| Tumour Dice | 0.830 |
+| In situ→Invasive rate (lower is better) | 0.501 |
+| Per-ROI / per-patient mIoU | 0.634 / 0.624 |
+| Worst-10% ROI mIoU | 0.297 |
+| Boundary F1 (16 px) | 0.471 |
+| In situ regions found | 2 of 9 |
+| Normal gland regions found | 21 of 29 |
+| mIoU by source: TCGA / RUMC / JB | 0.494 / 0.619 / 0.597 |
+| Pixel accuracy / kappa | 0.855 / 0.704 |
+| **Δ mIoU vs the control** (paired patient bootstrap) | **+0.118 (+0.006 to +0.199)**, P(Δ ≤ 0) = 0.017 |
+
+The members and the bias were chosen on Validation, so this Validation score is optimistic.
+
+### 5.2 Comparison with `ens_w3`
 
 **Like for like** (paired patient bootstrap, 2000 resamples; Δ = w3 − w2b):
 
@@ -170,40 +202,136 @@ None of these is clearly above the others once selection is taken into account.
 
 **Decision (2026-12-09): keep `ens_w2b`.** Under Section 5.4 this is "no clear difference". The reference stays, and it is also the simpler ensemble: 2 members against 4. w3's In situ gain goes into the error analysis.
 
-## 6. Against the control (Validation)
+## 6. Week 4 (stages 30–35, 12/10–12/12, 18 runs)
+
+Plan: [scripts/plan_w4.py](../scripts/plan_w4.py) (`PLAN=w4`). Week 4 replaced Phikon-v2 with four larger pathology foundation models (PFMs). Each one took Phikon-v2's week-2 recipe unchanged, so the comparison is between encoders:
+
+- UPerNet decoder on four ViT blocks at the same relative depths as Phikon-v2's 5/11/17/23 of 24;
+- 512 px crops, D4 flips and rotations only, cross-entropy;
+- 6 epochs, batch 16, encoder LR 5e-5, decoder LR × 10, layer decay 0.85 (scaled to the block count), weight decay 0.05, warmup 200 steps, gradient clipping 1.0, bf16, EMA 0.999, gradient checkpointing;
+- each model's own input mean and std (`model.input_norm: model`);
+- final.pt scored with `tta` (softmax average over the 8 D4 flips and rotations).
+
+| Model | Code | Architecture | Params | Layers used | Config | Licence |
+|---|---|---|--:|---|---|---|
+| Phikon-v2 (Owkin), reference | `pfm` | ViT-L/16 | 0.3B | 5, 11, 17, 23 | [pfm.yaml](../configs/base/pfm.yaml) | see the [model card](https://huggingface.co/owkin/phikon-v2) |
+| H-optimus-0 (Bioptimus) | `hopt0` | ViT-g/14 | 1.1B | 9, 19, 29, 39 | [pfm_hopt0.yaml](../configs/base/pfm_hopt0.yaml) | Apache-2.0, gated |
+| UNI2-h (Mahmood Lab) | `uni2h` | ViT-H/14, 8 register tokens | 0.68B | 5, 11, 17, 23 | [pfm_uni2h.yaml](../configs/base/pfm_uni2h.yaml) | CC-BY-NC-ND 4.0, gated |
+| Virchow2 (Paige) | `vir2` | ViT-H/14, 4 register tokens | 0.63B | 7, 15, 23, 31 | [pfm_vir2.yaml](../configs/base/pfm_vir2.yaml) | CC-BY-NC-ND 4.0, gated |
+| Hibou-L (HistAI) | `hibou` | ViT-L/14, register tokens | 0.3B | 5, 11, 17, 23 | [pfm_hibou.yaml](../configs/base/pfm_hibou.yaml) | Apache-2.0, gated |
+
+Patch-14 models pad the 512 px input to 518 px (37 × 37 tokens). H-optimus-0 did not fit in 32 GB at batch 16, so its EMA weights live in CPU memory (`train.ema_device: cpu`) and each optimizer step accumulates two batches of 8: the same 16 images per step and the same schedule. Training took 15 min per run for Hibou-L, 25 min for UNI2-h and Virchow2, and 49 min for H-optimus-0 (10.6 GPU hours for the 18 runs).
+
+The 3 seeds ran in 3 stages (30, 34, 35; one seed of every model per stage), so each stage could be scored before the next one trained.
+
+### 6.1 Encoder screen (3 seeds, `tta`)
+
+| Model | mIoU (3-seed mean) | Seeds 42 / 43 / 44 | IoU Other | IoU Invasive | IoU In situ | IoU Normal gland | Δ vs Phikon-v2 |
+|---|--:|---|--:|--:|--:|--:|--:|
+| **H-optimus-0** | **0.592** | 0.603 / 0.578 / 0.596 | 0.816 | 0.693 | 0.176 | 0.684 | **+0.077** |
+| **UNI2-h** | **0.592** | 0.582 / 0.618 / 0.575 | 0.810 | 0.684 | 0.192 | 0.680 | **+0.077** |
+| Hibou-L | 0.540 | 0.550 / 0.536 / 0.535 | 0.812 | 0.657 | 0.099 | 0.592 | +0.025 |
+| Virchow2 | 0.529 | 0.527 / 0.534 / 0.526 | 0.815 | 0.674 | 0.138 | 0.489 | +0.014 |
+| Phikon-v2 (reference) | 0.515 | 0.523 / 0.515 / 0.507 | 0.806 | 0.670 | 0.055 | 0.528 | |
+
+All four beat Phikon-v2 by more than the 3-seed threshold (0.0134). H-optimus-0 and UNI2-h are tied and well ahead of the rest. Almost all of their gain is in the two rare classes: In situ IoU rises from 0.055 to 0.18–0.19 and Normal gland from 0.53 to 0.68. Other and Invasive barely move. Week 3's best single model, SegFormer at scale 0.5 (0.529), is beaten by H-optimus-0, UNI2-h and Hibou-L, and tied by Virchow2.
+
+### 6.2 Recipe changes on the best encoder (stage 31)
+
+Stage 31 retried the two options that had helped In situ in weeks 2 and 3, on H-optimus-0 (the runner's pick by 0.0005):
+
+| H-optimus-0 recipe | mIoU (3 seeds) | IoU In situ | Δ vs base |
+|---|--:|--:|--:|
+| base (reference) | 0.592 | 0.176 | |
+| 512 ROI crops (`roicrop`) | 0.597 | 0.200 | +0.005, within noise |
+| 512 ROI crops + In situ oversampling 50% (`roicrop_is50`) | 0.585 | 0.178 | −0.007, within noise |
+
+Neither clears the threshold, so the base recipe stays. ROI crops again raise In situ IoU a little (+0.024) without moving mIoU.
+
+### 6.3 `ens_w4` and the switch of the final model
+
+Stage 32 built `ens_w4` by greedy selection over a pool of 60 candidates (run × inference mode): the week-2 pool, every week-4 run, and the 10 best other runs. It chose one UNI2-h and one H-optimus-0 run, both seed 43 (Section 1): 0.625 without a bias.
+
+Stage 33 (`scripts/decide_final.py`) replaced `outputs/final` only if `ens_w4` passed two checks against the current final (`ens_w2b`). Both passed:
+
+| Check | Result | Rule |
+|---|---|---|
+| A. Like for like: neither has a class bias, paired patient bootstrap | `ens_w2b` 0.555 → `ens_w4` 0.625; Δ **+0.070 (+0.010 to +0.131)** | CI excludes 0: **pass** |
+| B. Pools re-selected on half the patients, scored on the other half (20 halves, pixels subsampled 4×, no bias) | `ens_w2b` pool 0.476 → `ens_w4` pool 0.553; gain **+0.077 ± 0.046**, ahead in 19 of 20 | mean gain > 0: **pass** |
+
+Check B answers the problem found in Section 5: `ens_w3` looked better only because its members were picked on the same patients. `ens_w4`'s pool stays ahead when selection is redone on other patients.
+
+Per class (check A): Normal gland +0.173 (+0.068 to +0.290), In situ +0.098 (−0.065 to +0.299), Invasive +0.007 and Other +0.004 (CIs include 0).
+
+## 7. Against the control (Validation)
 
 Paired patient bootstrap against the mean of the 3 control seeds:
 
 | Version | mIoU | Δ mIoU (95% CI) | P(Δ ≤ 0) |
 |---|--:|--:|--:|
-| `ens_w2b` with bias (**final**) | 0.582 | +0.118 (+0.006 to +0.199) | 0.017 |
+| `ens_w4` without bias (**final**) | 0.625 | +0.161 (+0.069 to +0.228) | < 0.001 |
+| `ens_w2b` with bias (final until 12/12) | 0.582 | +0.118 (+0.006 to +0.199) | 0.017 |
 | `ens_w2b` without bias | 0.555 | +0.091 (+0.004 to +0.153) | 0.019 |
 | `ens_w3` without bias (as built) | 0.577 | +0.112 (+0.012 to +0.193) | 0.013 |
 | `ens_w3` with bias | 0.588 | +0.124 (+0.012 to +0.210) | 0.011 |
 | Control (3 seeds) | 0.471 / 0.466 / 0.456 | | |
 
-Every version beats the control on Validation. Per-ROI and per-patient mIoU gains are +0.08 to +0.11, and all their CIs exclude 0.
+Every version beats the control on Validation. For `ens_w2b` and `ens_w3`, per-ROI and per-patient mIoU gains are +0.08 to +0.11; for `ens_w4` they are +0.137 and +0.147. All their CIs exclude 0.
 
-## 7. Files and how to reproduce
+## 8. Where `ens_w4` still fails
 
-`results/` holds the small files behind this page. Predictions and weights are not in git. Weights are kept outside the repository. The 9 checkpoints Test may need (the members of `ens_w2b` and `ens_w3`, and the 3 control seeds) stay on the GPU machine. One checkpoint per run is in a private Hugging Face repository.
+Confusion matrix on Validation (rows: true class; columns: predicted class; % of each row):
+
+| True class | Other | Invasive | In situ | Normal gland |
+|---|--:|--:|--:|--:|
+| Other | **87.4** | 12.0 | 0.5 | 0.1 |
+| Invasive | 11.0 | **88.9** | 0.1 | 0.1 |
+| In situ | 21.3 | 53.3 | **25.4** | 0.1 |
+| Normal gland | 13.4 | 0.1 | 0.0 | **86.5** |
+
+**In situ is the one class left.** Only 25% of its pixels are found, and 53% are called Invasive. Other, Invasive and Normal gland each reach 86–89%.
+
+**The In situ errors come from TCGA.** In situ IoU by source:
+
+| Source | In situ IoU | Share of Validation In situ pixels |
+|---|--:|--:|
+| TCGA | 0.010 | 67% (4 patients) |
+| RUMC | 0.598 | 23% |
+| JB | 0.468 | 10% |
+| All (pooled) | 0.227 | |
+
+On RUMC and JB the model segments In situ reasonably well. On TCGA it misses it almost completely, and TCGA holds two-thirds of the In situ pixels, so 4 TCGA patients pull the pooled In situ IoU down to 0.227. The next step should target TCGA In situ (stain and context), not the other classes.
+
+![ens_w4 on RUMC In situ and JB Normal gland ROIs](figures/w4_predictions_good.jpg)
+
+![ens_w4 on two TCGA ROIs with In situ](figures/w4_predictions_tcga_insitu.jpg)
+
+Colours: grey Other, red Invasive, blue In situ, green Normal gland, black ignored. The first figure shows a RUMC In situ ROI (In situ IoU 0.84) and a JB Normal gland ROI (0.92). The second shows two TCGA ROIs where In situ is predicted as Invasive or Other (In situ IoU 0.00 and 0.001).
+
+## 9. Files and how to reproduce
+
+`results/` holds the small files behind this page. Predictions and weights are not in git. Weights are kept outside the repository. The checkpoints Test may need (the members of `ens_w4`, `ens_w2b` and `ens_w3`, and the 3 control seeds) stay on the GPU machine. One checkpoint per run is in a private Hugging Face repository. Weights fine-tuned from UNI2-h or Virchow2 must not be shared (CC-BY-NC-ND 4.0), so `ens_w4` cannot be published as weights.
 
 | Path | Contents | Made by |
 |---|---|---|
-| `results/runner/runs.csv` | One row per run (176): stable / best / last mIoU, per-class IoU, epochs, time, memory | `scripts/runner.py` |
+| `results/runner/runs.csv` | One row per run (194): stable / best / last mIoU, per-class IoU, epochs, time, memory | `scripts/runner.py` |
 | `results/runner/LEADERBOARD.md` | Runs sorted by stable mIoU, and the current ensemble | `scripts/runner.py` |
-| `results/runner/decisions.md`, `decisions.json` | Every automatic decision with its numbers | `plan.py`, `plan_w2.py`, `plan_w3.py` |
+| `results/runner/decisions.md`, `decisions.json` | Every automatic decision with its numbers | `plan.py`, `plan_w2.py`, `plan_w3.py`, `plan_w4.py` |
 | `results/runner/benchmark.json` | Speed and memory per model family | `scripts/benchmark.py` |
 | `results/run_configs/*.yaml` | Merged config of each run (paths made relative to the repository) | the planners, via `configs/exp/` |
-| `results/ensembles/<name>/` | `ensemble.json` (members, bias, honest bias check, candidate scores) and `metrics_validation.json` for `ens_a`, `ens_b`, `ens_w2a`, `ens_w2b`, `ens_w3`, and `final` (= `ens_w2b`) | `scripts/ensemble.py` |
+| `results/ensembles/<name>/` | `ensemble.json` (members, bias, honest bias check, candidate scores) and `metrics_validation.json` for `ens_a`, `ens_b`, `ens_w2a`, `ens_w2b`, `ens_w3`, `ens_w4`, and `final` (= `ens_w4`) | `scripts/ensemble.py` |
 | `results/evaluation/main_tol16.*` | Full metric panel of 31 sources (9 week-2 option groups × 3 seeds, `ens_w2a`, 3 control seeds), with Kendall τ (evaluation.md, Section 7) | `scripts/evaluate.py` |
 | `results/evaluation/control_cpu.json`, `tol4.*`, `tol48.*` | Control panel; boundary F1 at 4 and 48 px | `scripts/evaluate.py` |
 | `results/evaluation/w3_tol16.*`, `w3_vs_w2b.*` | Panel with the week-3 models; first w3-vs-w2b comparison (published versions, not like for like) | `scripts/evaluate.py` |
-| `results/final_model/w3_vs_w2b_{nobias,bias}.*`, `vs_control.*` | Section 5 like-for-like comparison and Section 6 | `run_compare.sh` |
+| `results/final_model/w3_vs_w2b_{nobias,bias}.*`, `vs_control.*` | Section 5 like-for-like comparison and Section 7 | `run_compare.sh` |
 | `results/final_model/nested_select.*` | Section 5 re-selection on patient halves | `nested_select.py` |
 | `results/final_model/combo_*` | Section 5 weighted combination | `combo_w2b_w3.py`, `run_combo.sh` |
+| `results/inference_w4/` | Week-4 `tta` metrics of every week-4 run and of Phikon-v2 seeds 42–44 (per class, per source, bootstrap CI), and `summary.csv` (Section 6.1, 6.2) | `scripts/predict.py` |
+| `results/decide_w4/report.md`, `decision.json` | Section 6.3 checks A and B | `scripts/decide_final.py` |
+| `results/evaluation/w4_final_panel.json` | Full metric panel of `ens_w4`, `ens_w2b` and the 3 control seeds, with paired deltas (Section 1) | `scripts/evaluate.py outputs/final outputs/final_before_w4 --baseline t1_sf2_r0_sd4{2,3,4}:best` |
+| `results/final_model/w4_error_analysis.{json,py}`, `docs/figures/w4_predictions_*.jpg` | Section 8 confusion matrix, per-source In situ, example ROIs (CPU only, from saved predictions) | `w4_error_analysis.py` |
 
-The scripts in `results/final_model/` are copies of what ran on the GPU machine. They ran in working directories next to the repository (`~/evalcheck`, `~/evalcheck2`) that link to its `data/` and `outputs/`, so they hold those paths.
+The scripts in `results/final_model/` are copies of what ran on the GPU machine. They ran in working directories next to the repository (`~/evalcheck`, `~/evalcheck2`) that link to its `data/` and `outputs/`, so they hold those paths. `w4_error_analysis.py` reads the repository at `~/ML2026-Pathology-Segmentation` and writes to `~/deck_fig`.
 
 To rerun the experiments (each is safe to restart; finished runs are skipped):
 
@@ -211,10 +339,21 @@ To rerun the experiments (each is safe to restart; finished runs are skipped):
 DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh            # week 1 (scripts/plan.py)
 PLAN=w2 DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh    # week 2 (scripts/plan_w2.py)
 PLAN=w3 DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh    # week 3 (scripts/plan_w3.py)
+PLAN=w4 W4_MODELS=hibou,hopt0,uni2h,vir2 DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh  # week 4 (scripts/plan_w4.py)
 ```
 
-## 8. Known issues
+## 10. Known issues
 
 - **ROI crops without `samp` are not uniform.** A recipe with `roicrop` sets `roi_crop_mix` to `{uniform: 1.0}`, but merging with the config defaults keeps `insitu: 0.25` and `normal: 0.25`. Crops are therefore centred 2/3 at random, 1/6 on In situ and 1/6 on Normal gland. Every comparison above used the same code, so it is left unchanged. Describe the sampling this way when writing up the method.
 - **Selection on Validation.** Recipe options, ensemble members, class biases and the final model were all chosen on Validation, so Validation scores of the chosen models are optimistic. Test is the confirmation.
+- **Members picked on Validation.** Both `ens_w4` members are seed 43: UNI2-h's best seed (0.618; the other seeds score 0.582 and 0.575) and H-optimus-0's weakest (0.578; 0.603 and 0.596). Greedy selection picked the pair that combines best on Validation. Check B (Section 6.3) shows the pool stays ahead when selection is redone on other patients, but the published 0.625 still includes the luck of this choice.
+- **H-optimus-0 trains at batch 8 × 2.** It sees the same 16 images per optimizer step, but the decoder's BatchNorm sees 8 at a time. The other encoders use batch 16.
 - **Still to do:** Test (final model and control, once each with `--final`; commands in [evaluation.md](evaluation.md), Section 6) and ROI stitching.
+
+## 11. Next steps (planned, not run)
+
+The week-5 plan aims at TCGA In situ (Section 8). Nothing in it has been queued.
+
+- **Other PFMs:** CONCH (vision-language pretraining), and the 1.1B models Prov-GigaPath and H-optimus-1. Each needs its Hugging Face terms accepted first.
+- **More context:** the best encoder with a larger field of view (1024 px native context, or scale 0.5 as in week 3), since In situ vs Invasive depends on the whole duct.
+- The plan needs about 21 GPU hours and about 130 GB of free disk on the GPU machine.

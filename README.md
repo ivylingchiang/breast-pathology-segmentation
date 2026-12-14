@@ -139,6 +139,8 @@ Each modification changes one thing from the best baseline and is compared on Va
 
 Order: run the three baselines, then M1–M3 (cheap and independent), then M4 or M5, and apply M6 to the final model. M5 depends on whether neighboring patches may be combined; we will check with the TAs.
 
+Outcome (details in [Results](#results)): M4 and M7 gave the large gains, and the final model uses two pathology foundation model encoders with UPerNet decoders. M1–M3 did not beat seed noise for the foundation models. M5 helped only SegFormer at half resolution. M6 (TTA and ensembling) is part of the final model.
+
 ## Repository layout
 
 ```
@@ -147,7 +149,8 @@ Order: run the three baselines, then M1–M3 (cheap and independent), then M4 or
 ├── scripts/     # Entry points: train, predict, evaluate, stitch ROIs, analysis
 ├── src/         # Library code: datasets, models, losses, metrics
 ├── notebooks/   # Exploratory notebooks only; final code goes in src/ and scripts/
-├── docs/        # Dataset statistics, figures, evaluation protocol
+├── docs/        # Dataset statistics, figures, evaluation protocol, results
+├── results/     # Small result files behind docs/results.md (metrics, decisions, run configs)
 ├── report/      # LaTeX report (arXiv style)
 ├── data/        # Dataset (not tracked)
 ├── outputs/     # Predictions, logs (not tracked)
@@ -226,20 +229,88 @@ DEADLINE="2026-12-11 12:00" ./scripts/run_all.sh   # tmux session "exp"; safe to
 
 Progress: `outputs/LEADERBOARD.md` and `outputs/decisions.md`. Report tables: `python scripts/report_tables.py`. A run killed mid-way resumes from `weights/<run>/last.pt`.
 
+Weeks 2–4 have their own plans, chosen with `PLAN`:
+
+| Plan | Stages | What it tests |
+|---|---|---|
+| [scripts/plan_w2.py](scripts/plan_w2.py) (`PLAN=w2`) | 10–17 | Training length, recipe options and context, 3 seeds each |
+| [scripts/plan_w3.py](scripts/plan_w3.py) (`PLAN=w3`) | 20–22 | Lower input resolution (scale 0.5, 0.25) and fine-tuning on upscaled input |
+| [scripts/plan_w4.py](scripts/plan_w4.py) (`PLAN=w4`) | 30–35 | Four larger pathology foundation models in place of Phikon-v2 ([configs/base/pfm_*.yaml](configs/base/)), then [scripts/decide_final.py](scripts/decide_final.py) replaces the final model only if the new ensemble passes two checks |
+
+The week-4 encoders are gated on Hugging Face. Accept each model's terms with your account, then:
+
+```bash
+huggingface-cli login
+python scripts/download_weights.py --fm hibou hopt0 uni2h vir2 --fm-only
+PLAN=w4 W4_MODELS=hibou,hopt0,uni2h,vir2 DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh
+```
+
 To be added: ROI stitching.
 
 ## Results
 
-Baselines: see [Initial results](#initial-results-validation).
+All numbers are on Validation (29 patients), up to 2026-12-12. **Test has not been run yet.** Full write-up, with every decision and its numbers: [docs/results.md](docs/results.md). The files behind it (metrics, decisions, run configs, ensemble specs) are in [results/](results/).
 
-To be added: Validation scores for the modifications, and Test scores for the final model and the control.
+### Progress
+
+| Week | Model | Runs | mIoU | IoU In situ |
+|---|---|---|--:|--:|
+| 0 | B3 SegFormer MiT-B2 baseline (MPS) | 1 seed | 0.483 | 0.141 |
+| 1 | Control: B3 recipe on the GPU machine | seeds 42–44 | 0.464 | 0.102 |
+| 1–2 | Phikon-v2 + UPerNet, 6 epochs, TTA | 3 seeds | 0.515 | 0.055 |
+| 3 | SegFormer MiT-B2 at scale 0.5, sliding window + TTA | 3 seeds | 0.529 | 0.190 |
+| 2 | `ens_w2b`: Phikon-v2 + SegFormer, class bias (final until 12/12) | ensemble | 0.582 | 0.193 |
+| 4 | UNI2-h + UPerNet, TTA | 3 seeds | 0.592 | 0.192 |
+| 4 | H-optimus-0 + UPerNet, TTA | 3 seeds | 0.592 | 0.176 |
+| 4 | **`ens_w4`: UNI2-h + H-optimus-0 (final)** | ensemble | **0.625** | **0.227** |
+
+Single models are 3-seed means. Ensembles are scored once, and their members were chosen on Validation, so their scores are optimistic.
+
+### Final model: `ens_w4`
+
+Two pathology foundation model encoders, each with a UPerNet decoder and the same recipe (6 epochs, encoder LR 5e-5, D4 augmentation, cross-entropy, EMA): [UNI2-h](https://huggingface.co/MahmoodLab/UNI2-h) (ViT-H/14) and [H-optimus-0](https://huggingface.co/bioptimus/H-optimus-0) (ViT-g/14, 1.1B parameters). Each predicts with 8-way flip/rotation TTA, and the two probability maps are averaged, with no class bias.
+
+| Metric | `ens_w4` | Control (3-seed mean) | Δ (paired patient bootstrap 95% CI) |
+|---|--:|--:|--:|
+| **mIoU** | **0.625** | 0.464 | **+0.161 (+0.069 to +0.228)** |
+| IoU Other / Invasive / In situ / Normal gland | 0.816 / 0.693 / 0.227 / 0.764 | 0.793 / 0.644 / 0.102 / 0.318 | |
+| Per-patient mIoU | 0.682 | 0.535 | +0.147 (+0.089 to +0.204) |
+| Worst-10% ROI mIoU | 0.334 | 0.232 | +0.102 (+0.049 to +0.136) |
+| Boundary F1 (16 px) | 0.546 | 0.382 | |
+| Tumour Dice | 0.839 | 0.816 | +0.023 (+0.011 to +0.037) |
+| In situ→Invasive rate (lower is better) | 0.533 | 0.642 | −0.110 (−0.330 to +0.049) |
+| mIoU by source: TCGA / RUMC / JB | 0.515 / 0.731 / 0.736 | 0.437 / 0.537 / 0.426 | |
+
+`ens_w4` replaced `ens_w2b` only after two checks: like for like without class bias, +0.070 (+0.010 to +0.131); and with the members re-selected on half the patients and scored on the other half, +0.077 ± 0.046, ahead in 19 of 20 splits ([docs/results.md](docs/results.md), Section 6.3).
+
+### What we learned
+
+- **The encoder matters most.** With the recipe unchanged, UNI2-h and H-optimus-0 beat Phikon-v2 by +0.077 mIoU (3 seeds each). Hibou-L (+0.025) and Virchow2 (+0.014) gain less. The gain is almost all in the rare classes: In situ IoU 0.055 → 0.18–0.19, Normal gland 0.53 → 0.68.
+- **No recipe change beat seed noise** for the foundation models. Class-aware sampling, Lovász loss, HED augmentation, adapters, ROI crops, In situ oversampling and longer training never gained more than the threshold (0.0134 for 3-seed means) over the base recipe.
+- **Models peak early.** Phikon-v2 runs of 30–45 epochs peaked between epochs 1 and 12, most by epoch 6. With 3 seeds, 6 epochs scored as well as 10 or 15.
+- **Context trades classes.** 1024 px context raised In situ IoU but lowered Normal gland IoU. For SegFormer, input at half resolution (scale 0.5) with sliding-window inference was the one context change that passed (+0.025).
+- **Ensemble choices need an honest check.** `ens_w3` looked better than `ens_w2b` only because its members were chosen on the same patients; with selection redone on other patients its lead disappeared. The final model is now replaced only if it passes that check.
+- **What is left: In situ on TCGA.** `ens_w4` finds 25% of In situ pixels and labels 53% as Invasive. In situ IoU is 0.598 on RUMC and 0.468 on JB, but 0.010 on TCGA, which holds 67% of Validation In situ pixels (4 patients).
+
+![ens_w4 on a RUMC In situ ROI and a JB Normal gland ROI](docs/figures/w4_predictions_good.jpg)
+
+Colours: grey Other, red Invasive, blue In situ, green Normal gland. More examples, including TCGA failures, are in [docs/results.md](docs/results.md), Section 8.
+
+### Still to do
+
+- Test: run once each for the final model and the control, with `--final`.
+- ROI stitching.
+- Week 5 (planned, not run): CONCH, Prov-GigaPath and H-optimus-1 encoders, and the best encoder with a larger field of view, aimed at TCGA In situ.
+
+Weights are not in the repository. Weights fine-tuned from UNI2-h (CC-BY-NC-ND 4.0) must not be shared, so `ens_w4` is not published as weights.
 
 ## References
 
 - Data: course release derived from the [TIGER challenge](https://tiger.grand-challenge.org/) (CC BY-NC 4.0; TCGA images keep their original terms).
 
 - Code: [segmentation_models_pytorch](https://github.com/qubvel-org/segmentation_models.pytorch) 0.5.0 for all baseline architectures; ImageNet encoder weights through smp and [timm](https://github.com/huggingface/pytorch-image-models).
-- Architectures: [U-Net](https://arxiv.org/abs/1505.04597), [DeepLabV3+](https://arxiv.org/abs/1802.02611), [SegFormer](https://arxiv.org/abs/2105.15203).
+- Architectures: [U-Net](https://arxiv.org/abs/1505.04597), [DeepLabV3+](https://arxiv.org/abs/1802.02611), [SegFormer](https://arxiv.org/abs/2105.15203), [UPerNet](https://arxiv.org/abs/1807.10221), [ConvNeXt](https://arxiv.org/abs/2201.03545).
+- Pathology foundation models on Hugging Face (the week-4 ones are gated; check each licence before sharing fine-tuned weights): [Phikon-v2](https://huggingface.co/owkin/phikon-v2), [H-optimus-0](https://huggingface.co/bioptimus/H-optimus-0), [UNI2-h](https://huggingface.co/MahmoodLab/UNI2-h), [Virchow2](https://huggingface.co/paige-ai/Virchow2), [Hibou-L](https://huggingface.co/histai/hibou-L).
 
 ## Team
 

@@ -65,7 +65,40 @@
     "peak_mem_gb": 20.42
   },
   "loader": {
-    "patches": 360.06575831672444,
-    "roi_crop": 344.8883809038274
+    "patches": 335.7099648918437,
+    "roi_crop": 320.79251576623193
+  },
+  "hibou": {
+    "batch_size": 16,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 26.784208400393936,
+    "infer_img_s": 108.45085647487703,
+    "peak_mem_gb": 15.1
+  },
+  "hopt0": {
+    "batch_size": 8,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 7.4,
+    "infer_img_s": 42.61808110476878,
+    "peak_mem_gb": 28.5,
+    "note": "12/12 probe: batch 8 x grad_accum 2, EMA in CPU memory (train.ema_device); infer from the batch-16 benchmark"
+  },
+  "uni2h": {
+    "batch_size": 16,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 15.989421214134879,
+    "infer_img_s": 66.67100219309684,
+    "peak_mem_gb": 21.75
+  },
+  "vir2": {
+    "batch_size": 16,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 15.42919039338572,
+    "infer_img_s": 65.12744611755339,
+    "peak_mem_gb": 21.23
   }
 }
