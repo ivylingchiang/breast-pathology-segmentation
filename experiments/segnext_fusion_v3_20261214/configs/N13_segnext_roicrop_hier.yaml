@@ -1,0 +1,33 @@
+base: base.yaml
+run_name: N13_segnext_roicrop_hier
+architecture: segnext_small
+encoder: mscan_s
+encoder_weights: imagenet
+calibrate_encoder_bn: true
+train_roi_crop: true
+roi_crop_scales: [0.85, 1.0, 1.15, 1.35]
+roi_crop_rare_mix: [0.06, 0.11]
+roi_crop_length: 3583
+loss: ce_dice_lovasz
+dice_weight: 0.35
+lovasz_weight: 0.30
+label_smoothing: 0.03
+hier_weight: 0.20
+boundary_weight: 0.15
+dcis_pos_weight: 1.5
+stain_augment: true
+stain_scale_range: [0.65, 1.40]
+stain_shift_range: [-0.05, 0.05]
+batch_size: 8
+workers: 4
+epochs: 28
+warmup_epochs: 2
+patience: 8
+learning_rate: 0.00006
+head_lr_multiplier: 10.0
+weight_decay: 0.01
+scheduler: poly
+poly_power: 1.0
+amp: bf16
+seed: 53
+pretraining_description: "OpenMMLab MSCAN-S ImageNet-1K backbone + native LightHamHead; trained on multi-scale random Train ROI crops (balanced rare_mix 0.06/0.11), wide H&E stain jitter, and hierarchical+boundary loss"

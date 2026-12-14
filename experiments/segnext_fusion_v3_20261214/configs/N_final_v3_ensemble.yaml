@@ -1,0 +1,56 @@
+# Frozen v3 equal-weight 7-member multi-architecture ensemble (ZERO Validation weight/bias fitting).
+# Equal 1/7 probability averaging across 7 distinct models/recipes spanning 4 encoder families:
+#   - Kaiko ViT-B/8 Dual-Scale (8x8 dense tokens + Hier/Boundary): N11_ms
+#   - Kaiko Midnight-12k ViT-g/14 @ 518px (Hier/Boundary): N8_ms
+#   - Owkin Phikon-v2 ViT-L/16 + Spatial Adapter: N1_ms (1.0+0.75)
+#   - Owkin Phikon-v2 Dual-Scale + RoiCrop + Wide H&E Stain: N5_ms (1.0+0.75)
+#   - OpenMMLab SegNeXt MSCAN-S + RoiCrop + Lovasz: N4
+#   - ConvNeXt-Base ImageNet-22k Dual-Scale + RoiCrop: N6
+#   - ConvNeXt-Large CLIP/LAION-2B + RoiCrop + Hier/Boundary: N12_ms (1.0+0.75)
+run_name: N_final_v3_ensemble
+architecture: architectural_family_probability_ensemble
+blend_mode: linear
+data_root: Tiger
+members:
+  - name: N11_dual_scale_kaiko_vitb8_roicrop_hier_ms
+    checkpoint: runs/N11_dual_scale_kaiko_vitb8_roicrop_hier/best.pt
+    mode: tta_slide
+    stride: 256
+    scales: [1.0, 0.75]
+    weight: 0.14285714285714285
+  - name: N8_midnight_518_roicrop_hier_ms
+    checkpoint: runs/N8_midnight_518_roicrop_hier/best.pt
+    mode: tta_slide
+    stride: 256
+    scales: [1.0, 0.75]
+    weight: 0.14285714285714285
+  - name: N1_phikon_v2_adapter_ms
+    checkpoint: runs/N1_phikon_v2_adapter/best.pt
+    mode: tta_slide
+    stride: 256
+    scales: [1.0, 0.75]
+    weight: 0.14285714285714285
+  - name: N5_dual_scale_phikon_v2_roicrop_ms
+    checkpoint: runs/N5_dual_scale_phikon_v2_roicrop/best.pt
+    mode: tta_slide
+    stride: 256
+    scales: [1.0, 0.75]
+    weight: 0.14285714285714285
+  - name: N4_segnext_roicrop_lovasz
+    checkpoint: runs/N4_segnext_roicrop_lovasz/best.pt
+    mode: tta_slide
+    stride: 256
+    scales: [1.0]
+    weight: 0.14285714285714285
+  - name: N6_dual_scale_convnext_base_roicrop
+    checkpoint: runs/N6_dual_scale_convnext_base_roicrop/best.pt
+    mode: tta_slide
+    stride: 256
+    scales: [1.0]
+    weight: 0.14285714285714285
+  - name: N12_convnext_large_clip_roicrop_hier_ms
+    checkpoint: runs/N12_convnext_large_clip_roicrop_hier/best.pt
+    mode: tta_slide
+    stride: 256
+    scales: [1.0, 0.75]
+    weight: 0.14285714285714285

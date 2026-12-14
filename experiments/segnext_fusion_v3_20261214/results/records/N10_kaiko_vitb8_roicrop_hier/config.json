@@ -1,0 +1,65 @@
+{
+  "data_root": "Tiger",
+  "output_root": "runs",
+  "encoder": "hf-hub:1aurent/vit_base_patch8_224.kaiko_ai_towards_large_pathology_fms",
+  "encoder_weights": true,
+  "batch_size": 4,
+  "workers": 4,
+  "epochs": 12,
+  "patience": 4,
+  "learning_rate": 5e-05,
+  "weight_decay": 0.05,
+  "seed": 49,
+  "amp": "bf16",
+  "augment": true,
+  "dice_weight": 0.35,
+  "run_name": "N10_kaiko_vitb8_roicrop_hier",
+  "architecture": "timm_pathology_upernet",
+  "timm_model": "hf-hub:1aurent/vit_base_patch8_224.kaiko_ai_towards_large_pathology_fms",
+  "timm_kind": "vit",
+  "vit_layers": [
+    2,
+    5,
+    8,
+    11
+  ],
+  "spatial_adapter": true,
+  "grad_checkpointing": true,
+  "drop_path": 0.15,
+  "pyramid_dim": 256,
+  "decoder_channels": 256,
+  "train_roi_crop": true,
+  "roi_crop_scales": [
+    0.9,
+    1.0,
+    1.15
+  ],
+  "roi_crop_rare_mix": [
+    0.06,
+    0.1
+  ],
+  "roi_crop_length": 3583,
+  "loss": "ce_dice_lovasz",
+  "lovasz_weight": 0.3,
+  "label_smoothing": 0.03,
+  "hier_weight": 0.25,
+  "boundary_weight": 0.15,
+  "dcis_pos_weight": 2.0,
+  "stain_augment": true,
+  "stain_scale_range": [
+    0.65,
+    1.4
+  ],
+  "stain_shift_range": [
+    -0.05,
+    0.05
+  ],
+  "gradient_accumulation_steps": 2,
+  "warmup_epochs": 2,
+  "head_lr_multiplier": 8.0,
+  "layer_decay": 0.85,
+  "no_wd_norm_bias": true,
+  "scheduler": "cosine",
+  "pretraining_description": "Kaiko AI ViT-B/8 DINOv2 pathology foundation model (high-res 8x8 tokens, 1/8 native grid) + Spatial CNN Adapter + UPerNet trained with Train-only RoiCropTrainDataset and hierarchical+boundary loss",
+  "overfit": 0
+}

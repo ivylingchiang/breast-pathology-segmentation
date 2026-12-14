@@ -1,0 +1,5 @@
+{
+  "state": "complete",
+  "best_miou": 0.5614029117398522,
+  "reason": "epoch_limit"
+}
