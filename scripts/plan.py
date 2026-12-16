@@ -38,8 +38,14 @@ MODELS = {
     "hopt0": "configs/base/pfm_hopt0.yaml",
     "uni2h": "configs/base/pfm_uni2h.yaml",
     "vir2": "configs/base/pfm_vir2.yaml",
+    # Week 5 (scripts/plan_w5.py): more pathology foundation models.
+    "conch": "configs/base/pfm_conch.yaml",
+    "midnight": "configs/base/pfm_midnight.yaml",
+    "gigapath": "configs/base/pfm_gigapath.yaml",
+    "hopt1": "configs/base/pfm_hopt1.yaml",
 }
-DEFAULT_LR = {"cnx": 1e-4, "pfm": 2e-5, "sf2": 1e-4, "hibou": 2e-5, "hopt0": 2e-5, "uni2h": 2e-5, "vir2": 2e-5}
+DEFAULT_LR = {"cnx": 1e-4, "pfm": 2e-5, "sf2": 1e-4, "hibou": 2e-5, "hopt0": 2e-5, "uni2h": 2e-5, "vir2": 2e-5,
+              "conch": 2e-5, "midnight": 2e-5, "gigapath": 2e-5, "hopt1": 2e-5}
 LR_SWEEP = {"cnx": ([5e-5, 1e-4, 2e-4], 20), "pfm": ([1e-5, 2e-5, 5e-5], 15)}
 DEFAULT_SIGMA = 0.015
 SEEDS = (42, 43, 44)
@@ -269,6 +275,10 @@ def _family_from_summary(ctx, run):
 
 
 def stage_runs(stage, ctx):
+    if stage >= 40:  # week 5
+        import plan_w5
+
+        return plan_w5.stage_runs(stage, ctx)
     if stage >= 30:  # week 4
         import plan_w4
 
@@ -389,12 +399,17 @@ def stage_runs(stage, ctx):
 
 STAGES = list(range(1, 10))
 # Which plan the runner follows: w1 = stages 1-9 above, w2 = scripts/plan_w2.py (stages 10-17),
-# w3 = scripts/plan_w3.py (stages 20-22), w4 = scripts/plan_w4.py (stages 30-32).
+# w3 = scripts/plan_w3.py (stages 20-22), w4 = scripts/plan_w4.py (stages 30-35),
+# w5 = scripts/plan_w5.py (stages 40-48).
 PLAN = os.environ.get("PLAN", "w1")
 
 
 def stage_order():
     """(stages run for P0, P1 and P2, stages run at the end)."""
+    if PLAN == "w5":
+        import plan_w5
+
+        return plan_w5.MAIN_STAGES, plan_w5.END_STAGES
     if PLAN == "w4":
         import plan_w4
 

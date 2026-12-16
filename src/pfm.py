@@ -8,6 +8,10 @@ Backbones (model.backbone):
                     weight must match by name and shape.
     timm:<name>     timm ViT, e.g. timm:hf-hub:bioptimus/H-optimus-0. TIMM_KWARGS holds the extra
                     arguments that each model card passes to timm.create_model.
+    conch:<repo>    the image tower of CONCH (MahmoodLab/conch, a CoCa vision-language model). Its
+                    checkpoint is open_clip_custom's, not a timm repo: the ViT-B/16 trunk
+                    (visual.trunk.*) is loaded into timm's vit_base_patch16_224 at 448 px, so no
+                    code from the CONCH package runs, and every trunk weight must match.
 
 The ViT returns one 1/patch-resolution token map per layer (1/16 for patch 16; a patch-14 ViT
 gets 512 px input padded to 518, so 37 x 37 tokens). Four chosen layers become a feature
@@ -45,6 +49,9 @@ from .data import IMAGENET_MEAN, IMAGENET_STD
 
 # hf: repos (lower case) that are DINOv2 with register tokens (model card: trust_remote_code).
 HF_DINOV2_REG = {"histai/hibou-l", "histai/hibou-b"}
+# hf: DINOv2 repos trained with the original DINOv2 code, whose position embeddings are resized
+# the original way (_dinov2_pos_orig). Phikon-v2 is not in it: its runs keep transformers' resize.
+HF_DINOV2_ORIG_POS = {"kaiko-ai/midnight"} | HF_DINOV2_REG
 
 
 def _timm_kwargs():
@@ -67,6 +74,9 @@ def _timm_kwargs():
 CARD_NORM = {
     "bioptimus/h-optimus-0": ((0.707223, 0.578729, 0.703617), (0.211883, 0.230117, 0.177517)),
     "bioptimus/h-optimus-1": ((0.707223, 0.578729, 0.703617), (0.211883, 0.230117, 0.177517)),
+    "kaiko-ai/midnight": ((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
+    # CONCH: OpenAI CLIP's mean/std (the CONCH package's image transform).
+    "mahmoodlab/conch": ((0.48145466, 0.4578275, 0.40821073), (0.26862954, 0.26130258, 0.27577711)),
 }
 
 
@@ -142,6 +152,8 @@ class _HFViT(nn.Module):
         else:
             self.vit = AutoModel.from_config(AutoConfig.from_pretrained(repo, drop_path_rate=drop_path),
                                              attn_implementation="sdpa")
+        if repo.lower() in HF_DINOV2_ORIG_POS and repo.lower() not in HF_DINOV2_REG:
+            self.vit.embeddings.interpolate_pos_encoding = types.MethodType(_dinov2_pos_orig, self.vit.embeddings)
         cfg = self.vit.config
         self.dim, self.depth, self.patch = cfg.hidden_size, cfg.num_hidden_layers, cfg.patch_size
         self.n_prefix = 1 + getattr(cfg, "num_register_tokens", 0)
@@ -221,13 +233,54 @@ class _TimmViT(nn.Module):
         return depth + 1
 
 
+class _ConchViT(_TimmViT):
+    """CONCH's image trunk: timm vit_base_patch16_224 at 448 px with the checkpoint's visual.trunk.*."""
+
+    REPO, FILE, PREFIX = "MahmoodLab/conch", "pytorch_model.bin", "visual.trunk."
+
+    def __init__(self, repo, pretrained, grad_ckpt, drop_path=0.0, reentrant=True):
+        nn.Module.__init__(self)
+        import timm
+
+        if repo.lower() != self.REPO.lower():
+            raise ValueError(f"conch: only {self.REPO} is supported, got {repo}")
+        self.repo = repo.lower()
+        self.vit = timm.create_model("vit_base_patch16_224", pretrained=False, num_classes=0, img_size=448,
+                                     dynamic_img_size=True, drop_path_rate=drop_path)
+        if pretrained:
+            from huggingface_hub import hf_hub_download
+
+            ck = torch.load(hf_hub_download(self.REPO, self.FILE), map_location="cpu", weights_only=True)
+            ck = ck.get("state_dict", ck) if isinstance(ck, dict) else ck
+            # The classifier head (if any) is unused here: the segmenter reads the blocks' tokens.
+            trunk = {k[len(self.PREFIX):]: v for k, v in ck.items()
+                     if k.startswith(self.PREFIX) and not k.startswith(self.PREFIX + "head.")}
+            if not trunk:
+                raise RuntimeError(f"{self.REPO}: no {self.PREFIX}* weights in {self.FILE}; "
+                                   f"first keys: {list(ck)[:5]}")
+            own = self.vit.state_dict()
+            bad_shape = {k: (tuple(v.shape), tuple(own[k].shape)) for k, v in trunk.items()
+                         if k in own and v.shape != own[k].shape}
+            missing = sorted(set(own) - set(trunk))
+            unexpected = sorted(set(trunk) - set(own))
+            if bad_shape or missing or unexpected:
+                raise RuntimeError(f"{self.REPO}: trunk does not match vit_base_patch16_224@448: "
+                                   f"missing {missing[:5]}, unexpected {unexpected[:5]}, shapes {bad_shape}")
+            self.vit.load_state_dict(trunk, strict=True)
+        self.dim = self.vit.embed_dim
+        self.depth = len(self.vit.blocks)
+        self.patch = self.vit.patch_embed.patch_size[0]
+        if grad_ckpt:
+            self.vit.set_grad_checkpointing(True)
+
+
 class PFMSegmenter(nn.Module):
     def __init__(self, backbone="hf:owkin/phikon-v2", layers=(5, 11, 17, 23), num_classes=4,
                  pretrained=True, adapter=False, grad_checkpointing=False, pyramid_dim=256,
                  decoder_channels=256, drop_path=0.0, freeze_blocks=0, input_norm="none"):
         super().__init__()
         kind, name = backbone.split(":", 1)
-        cls = {"hf": _HFViT, "timm": _TimmViT}[kind]
+        cls = {"hf": _HFViT, "timm": _TimmViT, "conch": _ConchViT}[kind]
         self.encoder = cls(name, pretrained, grad_checkpointing, drop_path, reentrant=not freeze_blocks)
         # x_model = (x_data * in_std + in_mean - mean) / std; not saved in checkpoints (None: identity).
         self.register_buffer("norm_scale", None, persistent=False)

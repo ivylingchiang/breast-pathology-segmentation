@@ -44,8 +44,13 @@ FAMILIES = {
     "hopt0": ("hopt0", ["ema"], {}),
     "uni2h": ("uni2h", ["ema"], {}),
     "vir2": ("vir2", ["ema"], {}),
+    # Week 5 backbones (scripts/plan_w5.py); CONCH, Prov-GigaPath and H-optimus-1 are gated.
+    "conch": ("conch", ["ema"], {}),
+    "midnight": ("midnight", ["ema"], {}),
+    "gigapath": ("gigapath", ["ema"], {}),
+    "hopt1": ("hopt1", ["ema"], {}),
 }
-WEEK4 = ("hibou", "hopt0", "uni2h", "vir2")
+WEEK4 = ("hibou", "hopt0", "uni2h", "vir2", "conch", "midnight", "gigapath", "hopt1")  # not in the default list
 
 
 def bench_family(name, spec, device, steps, pretrained):

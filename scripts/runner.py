@@ -8,7 +8,8 @@ Usage:
 
 Order: all P0 runs stage by stage (1 -> 8), then P1, then P2, then the final
 ensemble (stage 9); with PLAN=w2, scripts/plan_w2.py's stages 10-16, then 17;
-with PLAN=w3, scripts/plan_w3.py's stages 20-21, then 22; with PLAN=w4, scripts/plan_w4.py's
+with PLAN=w3, scripts/plan_w3.py's stages 20-21, then 22; with PLAN=w5, scripts/plan_w5.py's
+stages 40-43 and 46-48, then 44-45; with PLAN=w4, scripts/plan_w4.py's
 stages 30-31, then 32.
 Inside a stage, runs go in parallel over the GPUs; a stage finishes before the
 next starts, because the next one's automatic decisions read its results
@@ -62,6 +63,9 @@ DEFAULT_SPEED = {
     # Week 4 backbones until benchmarked: the 5090's Phikon-v2 speed (38, 150) scaled by forward
     # FLOPs at 512 px (patch 14 pads to 518: 1369 tokens instead of 1024).
     "hibou": (27, 105), "uni2h": (13, 50), "vir2": (13, 52), "hopt0": (7, 30),
+    # Week 5 until benchmarked: CONCH (ViT-B/16, 1024 tokens) about Phikon-v2's speed x 2.5;
+    # the 1.1B ViT-g models at H-optimus-0's 12/12 probe (7.4 img/s with the EMA in CPU memory).
+    "conch": (90, 300), "midnight": (7, 30), "gigapath": (7, 30), "hopt1": (7, 30),
 }
 MODE_COST = {"plain": 1, "tta": 8, "slide": 4, "tta_slide": 32}
 
@@ -84,6 +88,9 @@ class Estimator:
         if family == "pfm_1024":
             # Not benchmarked; at 512 px the adapter adds under 2%, so use the adapter's 1024 px speed.
             return self.speed("pfm_adapter_1024")
+        if family.endswith("_adapter") and family != "pfm_adapter":
+            # Week 5 (frozen encoder + CNN adapter): the backbone's own speed; freezing only speeds it up.
+            return self.speed(family[:-len("_adapter")])
         m = re.fullmatch(r"(.+)_(\d+)", family)
         if m and self.bench.get(m.group(1), {}).get("train_img_s"):
             # Crop not benchmarked (week 3: 384, 768): the 512 px speed scaled by pixel count, 25% margin.

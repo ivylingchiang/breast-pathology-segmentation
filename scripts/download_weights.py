@@ -2,7 +2,7 @@
 
 Usage:
     huggingface-cli login            # once
-    python scripts/download_weights.py [--uni] [--fm hibou hopt0 uni2h vir2] [--fm-only]
+    python scripts/download_weights.py [--uni] [--fm hibou hopt0 uni2h vir2 conch midnight gigapath hopt1] [--fm-only]
 
 --fm fetches week-4 foundation models (scripts/plan_w4.py) through the same code that trains
 them (src/pfm.py), so config, weights and mean/std all land in the cache. Each of them is gated:
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-FM = ("hibou", "hopt0", "uni2h", "vir2")
+FM = ("hibou", "hopt0", "uni2h", "vir2", "conch", "midnight", "gigapath", "hopt1")  # weeks 4 and 5
 
 
 def fetch_fm(key):
