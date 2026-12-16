@@ -1,6 +1,6 @@
 # Results (weeks 1–4, Validation and Test)
 
-This page collects the experiment results up to 2026-12-12, the choice of the final model, and the Test result. Every number is on the Validation split (29 patients) unless it is marked Test. Test was run once, on 2026-12-16, for the two entries fixed before any Test run: the final model and the control ([evaluation.md](evaluation.md), Section 5.5). Its result is in Section 1.1.
+This page collects the experiment results up to 2026-12-12, the choice of the final model, the Test result, and a comparison with the other branches of the repository (Section 9). Every number is on the Validation split (29 patients) unless it is marked Test. Test was run once, on 2026-12-16, for the two entries fixed before any Test run: the final model and the control ([evaluation.md](evaluation.md), Section 5.5). Its result is in Section 1.1.
 
 How the numbers were made:
 
@@ -9,7 +9,7 @@ How the numbers were made:
 - **Decision rules**: [evaluation.md](evaluation.md), Section 5.4. A recipe option must beat its reference by the seed-noise threshold: 0.0164 for one seed each, 0.0134 for 3-seed means. The final model must beat the control by a paired patient bootstrap whose 95% CI excludes 0.
 - **Control**: the B3 recipe (SegFormer MiT-B2) retrained with seeds 42–44 (`t1_sf2_r0_sd42`–`44`, best.pt, no TTA). Its pooled mIoU is 0.471, 0.466 and 0.456 (mean 0.464).
 
-The raw files behind every table are in [`results/`](../results/) (Section 9).
+The raw files behind every table are in [`results/`](../results/) (Section 10).
 
 ## 1. Final model: `ens_w4`
 
@@ -43,7 +43,7 @@ The members were chosen on Validation, so this Validation score is optimistic. T
 
 ### 1.1 Test (run once, 2026-12-16)
 
-Test was run once, for the two entries fixed on 2026-12-08: `ens_w4` and the control (`t1_sf2_r0_sd42`–`44`, best.pt, `plain`). Each was predicted once with `--final`. They were scored together with `scripts/evaluate.py outputs/final --split test --final --baseline <the 3 control predictions>` on 766 patches (43 ROIs, 29 patients). Nothing was changed after the Test numbers were seen, and no other model was run on Test. The commands and the log are in `results/test/` (Section 9).
+Test was run once, for the two entries fixed on 2026-12-08: `ens_w4` and the control (`t1_sf2_r0_sd42`–`44`, best.pt, `plain`). Each was predicted once with `--final`. They were scored together with `scripts/evaluate.py outputs/final --split test --final --baseline <the 3 control predictions>` on 766 patches (43 ROIs, 29 patients). Nothing was changed after the Test numbers were seen, and no other model was run on Test. The commands and the log are in `results/test/` (Section 10).
 
 | Metric | `ens_w4` Validation | **`ens_w4` Test** | Control Test (3-seed mean) | Δ Test vs control (paired patient bootstrap) |
 |---|--:|--:|--:|--:|
@@ -61,7 +61,7 @@ Test was run once, for the two entries fixed on 2026-12-08: `ens_w4` and the con
 
 **What Test confirms.** `ens_w4` stays ahead of the control on Test, but the CI of the primary metric now includes 0: pooled mIoU +0.079 (−0.012 to +0.166). By Section 5.4, Test therefore does not confirm "better" on pooled mIoU. Per-ROI and per-patient mIoU, boundary F1 and Normal gland lesion F1 do have CIs that exclude 0. Tumour Dice, pixel accuracy and the Other and Invasive IoUs are slightly below the control, none significantly.
 
-**Why Test is lower than Validation.** `ens_w4` drops from 0.625 to 0.565, while the control rises from 0.464 to 0.486. One part is selection: the members were chosen on Validation (Section 10). Most of the drop comes from two rare classes, each decided by few patients (In situ is present in 11 of the 29 Test patients, Normal gland in 9).
+**Why Test is lower than Validation.** `ens_w4` drops from 0.625 to 0.565, while the control rises from 0.464 to 0.486. One part is selection: the members were chosen on Validation (Section 11). Most of the drop comes from two rare classes, each decided by few patients (In situ is present in 11 of the 29 Test patients, Normal gland in 9).
 
 - **Normal gland, 0.764 → 0.462.** On TCGA, 533k pixels are predicted Normal gland, but only 47k of them are correct, against 112k true Normal gland pixels (IoU 0.079). On JB and RUMC it holds at 0.669 and 0.646.
 - **In situ, 0.227 → 0.271 pooled, but the sources swap.** TCGA rises from 0.010 to 0.336, while RUMC falls from 0.598 to 0.000 and JB from 0.468 to 0.000. RUMC has 834k In situ pixels in Test (17.5% of the split's In situ) and none is predicted correctly. Test In situ is 81.5% TCGA, so the pooled IoU follows TCGA.
@@ -344,7 +344,111 @@ On RUMC and JB the model segments In situ reasonably well. On TCGA it misses it 
 
 Colours: grey Other, red Invasive, blue In situ, green Normal gland, black ignored. The first figure shows a RUMC In situ ROI (In situ IoU 0.84) and a JB Normal gland ROI (0.92). The second shows two TCGA ROIs where In situ is predicted as Invasive or Other (In situ IoU 0.00 and 0.001).
 
-## 9. Files and how to reproduce
+## 9. Comparison with the other branches
+
+On 2026-12-16 the repository has five other experiment branches. None is merged into `main`. This section compares their best entries with `ens_w4`, for the report only. The final model was fixed before Test (Section 1.1), and Test is used up, so nothing here changes it.
+
+| Branch | Model | Best entry | Validation mIoU | Test mIoU |
+|---|---|---|--:|--:|
+| `results-w4` (this page) | UNI2-h + H-optimus-0, 2-model ensemble, `tta` | `ens_w4` | 0.625 | 0.565 |
+| `exp/segnext-fusion` | 7-model ensemble (Section 9.3) | `N_final_v3_ensemble` | 0.628 | 0.596 |
+| `exp/b3-mods-v2` | SegFormer MiT-B2 (B3) + class-aware sampling + HED, with the settings of `b2_m13_samp_hed` | `m1m3_b2recipe`, 3 seeds | 0.514 | — |
+| `exp/b3` | SegFormer MiT-B2 + CE + Dice + HED | `b3_m2_m3`, seed 42 | 0.505 | — |
+| `b2-experiments` | DeepLabV3+ R34 (B2) + class-aware sampling + HED | `b2_m13_samp_hed`, 3 seeds | 0.481 | — |
+| `b1-experiments` | U-Net R34 (B1) + class-aware sampling + HED + colour jitter | `ud4`, seed 42 | 0.475 | — |
+| Control | SegFormer MiT-B2, B3 recipe | `t1_sf2_r0`, 3 seeds | 0.464 | 0.486 |
+
+For the four `b` branches the number is the best-epoch Validation mIoU from training (the mean over seeds where there are 3). `b1-experiments` reports numbers from the training log only. The other three also scored saved predictions (best epoch, `plain`) with `scripts/evaluate.py`; Section 9.2 uses those. Only `results-w4` and `exp/segnext-fusion` have Test scores, and they were made differently (Section 9.3).
+
+### 9.1 Is the comparison like for like?
+
+- **Same pixels.** In the confusion matrices saved by `exp/segnext-fusion`, the ground-truth pixel count of every class equals ours on both splits (Validation 144,239,542 pixels, Test 144,221,316). The `b` branches use this repository's data code and `scripts/evaluate.py` from `main`, so they score the same pixels.
+- **Same formulas.** `exp/segnext-fusion` sums the confusion matrix over all valid pixels before it averages the 4 classes. Its per-ROI mIoU leaves out a class that is absent from both truth and prediction. Both match `src/evaluation.py`. Section 9.3 recomputes its metrics from its confusion matrices with our formulas, and the results match the numbers in its README.
+- **Not the same kind of entry.** The `b` branches report single models without TTA. `ens_w4` and `exp/segnext-fusion` are ensembles with TTA. The tables compare each branch's best final entry, not recipes.
+
+### 9.2 Against the U-Net, DeepLabV3+ and SegFormer branches (Validation)
+
+The middle column is the best value of each metric over all entries of the four `b` branches. Where a branch reports a metric only as a Δ against its own baseline, the Δ is added to that baseline. `b1-experiments` appears only where it reports the metric.
+
+| Metric | Best in the `b` branches | Entry | `ens_w4` |
+|---|--:|---|--:|
+| mIoU | 0.514 | `exp/b3-mods-v2` `m1m3_b2recipe` | **0.625** |
+| IoU Other | 0.803 | `exp/b3` `b3_m1_m2_m3` | **0.816** |
+| IoU Invasive | 0.657 | `exp/b3` `b3_m2_m3` | **0.693** |
+| IoU In situ | 0.173 | `exp/b3` `b3_m2_m3` | **0.227** |
+| IoU Normal gland | 0.483 | `b2-experiments` `b2_m13_samp_hed` | **0.764** |
+| Per-ROI mIoU | 0.581 | `exp/b3` `b3_m1_m2` | **0.689** |
+| Per-patient mIoU | 0.570 | `exp/b3` `b3_m1_m2` | **0.682** |
+| Boundary F1 (16 px) | 0.416 | `exp/b3` `b3_m1_m2` | **0.546** |
+| Lesion recall In situ | 0.333 | `exp/b3-mods-v2` `m2m3_ce_dice_hed`; `b2-experiments` `b2_m13_samp_hed` | 0.333 (3 of 9) |
+| Lesion recall Normal gland | 0.678 | `exp/b3-mods-v2` `m1m3_b2recipe` | 0.690 (20 of 29) |
+| In situ→Invasive rate (lower is better) | **0.455** | `exp/b3-mods-v2` `m1m3_b2recipe` | 0.533 |
+
+`ens_w4` is ahead on every metric but three:
+
+- **Lesion recall, both classes: a tie.** Both sides find 3 of the 9 In situ regions, and 20 against 19.7 of the 29 Normal gland regions.
+- **In situ→Invasive rate: three `b` entries are lower.** `m1m3_b2recipe` 0.455, `b2_m13_dice` 0.492 and `b3_m1_sampling` 0.515. All three use class-aware sampling (M1), and in their own branches the same entries lose per-ROI mIoU against their baselines (−0.042 to −0.066). The rate is a flag in [evaluation.md](evaluation.md), Section 5.4, not a deciding metric.
+
+### 9.3 Against `exp/segnext-fusion`
+
+`N_final_v3_ensemble` (commit `6263cd7`, 2026-12-14) averages the probabilities of 7 models with equal weights. Each member is one seed at its best Validation epoch. No weight or threshold was fitted on Validation; the members were chosen from the branch's Validation entries.
+
+- **With a hierarchical loss and a boundary term:** Kaiko ViT-B/8 (two scales), Midnight-12k ViT-g/14 at 518 px, and ConvNeXt-Large (CLIP). The hierarchical loss adds three binary terms: epithelium vs Other, neoplastic vs benign gland, and In situ vs Invasive (on tumour pixels only).
+- **Without it:**
+  - Phikon-v2 with a spatial adapter;
+  - Phikon-v2 at two scales with ROI crops and stain augmentation;
+  - SegNeXt-S with ROI crops and Lovász;
+  - ConvNeXt-Base at two scales with ROI crops.
+
+Five members are predicted with sliding-window TTA at two input scales (1.0 and 0.75), the other two at 1.0 only.
+
+Recomputed with our formulas from the confusion matrices and per-ROI scores that both branches saved. Bold marks a lead of at least 0.01 within a split.
+
+| Metric | Validation `ens_w4` | Validation v3 | Test `ens_w4` | Test v3 |
+|---|--:|--:|--:|--:|
+| mIoU | 0.625 | 0.628 | 0.565 | **0.596** |
+| mDice | 0.739 | **0.758** | 0.697 | **0.726** |
+| IoU Other | 0.816 | 0.814 | 0.831 | **0.855** |
+| IoU Invasive | 0.693 | 0.702 | 0.697 | **0.722** |
+| IoU In situ | 0.227 | **0.368** | 0.271 | **0.339** |
+| IoU Normal gland | **0.764** | 0.629 | 0.462 | 0.466 |
+| In situ→Invasive rate (lower is better) | 0.533 | **0.267** | 0.476 | **0.428** |
+| 3-class mIoU (In situ merged into tumour) | **0.768** | 0.720 | 0.675 | **0.696** |
+| Tumour Dice | 0.839 | 0.836 | 0.845 | **0.867** |
+| Pixel accuracy / kappa | 0.858 / 0.716 | 0.861 / 0.723 | 0.865 / 0.723 | **0.879 / 0.756** |
+| Per-ROI mIoU | **0.689** | 0.669 | **0.699** | 0.680 |
+| Worst-10% ROI mIoU | **0.334** | 0.307 | 0.281 | **0.302** |
+| mIoU by source: TCGA / RUMC / JB | 0.515 / **0.731** / **0.736** | **0.580** / 0.621 / 0.644 | 0.482 / **0.565** / 0.532 | **0.545** / 0.503 / **0.551** |
+| In situ IoU on TCGA | 0.010 | **0.385** | 0.336 | **0.415** |
+| Δ per-ROI mIoU, `ens_w4` − v3 (paired patient bootstrap) | +0.020 (−0.014 to +0.062) | | +0.018 (−0.013 to +0.051) | |
+
+Some metrics cannot be computed for v3 from what the branch keeps:
+
+- per-patient mIoU, boundary F1 and the lesion metrics need the predictions;
+- a paired bootstrap of pooled mIoU needs per-patient confusion matrices, but the branch keeps only pooled and per-source matrices and per-ROI IoUs. The per-ROI bootstrap in the last row resamples patients over the per-ROI mIoUs that both sides saved.
+
+**Reading.**
+
+- **Validation is a tie.** mIoU differs by 0.003. `ens_w4` is ahead on Normal gland (+0.135), 3-class mIoU, RUMC, JB and per-ROI mIoU. v3 is ahead on In situ (+0.141) and on TCGA.
+- **On Test, v3 is ahead on nearly every pooled metric.** It leads on mIoU by 0.031, In situ IoU by 0.068, Other and Invasive IoU by 0.025 each, and Tumour Dice by 0.022. `ens_w4` is ahead only on per-ROI mIoU (CI includes 0) and on RUMC.
+- **What holds on both splits.** v3 leads on In situ, and on TCGA In situ in particular. `ens_w4` leads on per-ROI mIoU, by about 0.02, with CIs that include 0. `ens_w4`'s Normal gland lead on Validation is gone on Test, because it over-predicts Normal gland on TCGA (Section 1.1).
+- **Is the Test gap real?** This is not tested, because the pooled bootstrap is not possible. For scale, the branch's own paired bootstrap on Test gives v3 against its Phikon-v2 + adapter entry +0.032 (−0.013 to +0.087). A gap of this size has a CI that includes 0 there.
+
+**How each Test number was made.**
+
+- `ens_w4` was fixed on 2026-12-12 and run on Test once (Section 1.1).
+- v3's members and weights were fixed on Validation before its Test run, as its README states. But the branch reports Test scores for 13 entries from three versions. The v2 ensemble's Test score (0.590) was committed on 2026-12-13, before v3 was built, so v3 was designed with one earlier Test result known.
+- The branch's best Test entry, Midnight-12k alone (Test 0.621), scores 0.575 on Validation, below 8 other entries of the branch. It is the best only after Test was seen, so it is not a fair entry for this comparison.
+
+**What it suggests.** The two ensembles fail in different places. `ens_w4` fails on In situ. v3 scores lower per ROI on both splits, and lower on Normal gland on Validation. v3 differs from `ens_w4` in three ways:
+
+- a hierarchical loss with an In situ vs Invasive term;
+- TTA at two scales;
+- 7 members from 4 encoder families.
+
+The branch does not isolate which of these gives the In situ gain. Its Midnight-12k and Kaiko ViT-B/8 entries alone reach In situ IoU 0.37–0.38 on Validation. The week-4 encoders reach 0.18–0.19 (3-seed means, Section 6.1). Any model built on these ideas can be compared on Validation only (Section 11).
+
+## 10. Files and how to reproduce
 
 `results/` holds the small files behind this page. Predictions and weights are not in git. Weights are kept outside the repository. The checkpoints Test used (the members of `ens_w4` and the 3 control seeds) stay on the GPU machine, as do the Test predictions (`outputs/final/pred_test/`, `outputs/t1_sf2_r0_sd4X/pred_test_plain/`). One checkpoint per run is in a private Hugging Face repository. Weights fine-tuned from UNI2-h or Virchow2 must not be shared (CC-BY-NC-ND 4.0), so `ens_w4` cannot be published as weights.
 
@@ -370,6 +474,9 @@ Colours: grey Other, red Invasive, blue In situ, green Normal gland, black ignor
 | `results/test/final_metrics_test.json`, `control_sd4X_metrics_test_plain.json` | Test metrics written at prediction time | `scripts/ensemble.py apply`, `scripts/predict.py` (`--final`) |
 | `results/test/run_test.sh`, `run.log` | The Test run as executed on 2026-12-16 (each step once, stop at the first failure) and its log | — |
 | `results/test/test_error_analysis.{py,json}`, `test_vs_validation.txt`, `digest_test.py` | Section 1.1 confusion matrix, per-source pixels, and Validation-vs-Test digest (CPU only, from saved predictions) | `test_error_analysis.py`, `digest_test.py` |
+| `results/branches/compare_branches.{py,txt}` | Section 9.3: `ens_w4` against the `exp/segnext-fusion` ensembles, recomputed from both sides' confusion matrices and per-ROI scores (standard library only) | `git fetch origin exp/segnext-fusion`, then `python results/branches/compare_branches.py` |
+
+Section 9.2 copies its numbers from the READMEs of the `b` branches (`README.md`; on `exp/b3`, `README_B3.md` and `docs/b3_validation_seed42*`).
 
 The scripts in `results/final_model/` are copies of what ran on the GPU machine. They ran in working directories next to the repository (`~/evalcheck`, `~/evalcheck2`) that link to its `data/` and `outputs/`, so they hold those paths. `w4_error_analysis.py` reads the repository at `~/ML2026-Pathology-Segmentation` and writes to `~/deck_fig`.
 
@@ -382,7 +489,7 @@ PLAN=w3 DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh    # week 3 (scr
 PLAN=w4 W4_MODELS=hibou,hopt0,uni2h,vir2 DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh  # week 4 (scripts/plan_w4.py)
 ```
 
-## 10. Known issues
+## 11. Known issues
 
 - **ROI crops without `samp` are not uniform.** A recipe with `roicrop` sets `roi_crop_mix` to `{uniform: 1.0}`, but merging with the config defaults keeps `insitu: 0.25` and `normal: 0.25`. Crops are therefore centred 2/3 at random, 1/6 on In situ and 1/6 on Normal gland. Every comparison above used the same code, so it is left unchanged. Describe the sampling this way when writing up the method.
 - **Selection on Validation.** Recipe options, ensemble members, class biases and the final model were all chosen on Validation, so Validation scores of the chosen models are optimistic. Test (Section 1.1) is the confirmation: `ens_w4` scores 0.565 there, against 0.625 on Validation.
@@ -391,10 +498,11 @@ PLAN=w4 W4_MODELS=hibou,hopt0,uni2h,vir2 DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./sc
 - **Test is used up.** Test was run once on 2026-12-16 (Section 1.1). Any later model can be compared on Validation only. Running it on Test as well would break the rule of Section 5.5.
 - **Still to do:** ROI stitching.
 
-## 11. Next steps (planned, not run)
+## 12. Next steps (planned, not run)
 
 The week-5 plan aims at TCGA In situ (Section 8). On Test, In situ failed on RUMC and JB instead, while TCGA In situ improved (Section 1.1), so the target is In situ in general, not one source. Test is used up, so a week-5 model can only be compared on Validation. Nothing in the plan has been queued.
 
 - **Other PFMs:** CONCH (vision-language pretraining), and the 1.1B models Prov-GigaPath and H-optimus-1. Each needs its Hugging Face terms accepted first.
 - **More context:** the best encoder with a larger field of view (1024 px native context, or scale 0.5 as in week 3), since In situ vs Invasive depends on the whole duct.
 - The plan needs about 21 GPU hours and about 130 GB of free disk on the GPU machine.
+- **From `exp/segnext-fusion`** (Section 9.3), not in the plan yet: its hierarchical loss with an In situ vs Invasive term, and TTA at two scales (1.0 and 0.75), on the week-4 encoders.
