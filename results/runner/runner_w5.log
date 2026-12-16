@@ -1,0 +1,88 @@
+2026-12-16 15:28:25 INFO runner start: plan w5, gpus [None], deadline None, context True, smoke False, priorities ['P0', 'P1', 'P2', 'END']
+2026-12-16 15:28:25 INFO == P0 stage 43 phase 0: 9 runs
+2026-12-16 15:28:25 INFO start w_uni2h_e6_lr5e-05_roicrop_sd42 (gpu None, attempt 1, est 0.46 h)
+2026-12-16 15:52:55 INFO done  w_uni2h_e6_lr5e-05_roicrop_sd42 in 0.41 h
+2026-12-16 15:52:55 INFO start w_uni2h_e6_lr5e-05_roicrop_c1024_sd42 (gpu None, attempt 1, est 1.24 h)
+2026-12-16 15:53:13 WARNING FAIL  w_uni2h_e6_lr5e-05_roicrop_c1024_sd42 exit 3 (attempt 1); see outputs/logs/w_uni2h_e6_lr5e-05_roicrop_c1024_sd42.log
+2026-12-16 15:53:13 INFO start w_uni2h_e6_lr5e-05_roicrop_c1024_sd42 (gpu None, attempt 2, est 1.24 h)
+2026-12-16 16:51:19 INFO done  w_uni2h_e6_lr5e-05_roicrop_c1024_sd42 in 0.97 h
+2026-12-16 16:51:19 INFO start w_uni2h_e6_lr5e-05_adapter_frz_sd42 (gpu None, attempt 1, est 0.46 h)
+2026-12-16 16:59:51 INFO done  w_uni2h_e6_lr5e-05_adapter_frz_sd42 in 0.14 h
+2026-12-16 16:59:51 INFO start w_uni2h_e6_lr5e-05_roicrop_sd43 (gpu None, attempt 1, est 0.46 h)
+2026-12-16 17:24:26 INFO done  w_uni2h_e6_lr5e-05_roicrop_sd43 in 0.41 h
+2026-12-16 17:24:26 INFO start w_uni2h_e6_lr5e-05_roicrop_c1024_sd43 (gpu None, attempt 1, est 1.24 h)
+2026-12-16 17:24:43 WARNING FAIL  w_uni2h_e6_lr5e-05_roicrop_c1024_sd43 exit 3 (attempt 1); see outputs/logs/w_uni2h_e6_lr5e-05_roicrop_c1024_sd43.log
+2026-12-16 17:24:43 INFO start w_uni2h_e6_lr5e-05_roicrop_c1024_sd43 (gpu None, attempt 2, est 1.24 h)
+2026-12-16 18:22:46 INFO done  w_uni2h_e6_lr5e-05_roicrop_c1024_sd43 in 0.97 h
+2026-12-16 18:22:46 INFO start w_uni2h_e6_lr5e-05_adapter_frz_sd43 (gpu None, attempt 1, est 0.46 h)
+2026-12-16 18:31:16 INFO done  w_uni2h_e6_lr5e-05_adapter_frz_sd43 in 0.14 h
+2026-12-16 18:31:16 INFO start w_uni2h_e6_lr5e-05_roicrop_sd44 (gpu None, attempt 1, est 0.46 h)
+2026-12-16 18:55:46 INFO done  w_uni2h_e6_lr5e-05_roicrop_sd44 in 0.41 h
+2026-12-16 18:55:46 INFO start w_uni2h_e6_lr5e-05_roicrop_c1024_sd44 (gpu None, attempt 1, est 1.24 h)
+2026-12-16 18:56:01 WARNING FAIL  w_uni2h_e6_lr5e-05_roicrop_c1024_sd44 exit 3 (attempt 1); see outputs/logs/w_uni2h_e6_lr5e-05_roicrop_c1024_sd44.log
+2026-12-16 18:56:01 INFO start w_uni2h_e6_lr5e-05_roicrop_c1024_sd44 (gpu None, attempt 2, est 1.24 h)
+2026-12-16 19:54:08 INFO done  w_uni2h_e6_lr5e-05_roicrop_c1024_sd44 in 0.97 h
+2026-12-16 19:54:08 INFO start w_uni2h_e6_lr5e-05_adapter_frz_sd44 (gpu None, attempt 1, est 0.46 h)
+2026-12-16 20:02:37 INFO done  w_uni2h_e6_lr5e-05_adapter_frz_sd44 in 0.14 h
+2026-12-16 20:02:37 INFO == P0 stage 43 phase 1: 18 runs
+2026-12-16 20:02:37 INFO start pred_w_uni2h_e6_lr5e-05_roicrop_sd42_tta (gpu None, attempt 1, est 0.05 h)
+2026-12-16 20:04:21 INFO done  pred_w_uni2h_e6_lr5e-05_roicrop_sd42_tta in 0.03 h
+2026-12-16 20:04:21 INFO start pred_w_uni2h_e6_lr5e-05_roicrop_sd42_tta_slide (gpu None, attempt 1, est 0.13 h)
+2026-12-16 20:12:47 INFO done  pred_w_uni2h_e6_lr5e-05_roicrop_sd42_tta_slide in 0.14 h
+2026-12-16 20:12:47 INFO start pred_w_uni2h_e6_lr5e-05_roicrop_c1024_sd42_tta (gpu None, attempt 1, est 0.05 h)
+2026-12-16 20:14:31 INFO done  pred_w_uni2h_e6_lr5e-05_roicrop_c1024_sd42_tta in 0.03 h
+2026-12-16 20:14:31 INFO start pred_w_uni2h_e6_lr5e-05_roicrop_c1024_sd42_tta_slide (gpu None, attempt 1, est 0.13 h)
+2026-12-16 20:23:01 INFO done  pred_w_uni2h_e6_lr5e-05_roicrop_c1024_sd42_tta_slide in 0.14 h
+2026-12-16 20:23:01 INFO start pred_w_uni2h_e6_lr5e-05_adapter_frz_sd42_tta (gpu None, attempt 1, est 0.05 h)
+2026-12-16 20:24:48 INFO done  pred_w_uni2h_e6_lr5e-05_adapter_frz_sd42_tta in 0.03 h
+2026-12-16 20:24:48 INFO start pred_w_uni2h_e6_lr5e-05_adapter_frz_sd42_tta_slide (gpu None, attempt 1, est 0.13 h)
+2026-12-16 20:33:16 INFO done  pred_w_uni2h_e6_lr5e-05_adapter_frz_sd42_tta_slide in 0.14 h
+2026-12-16 20:33:16 INFO start pred_w_uni2h_e6_lr5e-05_roicrop_sd43_tta (gpu None, attempt 1, est 0.05 h)
+2026-12-16 20:35:00 INFO done  pred_w_uni2h_e6_lr5e-05_roicrop_sd43_tta in 0.03 h
+2026-12-16 20:35:00 INFO start pred_w_uni2h_e6_lr5e-05_roicrop_sd43_tta_slide (gpu None, attempt 1, est 0.13 h)
+2026-12-16 20:43:22 INFO done  pred_w_uni2h_e6_lr5e-05_roicrop_sd43_tta_slide in 0.14 h
+2026-12-16 20:43:22 INFO start pred_w_uni2h_e6_lr5e-05_roicrop_c1024_sd43_tta (gpu None, attempt 1, est 0.05 h)
+2026-12-16 20:45:06 INFO done  pred_w_uni2h_e6_lr5e-05_roicrop_c1024_sd43_tta in 0.03 h
+2026-12-16 20:45:06 INFO start pred_w_uni2h_e6_lr5e-05_roicrop_c1024_sd43_tta_slide (gpu None, attempt 1, est 0.13 h)
+2026-12-16 20:53:28 INFO done  pred_w_uni2h_e6_lr5e-05_roicrop_c1024_sd43_tta_slide in 0.14 h
+2026-12-16 20:53:28 INFO start pred_w_uni2h_e6_lr5e-05_adapter_frz_sd43_tta (gpu None, attempt 1, est 0.05 h)
+2026-12-16 20:55:13 INFO done  pred_w_uni2h_e6_lr5e-05_adapter_frz_sd43_tta in 0.03 h
+2026-12-16 20:55:13 INFO start pred_w_uni2h_e6_lr5e-05_adapter_frz_sd43_tta_slide (gpu None, attempt 1, est 0.13 h)
+2026-12-16 21:03:39 INFO done  pred_w_uni2h_e6_lr5e-05_adapter_frz_sd43_tta_slide in 0.14 h
+2026-12-16 21:03:39 INFO start pred_w_uni2h_e6_lr5e-05_roicrop_sd44_tta (gpu None, attempt 1, est 0.05 h)
+2026-12-16 21:05:22 INFO done  pred_w_uni2h_e6_lr5e-05_roicrop_sd44_tta in 0.03 h
+2026-12-16 21:05:22 INFO start pred_w_uni2h_e6_lr5e-05_roicrop_sd44_tta_slide (gpu None, attempt 1, est 0.13 h)
+2026-12-16 21:13:45 INFO done  pred_w_uni2h_e6_lr5e-05_roicrop_sd44_tta_slide in 0.14 h
+2026-12-16 21:13:45 INFO start pred_w_uni2h_e6_lr5e-05_roicrop_c1024_sd44_tta (gpu None, attempt 1, est 0.05 h)
+2026-12-16 21:15:28 INFO done  pred_w_uni2h_e6_lr5e-05_roicrop_c1024_sd44_tta in 0.03 h
+2026-12-16 21:15:28 INFO start pred_w_uni2h_e6_lr5e-05_roicrop_c1024_sd44_tta_slide (gpu None, attempt 1, est 0.13 h)
+2026-12-16 21:23:51 INFO done  pred_w_uni2h_e6_lr5e-05_roicrop_c1024_sd44_tta_slide in 0.14 h
+2026-12-16 21:23:51 INFO start pred_w_uni2h_e6_lr5e-05_adapter_frz_sd44_tta (gpu None, attempt 1, est 0.05 h)
+2026-12-16 21:25:35 INFO done  pred_w_uni2h_e6_lr5e-05_adapter_frz_sd44_tta in 0.03 h
+2026-12-16 21:25:35 INFO start pred_w_uni2h_e6_lr5e-05_adapter_frz_sd44_tta_slide (gpu None, attempt 1, est 0.13 h)
+2026-12-16 21:34:02 INFO done  pred_w_uni2h_e6_lr5e-05_adapter_frz_sd44_tta_slide in 0.14 h
+2026-12-16 21:34:02 INFO == P1 stage 46 phase 0: 1 runs
+2026-12-16 21:34:02 INFO start w_midnight_e6_lr5e-05_base_sd42 (gpu None, attempt 1, est 0.95 h)
+2026-12-16 22:26:57 INFO done  w_midnight_e6_lr5e-05_base_sd42 in 0.88 h
+2026-12-16 22:26:57 INFO == P1 stage 46 phase 1: 1 runs
+2026-12-16 22:26:57 INFO start pred_w_midnight_e6_lr5e-05_base_sd42_tta (gpu None, attempt 1, est 0.06 h)
+2026-12-16 22:29:44 INFO done  pred_w_midnight_e6_lr5e-05_base_sd42_tta in 0.05 h
+2026-12-16 22:29:44 INFO == P1 stage 47 phase 0: 1 runs
+2026-12-16 22:29:44 INFO start w_midnight_e6_lr5e-05_base_sd43 (gpu None, attempt 1, est 0.95 h)
+2026-12-16 23:22:52 INFO done  w_midnight_e6_lr5e-05_base_sd43 in 0.89 h
+2026-12-16 23:22:52 INFO == P1 stage 47 phase 1: 1 runs
+2026-12-16 23:22:52 INFO start pred_w_midnight_e6_lr5e-05_base_sd43_tta (gpu None, attempt 1, est 0.06 h)
+2026-12-16 23:25:36 INFO done  pred_w_midnight_e6_lr5e-05_base_sd43_tta in 0.05 h
+2026-12-16 23:25:36 INFO == P1 stage 48 phase 0: 1 runs
+2026-12-16 23:25:36 INFO start w_midnight_e6_lr5e-05_base_sd44 (gpu None, attempt 1, est 0.95 h)
+2026-12-17 00:18:37 INFO done  w_midnight_e6_lr5e-05_base_sd44 in 0.88 h
+2026-12-17 00:18:37 INFO == P1 stage 48 phase 1: 1 runs
+2026-12-17 00:18:37 INFO start pred_w_midnight_e6_lr5e-05_base_sd44_tta (gpu None, attempt 1, est 0.06 h)
+2026-12-17 00:21:21 INFO done  pred_w_midnight_e6_lr5e-05_base_sd44_tta in 0.05 h
+2026-12-17 00:21:21 INFO == END stage 44 phase 1: 1 runs
+2026-12-17 00:21:21 INFO start ensemble_w5 (gpu None, attempt 1, est 1.12 h)
+2026-12-17 00:39:20 INFO done  ensemble_w5 in 0.30 h
+2026-12-17 00:39:20 INFO == END stage 45 phase 0: 1 runs
+2026-12-17 00:39:20 INFO start decide_final_w5 (gpu None, attempt 1, est 0.50 h)
+2026-12-17 00:51:02 INFO done  decide_final_w5 in 0.20 h
+2026-12-17 00:51:02 INFO runner finished

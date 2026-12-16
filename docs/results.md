@@ -1,19 +1,19 @@
-# Results (weeks 1–4, Validation and Test)
+# Results (weeks 1–5, Validation and Test)
 
-This page collects the experiment results up to 2026-12-12, the choice of the final model, the Test result, and a comparison with the other branches of the repository (Section 9). Every number is on the Validation split (29 patients) unless it is marked Test. Test was run once, on 2026-12-16, for the two entries fixed before any Test run: the final model and the control ([evaluation.md](evaluation.md), Section 5.5). Its result is in Section 1.1.
+This page collects the experiment results of weeks 1–5 (up to 2026-12-17), the choice of the final model, the Test result, and a comparison with the other branches of the repository (Section 10). Every number is on the Validation split (29 patients) unless it is marked Test. Test was run once, on 2026-12-16, for the two entries fixed before any Test run: the final model and the control ([evaluation.md](evaluation.md), Section 5.5). Its result is in Section 1.1.
 
 How the numbers were made:
 
 - **Stable mIoU**: the mean Validation mIoU over the last 20% of a run's evaluations, logged during training (EMA weights when EMA is on). Weeks 1 and 2 decide on it.
-- **Pooled mIoU of a saved prediction**: `scripts/evaluate.py` on the Validation predictions of one inference mode (`plain`, `tta`, `slide`, `tta_slide`). Weeks 3 and 4 and the final comparisons use it.
+- **Pooled mIoU of a saved prediction**: `scripts/evaluate.py` on the Validation predictions of one inference mode (`plain`, `tta`, `slide`, `tta_slide`). Weeks 3–5 and the final comparisons use it.
 - **Decision rules**: [evaluation.md](evaluation.md), Section 5.4. A recipe option must beat its reference by the seed-noise threshold: 0.0164 for one seed each, 0.0134 for 3-seed means. The final model must beat the control by a paired patient bootstrap whose 95% CI excludes 0.
 - **Control**: the B3 recipe (SegFormer MiT-B2) retrained with seeds 42–44 (`t1_sf2_r0_sd42`–`44`, best.pt, no TTA). Its pooled mIoU is 0.471, 0.466 and 0.456 (mean 0.464).
 
-The raw files behind every table are in [`results/`](../results/) (Section 10).
+The raw files behind every table are in [`results/`](../results/) (Section 11).
 
 ## 1. Final model: `ens_w4`
 
-`outputs/final` holds `ens_w4`, published by the week-4 runner on 2026-12-12 17:41 after `scripts/decide_final.py` passed both of its checks (Section 6.3). The previous final, `ens_w2b` (Section 5), is kept in `outputs/final_before_w4`.
+`outputs/final` holds `ens_w4`, published by the week-4 runner on 2026-12-12 17:41 after `scripts/decide_final.py` passed both of its checks (Section 6.3). The previous final, `ens_w2b` (Section 5), is kept in `outputs/final_before_w4`. Week 5 (Section 7) did not change it: its ensemble, `ens_w5`, ties with `ens_w4` on Validation (+0.004, CI includes 0).
 
 | Member | Model | Recipe | Inference |
 |---|---|---|---|
@@ -43,7 +43,7 @@ The members were chosen on Validation, so this Validation score is optimistic. T
 
 ### 1.1 Test (run once, 2026-12-16)
 
-Test was run once, for the two entries fixed on 2026-12-08: `ens_w4` and the control (`t1_sf2_r0_sd42`–`44`, best.pt, `plain`). Each was predicted once with `--final`. They were scored together with `scripts/evaluate.py outputs/final --split test --final --baseline <the 3 control predictions>` on 766 patches (43 ROIs, 29 patients). Nothing was changed after the Test numbers were seen, and no other model was run on Test. The commands and the log are in `results/test/` (Section 10).
+Test was run once, for the two entries fixed on 2026-12-08: `ens_w4` and the control (`t1_sf2_r0_sd42`–`44`, best.pt, `plain`). Each was predicted once with `--final`. They were scored together with `scripts/evaluate.py outputs/final --split test --final --baseline <the 3 control predictions>` on 766 patches (43 ROIs, 29 patients). Nothing was changed after the Test numbers were seen, and no other model was run on Test. The commands and the log are in `results/test/` (Section 11).
 
 | Metric | `ens_w4` Validation | **`ens_w4` Test** | Control Test (3-seed mean) | Δ Test vs control (paired patient bootstrap) |
 |---|--:|--:|--:|--:|
@@ -61,7 +61,7 @@ Test was run once, for the two entries fixed on 2026-12-08: `ens_w4` and the con
 
 **What Test confirms.** `ens_w4` stays ahead of the control on Test, but the CI of the primary metric now includes 0: pooled mIoU +0.079 (−0.012 to +0.166). By Section 5.4, Test therefore does not confirm "better" on pooled mIoU. Per-ROI and per-patient mIoU, boundary F1 and Normal gland lesion F1 do have CIs that exclude 0. Tumour Dice, pixel accuracy and the Other and Invasive IoUs are slightly below the control, none significantly.
 
-**Why Test is lower than Validation.** `ens_w4` drops from 0.625 to 0.565, while the control rises from 0.464 to 0.486. One part is selection: the members were chosen on Validation (Section 11). Most of the drop comes from two rare classes, each decided by few patients (In situ is present in 11 of the 29 Test patients, Normal gland in 9).
+**Why Test is lower than Validation.** `ens_w4` drops from 0.625 to 0.565, while the control rises from 0.464 to 0.486. One part is selection: the members were chosen on Validation (Section 12). Most of the drop comes from two rare classes, each decided by few patients (In situ is present in 11 of the 29 Test patients, Normal gland in 9).
 
 - **Normal gland, 0.764 → 0.462.** On TCGA, 533k pixels are predicted Normal gland, but only 47k of them are correct, against 112k true Normal gland pixels (IoU 0.079). On JB and RUMC it holds at 0.669 and 0.646.
 - **In situ, 0.227 → 0.271 pooled, but the sources swap.** TCGA rises from 0.010 to 0.336, while RUMC falls from 0.598 to 0.000 and JB from 0.468 to 0.000. RUMC has 834k In situ pixels in Test (17.5% of the split's In situ) and none is predicted correctly. Test In situ is 81.5% TCGA, so the pooled IoU follows TCGA.
@@ -75,7 +75,7 @@ Confusion matrix on Test (rows: true class; columns: predicted class; % of each 
 | In situ | 22.2 | 47.6 | **30.1** | 0.1 |
 | Normal gland | 20.8 | 7.7 | 0.0 | **71.5** |
 
-As on Validation (Section 8), In situ is the weakest class: 30% of its pixels are found and 48% are called Invasive.
+As on Validation (Section 9), In situ is the weakest class: 30% of its pixels are found and 48% are called Invasive.
 
 ## 2. Week 1 (stages 1–9, 12/4–12/5, 72 runs)
 
@@ -299,7 +299,77 @@ Check B answers the problem found in Section 5: `ens_w3` looked better only beca
 
 Per class (check A): Normal gland +0.173 (+0.068 to +0.290), In situ +0.098 (−0.065 to +0.299), Invasive +0.007 and Other +0.004 (CIs include 0).
 
-## 7. Against the control (Validation)
+## 7. Week 5 (stages 43–48, 12/16–12/17, 12 runs)
+
+Plan: [scripts/plan_w5.py](../scripts/plan_w5.py) (`PLAN=w5`). Week 5 was queued on 2026-12-16, after the Test run (Section 1.1). Its models can therefore be compared on Validation only, and its final-model check ran as a report only (`scripts/decide_final.py --dry-run`): `outputs/final` stays `ens_w4` whatever the result. It ran from 2026-12-16 15:28 to 2026-12-17 00:51 (9.4 GPU hours) with no failures other than the expected out-of-memory first attempts described in Section 7.2.
+
+Week 5 had two parts: four more pathology foundation models, screened like week 4, and a larger field of view for the best week-4 encoder. Only Midnight-12k ran of the four models. The other three are gated, and the Hugging Face account had no access to them yet (HTTP 403), so the runner left them out (decision `w5_missing`). Their runs join if the same command is rerun after access is granted (Section 13).
+
+| Model | Code | Architecture | Params | Layers used | Config | Licence | Ran |
+|---|---|---|--:|---|---|---|---|
+| Midnight-12k (kaiko.ai) | `midnight` | ViT-g/14 (DINOv2 giant), self-supervised on 12k TCGA slides | 1.1B | 9, 19, 29, 39 | [pfm_midnight.yaml](../configs/base/pfm_midnight.yaml) | MIT | yes |
+| CONCH (Mahmood Lab) | `conch` | ViT-B/16 image tower of a vision-language model | 90M | | [pfm_conch.yaml](../configs/base/pfm_conch.yaml) | CC-BY-NC-ND 4.0, gated | no access |
+| Prov-GigaPath (Microsoft) | `gigapath` | ViT-g tile encoder | 1.1B | | [pfm_gigapath.yaml](../configs/base/pfm_gigapath.yaml) | Apache-2.0, gated | no access |
+| H-optimus-1 (Bioptimus) | `hopt1` | ViT-g/14 | 1.1B | | [pfm_hopt1.yaml](../configs/base/pfm_hopt1.yaml) | CC-BY-NC-ND 4.0, gated | no access |
+
+TCGA is one of our three sources. Midnight-12k's pretraining used TCGA slides without our labels, as Phikon-v2's did.
+
+### 7.1 Midnight-12k screen (stages 46–48, 3 seeds, `tta`)
+
+Midnight-12k took week 4's recipe unchanged (Section 6) with H-optimus-0's memory settings: EMA weights in CPU memory and two batches of 8 per optimizer step. Each run trained for 53 minutes.
+
+| Model | mIoU (3-seed mean) | Seeds 42 / 43 / 44 | IoU Other | IoU Invasive | IoU In situ | IoU Normal gland | Δ vs Phikon-v2 |
+|---|--:|---|--:|--:|--:|--:|--:|
+| H-optimus-0 (week 4) | 0.592 | 0.603 / 0.578 / 0.596 | 0.816 | 0.693 | 0.176 | 0.684 | +0.077 |
+| UNI2-h (week 4) | 0.592 | 0.582 / 0.618 / 0.575 | 0.810 | 0.684 | 0.192 | 0.680 | +0.077 |
+| **Midnight-12k** | **0.533** | 0.535 / 0.529 / 0.535 | 0.811 | 0.684 | 0.139 | 0.498 | **+0.018** |
+| Virchow2 (week 4) | 0.529 | 0.527 / 0.534 / 0.526 | 0.815 | 0.674 | 0.138 | 0.489 | +0.014 |
+| Phikon-v2 (reference) | 0.515 | 0.523 / 0.515 / 0.507 | 0.806 | 0.670 | 0.055 | 0.528 | |
+
+Midnight-12k beats Phikon-v2 by more than the threshold (0.0134), but it is 0.059 below UNI2-h and H-optimus-0, at Virchow2's level. Its Invasive and Other IoU match theirs. The gap is in Normal gland (0.498 against 0.68) and In situ (0.139 against 0.18–0.19). Pretraining on TCGA did not help TCGA In situ much: 0.053 (3-seed mean), against 0.012 for UNI2-h and 0.024 for H-optimus-0.
+
+### 7.2 Larger field of view on UNI2-h (stage 43)
+
+The runner picks the encoder with the best 3-seed mean, and the smaller encoder when two are within the threshold. H-optimus-0 (0.5921) and UNI2-h (0.5916) tie, so stage 43 used UNI2-h, which trains in half the time (decision `w5_best`). Three recipes, 3 seeds each, all predicted with `tta` and `tta_slide`:
+
+- `roicrop512`: 512 px ROI crops, the matched reference for `c1024` (week 4's stage 31 tested the same recipe on H-optimus-0);
+- `c1024`: 1024 px ROI crops at native resolution, so the model sees a whole duct more often;
+- `frzad`: the whole encoder frozen, with the CNN adapter, on the base recipe. Its reference is UNI2-h's week-4 runs.
+
+| UNI2-h recipe | mIoU `tta` (3 seeds) | Seeds 42 / 43 / 44 | IoU In situ | IoU Normal gland | TCGA In situ IoU | mIoU `tta_slide` | Δ vs reference | Training per run |
+|---|--:|---|--:|--:|--:|--:|--:|--:|
+| base (week 4, reference for `frzad`) | 0.592 | 0.582 / 0.618 / 0.575 | 0.192 | 0.680 | 0.012 | | | 25 min |
+| `roicrop512` (reference for `c1024`) | 0.591 | 0.589 / 0.587 / 0.599 | 0.191 | 0.685 | 0.044 | 0.487 | | 24 min |
+| **`c1024`** | **0.597** | 0.602 / 0.597 / 0.593 | **0.290** | 0.604 | 0.130 | 0.556 | +0.006, within noise | 58 min |
+| `frzad` | 0.578 | 0.579 / 0.579 / 0.575 | 0.176 | 0.684 | 0.081 | 0.497 | −0.014, worse | 8 min |
+
+- **1024 px crops trade Normal gland for In situ.** In situ IoU rises by 0.099 (0.191 to 0.290), and TCGA In situ from 0.044 to 0.130. Normal gland falls by 0.081, so mIoU moves only +0.006, within noise. Week 2's 1024 px context on Phikon-v2 showed the same trade, with smaller steps (In situ +0.065, Normal gland −0.085; Section 3).
+- **A frozen encoder costs accuracy.** Training is three times faster, but mIoU drops by 0.014 (Invasive IoU 0.648 against 0.684).
+- **`tta` beats `tta_slide` for every run**, also for the 1024 px model (0.597 against 0.556), as for the encoders of weeks 2–4.
+- `c1024` ran out of GPU memory at batch 8 on the first attempt of each seed (exit 3). The runner's rule retried it at batch 4 with 2 accumulation steps: the same 8 images per optimizer step, at 27.4 GB.
+
+### 7.3 `ens_w5` and the final-model check (stages 44–45)
+
+Stage 44 built `ens_w5` by greedy selection over 69 candidates: the week-2 pool, every week-4 and week-5 run, and the 10 best other runs. It kept both `ens_w4` members and added two UNI2-h week-5 runs, `c1024` seed 42 and `frzad` seed 43, all with `tta`. The fitted class bias, [0, −0.25, 0.5, 0.25], lost 0.016 ± 0.022 mIoU on held-out patient halves, so it was dropped.
+
+| Metric | `ens_w4` (final) | `ens_w5` |
+|---|--:|--:|
+| mIoU (95% patient-bootstrap CI) | 0.625 (0.528–0.698) | 0.630 (0.525–0.711) |
+| IoU Other / Invasive / In situ / Normal gland | 0.816 / 0.693 / 0.227 / 0.764 | 0.818 / 0.694 / 0.259 / 0.747 |
+| In situ IoU by source: TCGA / RUMC / JB | 0.010 / 0.598 / 0.468 | 0.034 / 0.610 / 0.672 |
+| In situ→Invasive rate (lower is better) | 0.533 | 0.494 |
+| mIoU by source: TCGA / RUMC / JB | 0.515 / 0.731 / 0.736 | 0.508 / 0.725 / 0.789 |
+
+Stage 45 ran week 4's two checks (Section 6.3) as a report only:
+
+| Check | Result | Rule |
+|---|---|---|
+| A. Like for like: neither has a class bias, paired patient bootstrap | `ens_w4` 0.625 → `ens_w5` 0.630; Δ **+0.004 (−0.014 to +0.023)** | CI includes 0: **fail** |
+| B. Pools re-selected on half the patients, scored on the other half (20 halves, pixels subsampled 4×, no bias) | `ens_w4` pool 0.553 → `ens_w5` pool 0.558; gain **+0.006 ± 0.028**, ahead in 14 of 20 | mean gain > 0: **pass** |
+
+Per class (check A): In situ +0.032 (−0.006 to +0.092) and Normal gland −0.018 (−0.062 to +0.001). Other and Invasive change by less than 0.002. The verdict is "keep final; no clear difference", so `ens_w4` would have stayed even without `--dry-run`. `ens_w5` was not run on Test (Section 12).
+
+## 8. Against the control (Validation)
 
 Paired patient bootstrap against the mean of the 3 control seeds:
 
@@ -314,7 +384,7 @@ Paired patient bootstrap against the mean of the 3 control seeds:
 
 Every version beats the control on Validation. For `ens_w2b` and `ens_w3`, per-ROI and per-patient mIoU gains are +0.08 to +0.11; for `ens_w4` they are +0.137 and +0.147. All their CIs exclude 0.
 
-## 8. Where `ens_w4` still fails
+## 9. Where `ens_w4` still fails
 
 Confusion matrix on Validation (rows: true class; columns: predicted class; % of each row):
 
@@ -344,29 +414,29 @@ On RUMC and JB the model segments In situ reasonably well. On TCGA it misses it 
 
 Colours: grey Other, red Invasive, blue In situ, green Normal gland, black ignored. The first figure shows a RUMC In situ ROI (In situ IoU 0.84) and a JB Normal gland ROI (0.92). The second shows two TCGA ROIs where In situ is predicted as Invasive or Other (In situ IoU 0.00 and 0.001).
 
-## 9. Comparison with the other branches
+## 10. Comparison with the other branches
 
 On 2026-12-16 the repository has five other experiment branches. None is merged into `main`. This section compares their best entries with `ens_w4`, for the report only. The final model was fixed before Test (Section 1.1), and Test is used up, so nothing here changes it.
 
 | Branch | Model | Best entry | Validation mIoU | Test mIoU |
 |---|---|---|--:|--:|
 | `results-w4` (this page) | UNI2-h + H-optimus-0, 2-model ensemble, `tta` | `ens_w4` | 0.625 | 0.565 |
-| `exp/segnext-fusion` | 7-model ensemble (Section 9.3) | `N_final_v3_ensemble` | 0.628 | 0.596 |
+| `exp/segnext-fusion` | 7-model ensemble (Section 10.3) | `N_final_v3_ensemble` | 0.628 | 0.596 |
 | `exp/b3-mods-v2` | SegFormer MiT-B2 (B3) + class-aware sampling + HED, with the settings of `b2_m13_samp_hed` | `m1m3_b2recipe`, 3 seeds | 0.514 | — |
 | `exp/b3` | SegFormer MiT-B2 + CE + Dice + HED | `b3_m2_m3`, seed 42 | 0.505 | — |
 | `b2-experiments` | DeepLabV3+ R34 (B2) + class-aware sampling + HED | `b2_m13_samp_hed`, 3 seeds | 0.481 | — |
 | `b1-experiments` | U-Net R34 (B1) + class-aware sampling + HED + colour jitter | `ud4`, seed 42 | 0.475 | — |
 | Control | SegFormer MiT-B2, B3 recipe | `t1_sf2_r0`, 3 seeds | 0.464 | 0.486 |
 
-For the four `b` branches the number is the best-epoch Validation mIoU from training (the mean over seeds where there are 3). `b1-experiments` reports numbers from the training log only. The other three also scored saved predictions (best epoch, `plain`) with `scripts/evaluate.py`; Section 9.2 uses those. Only `results-w4` and `exp/segnext-fusion` have Test scores, and they were made differently (Section 9.3).
+For the four `b` branches the number is the best-epoch Validation mIoU from training (the mean over seeds where there are 3). `b1-experiments` reports numbers from the training log only. The other three also scored saved predictions (best epoch, `plain`) with `scripts/evaluate.py`; Section 10.2 uses those. Only `results-w4` and `exp/segnext-fusion` have Test scores, and they were made differently (Section 10.3).
 
-### 9.1 Is the comparison like for like?
+### 10.1 Is the comparison like for like?
 
 - **Same pixels.** In the confusion matrices saved by `exp/segnext-fusion`, the ground-truth pixel count of every class equals ours on both splits (Validation 144,239,542 pixels, Test 144,221,316). The `b` branches use this repository's data code and `scripts/evaluate.py` from `main`, so they score the same pixels.
-- **Same formulas.** `exp/segnext-fusion` sums the confusion matrix over all valid pixels before it averages the 4 classes. Its per-ROI mIoU leaves out a class that is absent from both truth and prediction. Both match `src/evaluation.py`. Section 9.3 recomputes its metrics from its confusion matrices with our formulas, and the results match the numbers in its README.
+- **Same formulas.** `exp/segnext-fusion` sums the confusion matrix over all valid pixels before it averages the 4 classes. Its per-ROI mIoU leaves out a class that is absent from both truth and prediction. Both match `src/evaluation.py`. Section 10.3 recomputes its metrics from its confusion matrices with our formulas, and the results match the numbers in its README.
 - **Not the same kind of entry.** The `b` branches report single models without TTA. `ens_w4` and `exp/segnext-fusion` are ensembles with TTA. The tables compare each branch's best final entry, not recipes.
 
-### 9.2 Against the U-Net, DeepLabV3+ and SegFormer branches (Validation)
+### 10.2 Against the U-Net, DeepLabV3+ and SegFormer branches (Validation)
 
 The middle column is the best value of each metric over all entries of the four `b` branches. Where a branch reports a metric only as a Δ against its own baseline, the Δ is added to that baseline. `b1-experiments` appears only where it reports the metric.
 
@@ -389,7 +459,7 @@ The middle column is the best value of each metric over all entries of the four 
 - **Lesion recall, both classes: a tie.** Both sides find 3 of the 9 In situ regions, and 20 against 19.7 of the 29 Normal gland regions.
 - **In situ→Invasive rate: three `b` entries are lower.** `m1m3_b2recipe` 0.455, `b2_m13_dice` 0.492 and `b3_m1_sampling` 0.515. All three use class-aware sampling (M1), and in their own branches the same entries lose per-ROI mIoU against their baselines (−0.042 to −0.066). The rate is a flag in [evaluation.md](evaluation.md), Section 5.4, not a deciding metric.
 
-### 9.3 Against `exp/segnext-fusion`
+### 10.3 Against `exp/segnext-fusion`
 
 `N_final_v3_ensemble` (commit `6263cd7`, 2026-12-14) averages the probabilities of 7 models with equal weights. Each member is one seed at its best Validation epoch. No weight or threshold was fitted on Validation; the members were chosen from the branch's Validation entries.
 
@@ -446,37 +516,40 @@ Some metrics cannot be computed for v3 from what the branch keeps:
 - TTA at two scales;
 - 7 members from 4 encoder families.
 
-The branch does not isolate which of these gives the In situ gain. Its Midnight-12k and Kaiko ViT-B/8 entries alone reach In situ IoU 0.37–0.38 on Validation. The week-4 encoders reach 0.18–0.19 (3-seed means, Section 6.1). Any model built on these ideas can be compared on Validation only (Section 11).
+The branch does not isolate which of these gives the In situ gain. Its Midnight-12k and Kaiko ViT-B/8 entries alone reach In situ IoU 0.37–0.38 on Validation. The week-4 encoders reach 0.18–0.19 (3-seed means, Section 6.1). Any model built on these ideas can be compared on Validation only (Section 12).
 
-## 10. Files and how to reproduce
+## 11. Files and how to reproduce
 
-`results/` holds the small files behind this page. Predictions and weights are not in git. Weights are kept outside the repository. The checkpoints Test used (the members of `ens_w4` and the 3 control seeds) stay on the GPU machine, as do the Test predictions (`outputs/final/pred_test/`, `outputs/t1_sf2_r0_sd4X/pred_test_plain/`). One checkpoint per run is in a private Hugging Face repository. Weights fine-tuned from UNI2-h or Virchow2 must not be shared (CC-BY-NC-ND 4.0), so `ens_w4` cannot be published as weights.
+`results/` holds the small files behind this page. Predictions and weights are not in git. Weights are kept outside the repository. The checkpoints Test used (the members of `ens_w4` and the 3 control seeds) stay on the GPU machine, as do the Test predictions (`outputs/final/pred_test/`, `outputs/t1_sf2_r0_sd4X/pred_test_plain/`). One checkpoint per run is in a private Hugging Face repository. Weights fine-tuned from UNI2-h or Virchow2 must not be shared (CC-BY-NC-ND 4.0), so `ens_w4` cannot be published as weights. Week-5 checkpoints are on the GPU machine only.
 
 | Path | Contents | Made by |
 |---|---|---|
-| `results/runner/runs.csv` | One row per run (194): stable / best / last mIoU, per-class IoU, epochs, time, memory | `scripts/runner.py` |
+| `results/runner/runs.csv` | One row per run (206): stable / best / last mIoU, per-class IoU, epochs, time, memory | `scripts/runner.py` |
 | `results/runner/LEADERBOARD.md` | Runs sorted by stable mIoU, and the current ensemble | `scripts/runner.py` |
-| `results/runner/decisions.md`, `decisions.json` | Every automatic decision with its numbers | `plan.py`, `plan_w2.py`, `plan_w3.py`, `plan_w4.py` |
-| `results/runner/benchmark.json` | Speed and memory per model family | `scripts/benchmark.py` |
+| `results/runner/decisions.md`, `decisions.json` | Every automatic decision with its numbers | `plan.py`, `plan_w2.py`, `plan_w3.py`, `plan_w4.py`, `plan_w5.py` |
+| `results/runner/benchmark.json` | Speed and memory per model family. The Midnight-12k entry was copied from H-optimus-0 (7.4 images/s), because `benchmark.py` builds no EMA and overstates the 1.1B models | `scripts/benchmark.py` |
 | `results/run_configs/*.yaml` | Merged config of each run (paths made relative to the repository) | the planners, via `configs/exp/` |
-| `results/ensembles/<name>/` | `ensemble.json` (members, bias, honest bias check, candidate scores) and `metrics_validation.json` for `ens_a`, `ens_b`, `ens_w2a`, `ens_w2b`, `ens_w3`, `ens_w4`, and `final` (= `ens_w4`) | `scripts/ensemble.py` |
+| `results/ensembles/<name>/` | `ensemble.json` (members, bias, honest bias check, candidate scores) and `metrics_validation.json` for `ens_a`, `ens_b`, `ens_w2a`, `ens_w2b`, `ens_w3`, `ens_w4`, `ens_w5`, and `final` (= `ens_w4`) | `scripts/ensemble.py` |
 | `results/evaluation/main_tol16.*` | Full metric panel of 31 sources (9 week-2 option groups × 3 seeds, `ens_w2a`, 3 control seeds), with Kendall τ (evaluation.md, Section 7) | `scripts/evaluate.py` |
 | `results/evaluation/control_cpu.json`, `tol4.*`, `tol48.*` | Control panel; boundary F1 at 4 and 48 px | `scripts/evaluate.py` |
 | `results/evaluation/w3_tol16.*`, `w3_vs_w2b.*` | Panel with the week-3 models; first w3-vs-w2b comparison (published versions, not like for like) | `scripts/evaluate.py` |
-| `results/final_model/w3_vs_w2b_{nobias,bias}.*`, `vs_control.*` | Section 5 like-for-like comparison and Section 7 | `run_compare.sh` |
+| `results/final_model/w3_vs_w2b_{nobias,bias}.*`, `vs_control.*` | Section 5 like-for-like comparison and Section 8 | `run_compare.sh` |
 | `results/final_model/nested_select.*` | Section 5 re-selection on patient halves | `nested_select.py` |
 | `results/final_model/combo_*` | Section 5 weighted combination | `combo_w2b_w3.py`, `run_combo.sh` |
 | `results/inference_w4/` | Week-4 `tta` metrics of every week-4 run and of Phikon-v2 seeds 42–44 (per class, per source, bootstrap CI), and `summary.csv` (Section 6.1, 6.2) | `scripts/predict.py` |
 | `results/decide_w4/report.md`, `decision.json` | Section 6.3 checks A and B | `scripts/decide_final.py` |
+| `results/inference_w5/` | Week-5 `tta` and `tta_slide` metrics of the 12 week-5 runs (per class, per source, bootstrap CI), and `summary.csv` (Section 7.1, 7.2) | `scripts/predict.py` |
+| `results/decide_w5/report.md`, `decision.json` | Section 7.3 checks A and B (report only) | `scripts/decide_final.py --dry-run` |
+| `results/runner/runner_w5.log` | The week-5 part of the runner log (every job start and end, the 3 retried out-of-memory attempts) | `scripts/runner.py` |
 | `results/evaluation/w4_final_panel.json` | Full metric panel of `ens_w4`, `ens_w2b` and the 3 control seeds, with paired deltas (Section 1) | `scripts/evaluate.py outputs/final outputs/final_before_w4 --baseline t1_sf2_r0_sd4{2,3,4}:best` |
-| `results/final_model/w4_error_analysis.{json,py}`, `docs/figures/w4_predictions_*.jpg` | Section 8 confusion matrix, per-source In situ, example ROIs (CPU only, from saved predictions) | `w4_error_analysis.py` |
+| `results/final_model/w4_error_analysis.{json,py}`, `docs/figures/w4_predictions_*.jpg` | Section 9 confusion matrix, per-source In situ, example ROIs (CPU only, from saved predictions) | `w4_error_analysis.py` |
 | `results/test/evaluation_test.json` | Section 1.1: full Test panel of `ens_w4` and the 3 control seeds, with paired deltas | `scripts/evaluate.py outputs/final --split test --final --baseline outputs/t1_sf2_r0_sd4{2,3,4}/pred_test_plain` |
 | `results/test/final_metrics_test.json`, `control_sd4X_metrics_test_plain.json` | Test metrics written at prediction time | `scripts/ensemble.py apply`, `scripts/predict.py` (`--final`) |
 | `results/test/run_test.sh`, `run.log` | The Test run as executed on 2026-12-16 (each step once, stop at the first failure) and its log | — |
 | `results/test/test_error_analysis.{py,json}`, `test_vs_validation.txt`, `digest_test.py` | Section 1.1 confusion matrix, per-source pixels, and Validation-vs-Test digest (CPU only, from saved predictions) | `test_error_analysis.py`, `digest_test.py` |
-| `results/branches/compare_branches.{py,txt}` | Section 9.3: `ens_w4` against the `exp/segnext-fusion` ensembles, recomputed from both sides' confusion matrices and per-ROI scores (standard library only) | `git fetch origin exp/segnext-fusion`, then `python results/branches/compare_branches.py` |
+| `results/branches/compare_branches.{py,txt}` | Section 10.3: `ens_w4` against the `exp/segnext-fusion` ensembles, recomputed from both sides' confusion matrices and per-ROI scores (standard library only) | `git fetch origin exp/segnext-fusion`, then `python results/branches/compare_branches.py` |
 
-Section 9.2 copies its numbers from the READMEs of the `b` branches (`README.md`; on `exp/b3`, `README_B3.md` and `docs/b3_validation_seed42*`).
+Section 10.2 copies its numbers from the READMEs of the `b` branches (`README.md`; on `exp/b3`, `README_B3.md` and `docs/b3_validation_seed42*`).
 
 The scripts in `results/final_model/` are copies of what ran on the GPU machine. They ran in working directories next to the repository (`~/evalcheck`, `~/evalcheck2`) that link to its `data/` and `outputs/`, so they hold those paths. `w4_error_analysis.py` reads the repository at `~/ML2026-Pathology-Segmentation` and writes to `~/deck_fig`.
 
@@ -487,22 +560,23 @@ DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh            # week 1 (scr
 PLAN=w2 DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh    # week 2 (scripts/plan_w2.py)
 PLAN=w3 DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh    # week 3 (scripts/plan_w3.py)
 PLAN=w4 W4_MODELS=hibou,hopt0,uni2h,vir2 DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh  # week 4 (scripts/plan_w4.py)
+PLAN=w5 W5_MODELS=conch,midnight,gigapath,hopt1 W5_ORDER=cheap DEADLINE=none ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh  # week 5 (scripts/plan_w5.py)
 ```
 
-## 11. Known issues
+## 12. Known issues
 
 - **ROI crops without `samp` are not uniform.** A recipe with `roicrop` sets `roi_crop_mix` to `{uniform: 1.0}`, but merging with the config defaults keeps `insitu: 0.25` and `normal: 0.25`. Crops are therefore centred 2/3 at random, 1/6 on In situ and 1/6 on Normal gland. Every comparison above used the same code, so it is left unchanged. Describe the sampling this way when writing up the method.
 - **Selection on Validation.** Recipe options, ensemble members, class biases and the final model were all chosen on Validation, so Validation scores of the chosen models are optimistic. Test (Section 1.1) is the confirmation: `ens_w4` scores 0.565 there, against 0.625 on Validation.
 - **Members picked on Validation.** Both `ens_w4` members are seed 43: UNI2-h's best seed (0.618; the other seeds score 0.582 and 0.575) and H-optimus-0's weakest (0.578; 0.603 and 0.596). Greedy selection picked the pair that combines best on Validation. Check B (Section 6.3) shows the pool stays ahead when selection is redone on other patients, but the published 0.625 still includes the luck of this choice.
-- **H-optimus-0 trains at batch 8 × 2.** It sees the same 16 images per optimizer step, but the decoder's BatchNorm sees 8 at a time. The other encoders use batch 16.
-- **Test is used up.** Test was run once on 2026-12-16 (Section 1.1). Any later model can be compared on Validation only. Running it on Test as well would break the rule of Section 5.5.
+- **H-optimus-0 and Midnight-12k train at batch 8 × 2.** They see the same 16 images per optimizer step, but the decoder's BatchNorm sees 8 at a time. The other encoders use batch 16. UNI2-h `c1024` (Section 7.2) trains at batch 4 × 2 after its out-of-memory retry, against batch 8 in its config file.
+- **Test is used up.** Test was run once on 2026-12-16 (Section 1.1). Any later model, including week 5's, can be compared on Validation only. Running it on Test as well would break the rule of Section 5.5.
 - **Still to do:** ROI stitching.
 
-## 12. Next steps (planned, not run)
+## 13. Next steps (not run)
 
-The week-5 plan aims at TCGA In situ (Section 8). On Test, In situ failed on RUMC and JB instead, while TCGA In situ improved (Section 1.1), so the target is In situ in general, not one source. Test is used up, so a week-5 model can only be compared on Validation. Nothing in the plan has been queued.
+Test is used up, so any of these can be compared on Validation only.
 
-- **Other PFMs:** CONCH (vision-language pretraining), and the 1.1B models Prov-GigaPath and H-optimus-1. Each needs its Hugging Face terms accepted first.
-- **More context:** the best encoder with a larger field of view (1024 px native context, or scale 0.5 as in week 3), since In situ vs Invasive depends on the whole duct.
-- The plan needs about 21 GPU hours and about 130 GB of free disk on the GPU machine.
-- **From `exp/segnext-fusion`** (Section 9.3), not in the plan yet: its hierarchical loss with an In situ vs Invasive term, and TTA at two scales (1.0 and 0.75), on the week-4 encoders.
+- **The three gated encoders.** CONCH, Prov-GigaPath and H-optimus-1 need their Hugging Face terms accepted first (CONCH and H-optimus-1 ask for an institutional email). Then `python scripts/download_weights.py --fm-only --fm conch gigapath hopt1` and the same `PLAN=w5` command (Section 11) add their runs and redo the week-5 ensemble; finished runs are skipped. Judging by Midnight-12k (56 minutes per seed with prediction), that is about 6–7 GPU hours.
+- **Keep the In situ gain of 1024 px crops without losing Normal gland.** `c1024` raised In situ IoU by 0.099 and lowered Normal gland by 0.081 (Section 7.2). Options: the same crops on H-optimus-0, or 1024 px crops only around tumour regions.
+- **From `exp/segnext-fusion`** (Section 10.3): its hierarchical loss with an In situ vs Invasive term, and TTA at two scales (1.0 and 0.75), on the week-4 encoders.
+- ROI stitching (Section 12).

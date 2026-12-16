@@ -229,20 +229,23 @@ DEADLINE="2026-12-11 12:00" ./scripts/run_all.sh   # tmux session "exp"; safe to
 
 Progress: `outputs/LEADERBOARD.md` and `outputs/decisions.md`. Report tables: `python scripts/report_tables.py`. A run killed mid-way resumes from `weights/<run>/last.pt`.
 
-Weeks 2–4 have their own plans, chosen with `PLAN`:
+Weeks 2–5 have their own plans, chosen with `PLAN`:
 
 | Plan | Stages | What it tests |
 |---|---|---|
 | [scripts/plan_w2.py](scripts/plan_w2.py) (`PLAN=w2`) | 10–17 | Training length, recipe options and context, 3 seeds each |
 | [scripts/plan_w3.py](scripts/plan_w3.py) (`PLAN=w3`) | 20–22 | Lower input resolution (scale 0.5, 0.25) and fine-tuning on upscaled input |
 | [scripts/plan_w4.py](scripts/plan_w4.py) (`PLAN=w4`) | 30–35 | Four larger pathology foundation models in place of Phikon-v2 ([configs/base/pfm_*.yaml](configs/base/)), then [scripts/decide_final.py](scripts/decide_final.py) replaces the final model only if the new ensemble passes two checks |
+| [scripts/plan_w5.py](scripts/plan_w5.py) (`PLAN=w5`) | 43–48 | Four more pathology foundation models (CONCH, Midnight-12k, Prov-GigaPath, H-optimus-1; a model without access is left out), and the best week-4 encoder with 1024 px crops or a frozen encoder + CNN adapter. The final-model check runs as a report only (`--dry-run`), because Test was already used |
 
-The week-4 encoders are gated on Hugging Face. Accept each model's terms with your account, then:
+The week-4 encoders and three of the week-5 ones are gated on Hugging Face. Accept each model's terms with your account, then:
 
 ```bash
 huggingface-cli login
 python scripts/download_weights.py --fm hibou hopt0 uni2h vir2 --fm-only
 PLAN=w4 W4_MODELS=hibou,hopt0,uni2h,vir2 DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh
+python scripts/download_weights.py --fm conch midnight gigapath hopt1 --fm-only
+PLAN=w5 W5_MODELS=conch,midnight,gigapath,hopt1 W5_ORDER=cheap DEADLINE=none ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh
 ```
 
 To be added: ROI stitching.
@@ -263,6 +266,9 @@ Numbers are on Validation (29 patients) unless marked Test. **Test was run once,
 | 4 | UNI2-h + UPerNet, TTA | 3 seeds | 0.592 | 0.192 |
 | 4 | H-optimus-0 + UPerNet, TTA | 3 seeds | 0.592 | 0.176 |
 | 4 | **`ens_w4`: UNI2-h + H-optimus-0 (final)** | ensemble | **0.625** | **0.227** |
+| 5 | Midnight-12k + UPerNet, TTA | 3 seeds | 0.533 | 0.139 |
+| 5 | UNI2-h, 1024 px ROI crops, TTA | 3 seeds | 0.597 | 0.290 |
+| 5 | `ens_w5`: `ens_w4` + 2 UNI2-h week-5 runs (report only; ties with `ens_w4`) | ensemble | 0.630 | 0.259 |
 | Test | **`ens_w4` on Test** (run once) | ensemble | **0.565** | **0.271** |
 | Test | Control on Test (run once) | seeds 42–44 | 0.486 | 0.146 |
 
@@ -303,21 +309,21 @@ Test was run once for the two entries fixed before any Test run: `ens_w4` and th
 
 ### What we learned
 
-- **The encoder matters most.** With the recipe unchanged, UNI2-h and H-optimus-0 beat Phikon-v2 by +0.077 mIoU (3 seeds each). Hibou-L (+0.025) and Virchow2 (+0.014) gain less. The gain is almost all in the rare classes: In situ IoU 0.055 → 0.18–0.19, Normal gland 0.53 → 0.68.
+- **The encoder matters most.** With the recipe unchanged, UNI2-h and H-optimus-0 beat Phikon-v2 by +0.077 mIoU (3 seeds each). Hibou-L (+0.025), Midnight-12k (+0.018, week 5) and Virchow2 (+0.014) gain less. The gain is almost all in the rare classes: In situ IoU 0.055 → 0.18–0.19, Normal gland 0.53 → 0.68.
 - **No recipe change beat seed noise** for the foundation models. Class-aware sampling, Lovász loss, HED augmentation, adapters, ROI crops, In situ oversampling and longer training never gained more than the threshold (0.0134 for 3-seed means) over the base recipe.
 - **Models peak early.** Phikon-v2 runs of 30–45 epochs peaked between epochs 1 and 12, most by epoch 6. With 3 seeds, 6 epochs scored as well as 10 or 15.
-- **Context trades classes.** 1024 px context raised In situ IoU but lowered Normal gland IoU. For SegFormer, input at half resolution (scale 0.5) with sliding-window inference was the one context change that passed (+0.025).
+- **Context trades classes.** 1024 px context raised In situ IoU but lowered Normal gland IoU. In week 5, 1024 px crops on UNI2-h raised In situ IoU from 0.191 to 0.290 and lowered Normal gland from 0.685 to 0.604 (mIoU +0.006, within noise). For SegFormer, input at half resolution (scale 0.5) with sliding-window inference was the one context change that passed (+0.025).
 - **Ensemble choices need an honest check.** `ens_w3` looked better than `ens_w2b` only because its members were chosen on the same patients; with selection redone on other patients its lead disappeared. The final model is now replaced only if it passes that check.
 - **What is left: In situ.** On Validation, `ens_w4` finds 25% of In situ pixels and labels 53% as Invasive. In situ IoU is 0.598 on RUMC and 0.468 on JB, but 0.010 on TCGA, which holds 67% of Validation In situ pixels (4 patients). On Test the sources swap (TCGA 0.336, RUMC and JB 0.000), so the weakness is In situ itself, not one source.
 
 ![ens_w4 on a RUMC In situ ROI and a JB Normal gland ROI](docs/figures/w4_predictions_good.jpg)
 
-Colours: grey Other, red Invasive, blue In situ, green Normal gland. More examples, including TCGA failures, are in [docs/results.md](docs/results.md), Section 8.
+Colours: grey Other, red Invasive, blue In situ, green Normal gland. More examples, including TCGA failures, are in [docs/results.md](docs/results.md), Section 9.
 
 ### Still to do
 
 - ROI stitching.
-- Week 5 (planned, not run): CONCH, Prov-GigaPath and H-optimus-1 encoders, and the best encoder with a larger field of view, aimed at In situ. Test is used up, so week-5 models can be compared on Validation only.
+- Week 5 ran on 12/16–12/17 ([docs/results.md](docs/results.md), Section 7). Only Midnight-12k of the four new encoders ran (0.533). Its ensemble, `ens_w5`, ties with `ens_w4` on Validation (+0.004, −0.014 to +0.023), so the final model stays `ens_w4`. CONCH, Prov-GigaPath and H-optimus-1 still wait for Hugging Face access. Test is used up, so any later model can be compared on Validation only.
 
 Weights are not in the repository. Weights fine-tuned from UNI2-h (CC-BY-NC-ND 4.0) must not be shared, so `ens_w4` is not published as weights.
 

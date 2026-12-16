@@ -1,0 +1,20 @@
+_base_: configs/base/pfm_uni2h.yaml
+data:
+  aug: {}
+  source: roi_crop
+  roi_crop_mix:
+    uniform: 1.0
+  crop: 1024
+  epoch_len: 1792
+loss: {}
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true
+  batch_size: 8
+model: {}
+name: w_uni2h_e6_lr5e-05_roicrop_c1024_sd42
+stage: 43
+priority: P0
+seed: 42
