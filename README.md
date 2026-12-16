@@ -308,7 +308,7 @@ Both runs start from ud4 (class-aware sampler 6/12 + HED + color jitter) on B1 U
 
 ### B1 conclusion
 
-The best B1 configuration is uc2: class-aware sampler 6/12 + HED + color jitter + CE + Dice 1.0. Over 3 seeds its stable Val mIoU is 0.441 ± 0.011, +0.024 over u0 (0.417). The gain comes from the rare classes: In situ 0.065 → 0.103 and Normal gland 0.263 → 0.283, while Other and Invasive tumor stay about the same. Stacking two rare-class boosts (uc1) over-compensates. In situ remains the hardest class, and seed-to-seed variance (~0.02) is about as large as most single changes. The team's final model is chosen by comparing the best run of each baseline group (B1, B2, B3).
+The best B1 configuration is uc2: class-aware sampler 6/12 + HED + color jitter + CE + Dice 1.0. Over 3 seeds its stable Val mIoU is 0.441 ± 0.011, +0.024 over u0 (0.417). The gain comes from the rare classes: In situ 0.065 → 0.103 and Normal gland 0.263 → 0.283, while Other and Invasive tumor stay about the same. Stacking two rare-class boosts (uc1) over-compensates. In situ remains the hardest class, and seed-to-seed variance (~0.02) is about as large as most single changes.
 *------*
 
 ## References
