@@ -1,6 +1,6 @@
-# Results (Validation, weeks 1–4)
+# Results (weeks 1–4, Validation and Test)
 
-This page collects the experiment results up to 2026-12-12 and the choice of the final model. Every number is on the Validation split (29 patients). Test has not been run yet: it is run once per model, on the list fixed before any Test run (the final model and the control; [evaluation.md](evaluation.md), Section 5.5).
+This page collects the experiment results up to 2026-12-12, the choice of the final model, and the Test result. Every number is on the Validation split (29 patients) unless it is marked Test. Test was run once, on 2026-12-16, for the two entries fixed before any Test run: the final model and the control ([evaluation.md](evaluation.md), Section 5.5). Its result is in Section 1.1.
 
 How the numbers were made:
 
@@ -39,7 +39,43 @@ The two members' probabilities are averaged, with no class bias. The fitted bias
 
 Against the control, these differences also have a CI that excludes 0: per-patient mIoU +0.147 (+0.089 to +0.204), per-ROI mIoU +0.137 (+0.088 to +0.180), worst-10% ROI mIoU +0.102 (+0.049 to +0.136), Normal gland IoU +0.446 (+0.195 to +0.687) and Tumour Dice +0.023 (+0.011 to +0.037). In situ IoU gains +0.125, but its CI (−0.041 to +0.316) includes 0.
 
-The members were chosen on Validation, so this Validation score is optimistic. The claim against the control is confirmed only if the Test CI also excludes 0. Test has not been run.
+The members were chosen on Validation, so this Validation score is optimistic. The claim against the control is confirmed only if the Test CI also excludes 0. Section 1.1 has the Test result.
+
+### 1.1 Test (run once, 2026-12-16)
+
+Test was run once, for the two entries fixed on 2026-12-08: `ens_w4` and the control (`t1_sf2_r0_sd42`–`44`, best.pt, `plain`). Each was predicted once with `--final`. They were scored together with `scripts/evaluate.py outputs/final --split test --final --baseline <the 3 control predictions>` on 766 patches (43 ROIs, 29 patients). Nothing was changed after the Test numbers were seen, and no other model was run on Test. The commands and the log are in `results/test/` (Section 9).
+
+| Metric | `ens_w4` Validation | **`ens_w4` Test** | Control Test (3-seed mean) | Δ Test vs control (paired patient bootstrap) |
+|---|--:|--:|--:|--:|
+| mIoU (95% CI) | 0.625 (0.528–0.698) | **0.565** (0.453–0.675) | 0.486 | **+0.079 (−0.012 to +0.166)**, P(Δ ≤ 0) = 0.048 |
+| IoU Other / Invasive / In situ / Normal gland | 0.816 / 0.693 / 0.227 / 0.764 | 0.831 / 0.697 / 0.271 / 0.462 | 0.855 / 0.708 / 0.146 / 0.233 | −0.025 / −0.011 / +0.124 / +0.228 (every CI includes 0) |
+| Per-ROI / per-patient mIoU | 0.689 / 0.682 | 0.699 / 0.655 | 0.632 / 0.599 | +0.066 (+0.023 to +0.108) / +0.056 (+0.007 to +0.099) |
+| Worst-10% ROI mIoU | 0.334 | 0.281 | 0.292 | −0.012 (−0.124 to +0.078) |
+| Boundary F1 (16 px) | 0.546 | 0.516 | 0.366 | +0.150 (+0.037 to +0.221) |
+| Tumour Dice | 0.839 | 0.845 | 0.867 | −0.022 (−0.104 to +0.026) |
+| In situ→Invasive rate (lower is better) | 0.533 | 0.476 | 0.582 | −0.107 (−0.241 to +0.034) |
+| In situ regions found | 3 of 9 | 12 of 28 | 4.7 of 28 | lesion F1 +0.319 (−0.024 to +0.474) |
+| Normal gland regions found | 20 of 29 | 34 of 40 | 27.3 of 40 | lesion F1 +0.337 (+0.137 to +0.519) |
+| mIoU by source: TCGA / RUMC / JB | 0.515 / 0.731 / 0.736 | 0.482 / 0.565 / 0.532 | 0.449 / 0.482 / 0.473 | |
+| Pixel accuracy / kappa | 0.858 / 0.716 | 0.865 / 0.723 | 0.867 / 0.733 | |
+
+**What Test confirms.** `ens_w4` stays ahead of the control on Test, but the CI of the primary metric now includes 0: pooled mIoU +0.079 (−0.012 to +0.166). By Section 5.4, Test therefore does not confirm "better" on pooled mIoU. Per-ROI and per-patient mIoU, boundary F1 and Normal gland lesion F1 do have CIs that exclude 0. Tumour Dice, pixel accuracy and the Other and Invasive IoUs are slightly below the control, none significantly.
+
+**Why Test is lower than Validation.** `ens_w4` drops from 0.625 to 0.565, while the control rises from 0.464 to 0.486. One part is selection: the members were chosen on Validation (Section 10). Most of the drop comes from two rare classes, each decided by few patients (In situ is present in 11 of the 29 Test patients, Normal gland in 9).
+
+- **Normal gland, 0.764 → 0.462.** On TCGA, 533k pixels are predicted Normal gland, but only 47k of them are correct, against 112k true Normal gland pixels (IoU 0.079). On JB and RUMC it holds at 0.669 and 0.646.
+- **In situ, 0.227 → 0.271 pooled, but the sources swap.** TCGA rises from 0.010 to 0.336, while RUMC falls from 0.598 to 0.000 and JB from 0.468 to 0.000. RUMC has 834k In situ pixels in Test (17.5% of the split's In situ) and none is predicted correctly. Test In situ is 81.5% TCGA, so the pooled IoU follows TCGA.
+
+Confusion matrix on Test (rows: true class; columns: predicted class; % of each row):
+
+| True class | Other | Invasive | In situ | Normal gland |
+|---|--:|--:|--:|--:|
+| Other | **90.8** | 8.4 | 0.2 | 0.6 |
+| Invasive | 15.0 | **84.3** | 0.7 | 0.1 |
+| In situ | 22.2 | 47.6 | **30.1** | 0.1 |
+| Normal gland | 20.8 | 7.7 | 0.0 | **71.5** |
+
+As on Validation (Section 8), In situ is the weakest class: 30% of its pixels are found and 48% are called Invasive.
 
 ## 2. Week 1 (stages 1–9, 12/4–12/5, 72 runs)
 
@@ -310,7 +346,7 @@ Colours: grey Other, red Invasive, blue In situ, green Normal gland, black ignor
 
 ## 9. Files and how to reproduce
 
-`results/` holds the small files behind this page. Predictions and weights are not in git. Weights are kept outside the repository. The checkpoints Test may need (the members of `ens_w4`, `ens_w2b` and `ens_w3`, and the 3 control seeds) stay on the GPU machine. One checkpoint per run is in a private Hugging Face repository. Weights fine-tuned from UNI2-h or Virchow2 must not be shared (CC-BY-NC-ND 4.0), so `ens_w4` cannot be published as weights.
+`results/` holds the small files behind this page. Predictions and weights are not in git. Weights are kept outside the repository. The checkpoints Test used (the members of `ens_w4` and the 3 control seeds) stay on the GPU machine, as do the Test predictions (`outputs/final/pred_test/`, `outputs/t1_sf2_r0_sd4X/pred_test_plain/`). One checkpoint per run is in a private Hugging Face repository. Weights fine-tuned from UNI2-h or Virchow2 must not be shared (CC-BY-NC-ND 4.0), so `ens_w4` cannot be published as weights.
 
 | Path | Contents | Made by |
 |---|---|---|
@@ -330,6 +366,10 @@ Colours: grey Other, red Invasive, blue In situ, green Normal gland, black ignor
 | `results/decide_w4/report.md`, `decision.json` | Section 6.3 checks A and B | `scripts/decide_final.py` |
 | `results/evaluation/w4_final_panel.json` | Full metric panel of `ens_w4`, `ens_w2b` and the 3 control seeds, with paired deltas (Section 1) | `scripts/evaluate.py outputs/final outputs/final_before_w4 --baseline t1_sf2_r0_sd4{2,3,4}:best` |
 | `results/final_model/w4_error_analysis.{json,py}`, `docs/figures/w4_predictions_*.jpg` | Section 8 confusion matrix, per-source In situ, example ROIs (CPU only, from saved predictions) | `w4_error_analysis.py` |
+| `results/test/evaluation_test.json` | Section 1.1: full Test panel of `ens_w4` and the 3 control seeds, with paired deltas | `scripts/evaluate.py outputs/final --split test --final --baseline outputs/t1_sf2_r0_sd4{2,3,4}/pred_test_plain` |
+| `results/test/final_metrics_test.json`, `control_sd4X_metrics_test_plain.json` | Test metrics written at prediction time | `scripts/ensemble.py apply`, `scripts/predict.py` (`--final`) |
+| `results/test/run_test.sh`, `run.log` | The Test run as executed on 2026-12-16 (each step once, stop at the first failure) and its log | — |
+| `results/test/test_error_analysis.{py,json}`, `test_vs_validation.txt`, `digest_test.py` | Section 1.1 confusion matrix, per-source pixels, and Validation-vs-Test digest (CPU only, from saved predictions) | `test_error_analysis.py`, `digest_test.py` |
 
 The scripts in `results/final_model/` are copies of what ran on the GPU machine. They ran in working directories next to the repository (`~/evalcheck`, `~/evalcheck2`) that link to its `data/` and `outputs/`, so they hold those paths. `w4_error_analysis.py` reads the repository at `~/ML2026-Pathology-Segmentation` and writes to `~/deck_fig`.
 
@@ -345,14 +385,15 @@ PLAN=w4 W4_MODELS=hibou,hopt0,uni2h,vir2 DEADLINE="..." ALLOW_ROI_CONTEXT=1 ./sc
 ## 10. Known issues
 
 - **ROI crops without `samp` are not uniform.** A recipe with `roicrop` sets `roi_crop_mix` to `{uniform: 1.0}`, but merging with the config defaults keeps `insitu: 0.25` and `normal: 0.25`. Crops are therefore centred 2/3 at random, 1/6 on In situ and 1/6 on Normal gland. Every comparison above used the same code, so it is left unchanged. Describe the sampling this way when writing up the method.
-- **Selection on Validation.** Recipe options, ensemble members, class biases and the final model were all chosen on Validation, so Validation scores of the chosen models are optimistic. Test is the confirmation.
+- **Selection on Validation.** Recipe options, ensemble members, class biases and the final model were all chosen on Validation, so Validation scores of the chosen models are optimistic. Test (Section 1.1) is the confirmation: `ens_w4` scores 0.565 there, against 0.625 on Validation.
 - **Members picked on Validation.** Both `ens_w4` members are seed 43: UNI2-h's best seed (0.618; the other seeds score 0.582 and 0.575) and H-optimus-0's weakest (0.578; 0.603 and 0.596). Greedy selection picked the pair that combines best on Validation. Check B (Section 6.3) shows the pool stays ahead when selection is redone on other patients, but the published 0.625 still includes the luck of this choice.
 - **H-optimus-0 trains at batch 8 × 2.** It sees the same 16 images per optimizer step, but the decoder's BatchNorm sees 8 at a time. The other encoders use batch 16.
-- **Still to do:** Test (final model and control, once each with `--final`; commands in [evaluation.md](evaluation.md), Section 6) and ROI stitching.
+- **Test is used up.** Test was run once on 2026-12-16 (Section 1.1). Any later model can be compared on Validation only. Running it on Test as well would break the rule of Section 5.5.
+- **Still to do:** ROI stitching.
 
 ## 11. Next steps (planned, not run)
 
-The week-5 plan aims at TCGA In situ (Section 8). Nothing in it has been queued.
+The week-5 plan aims at TCGA In situ (Section 8). On Test, In situ failed on RUMC and JB instead, while TCGA In situ improved (Section 1.1), so the target is In situ in general, not one source. Test is used up, so a week-5 model can only be compared on Validation. Nothing in the plan has been queued.
 
 - **Other PFMs:** CONCH (vision-language pretraining), and the 1.1B models Prov-GigaPath and H-optimus-1. Each needs its Hugging Face terms accepted first.
 - **More context:** the best encoder with a larger field of view (1024 px native context, or scale 0.5 as in week 3), since In situ vs Invasive depends on the whole duct.

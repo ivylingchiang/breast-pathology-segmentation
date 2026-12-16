@@ -249,7 +249,7 @@ To be added: ROI stitching.
 
 ## Results
 
-All numbers are on Validation (29 patients), up to 2026-12-12. **Test has not been run yet.** Full write-up, with every decision and its numbers: [docs/results.md](docs/results.md). The files behind it (metrics, decisions, run configs, ensemble specs) are in [results/](results/).
+Numbers are on Validation (29 patients) unless marked Test. **Test was run once, on 2026-12-16**, for the final model and the control (see [Test result](#test-result-run-once-2026-12-16) below). Full write-up, with every decision and its numbers: [docs/results.md](docs/results.md). The files behind it (metrics, decisions, run configs, ensemble specs) are in [results/](results/).
 
 ### Progress
 
@@ -263,6 +263,8 @@ All numbers are on Validation (29 patients), up to 2026-12-12. **Test has not be
 | 4 | UNI2-h + UPerNet, TTA | 3 seeds | 0.592 | 0.192 |
 | 4 | H-optimus-0 + UPerNet, TTA | 3 seeds | 0.592 | 0.176 |
 | 4 | **`ens_w4`: UNI2-h + H-optimus-0 (final)** | ensemble | **0.625** | **0.227** |
+| Test | **`ens_w4` on Test** (run once) | ensemble | **0.565** | **0.271** |
+| Test | Control on Test (run once) | seeds 42–44 | 0.486 | 0.146 |
 
 Single models are 3-seed means. Ensembles are scored once, and their members were chosen on Validation, so their scores are optimistic.
 
@@ -283,6 +285,22 @@ Two pathology foundation model encoders, each with a UPerNet decoder and the sam
 
 `ens_w4` replaced `ens_w2b` only after two checks: like for like without class bias, +0.070 (+0.010 to +0.131); and with the members re-selected on half the patients and scored on the other half, +0.077 ± 0.046, ahead in 19 of 20 splits ([docs/results.md](docs/results.md), Section 6.3).
 
+### Test result (run once, 2026-12-16)
+
+Test was run once for the two entries fixed before any Test run: `ens_w4` and the control (3 seeds). Nothing was changed after the numbers were seen ([docs/results.md](docs/results.md), Section 1.1; files in [results/test/](results/test/)).
+
+| Metric (Test) | `ens_w4` | Control (3-seed mean) | Δ (paired patient bootstrap 95% CI) |
+|---|--:|--:|--:|
+| **mIoU** | **0.565** (Validation 0.625) | 0.486 (Validation 0.464) | **+0.079 (−0.012 to +0.166)** |
+| IoU Other / Invasive / In situ / Normal gland | 0.831 / 0.697 / 0.271 / 0.462 | 0.855 / 0.708 / 0.146 / 0.233 | every class CI includes 0 |
+| Per-ROI / per-patient mIoU | 0.699 / 0.655 | 0.632 / 0.599 | +0.066 (+0.023 to +0.108) / +0.056 (+0.007 to +0.099) |
+| Boundary F1 (16 px) | 0.516 | 0.366 | +0.150 (+0.037 to +0.221) |
+| Tumour Dice | 0.845 | 0.867 | −0.022 (−0.104 to +0.026) |
+| mIoU by source: TCGA / RUMC / JB | 0.482 / 0.565 / 0.532 | 0.449 / 0.482 / 0.473 | |
+
+- On Test, the pooled-mIoU gain over the control has a CI that includes 0, so the evaluation rules do not count it as "better" on the primary metric. The gains in per-ROI mIoU, per-patient mIoU, boundary F1 and Normal gland lesion F1 do have CIs that exclude 0.
+- Two rare classes cause most of the drop from Validation. Normal gland falls to 0.462 because of TCGA: 533k pixels are predicted Normal gland, 47k of them correctly. In situ swaps sources: TCGA rises to 0.336, while RUMC and JB fall to 0.000. Test has 29 patients, and In situ appears in only 11 of them.
+
 ### What we learned
 
 - **The encoder matters most.** With the recipe unchanged, UNI2-h and H-optimus-0 beat Phikon-v2 by +0.077 mIoU (3 seeds each). Hibou-L (+0.025) and Virchow2 (+0.014) gain less. The gain is almost all in the rare classes: In situ IoU 0.055 → 0.18–0.19, Normal gland 0.53 → 0.68.
@@ -290,7 +308,7 @@ Two pathology foundation model encoders, each with a UPerNet decoder and the sam
 - **Models peak early.** Phikon-v2 runs of 30–45 epochs peaked between epochs 1 and 12, most by epoch 6. With 3 seeds, 6 epochs scored as well as 10 or 15.
 - **Context trades classes.** 1024 px context raised In situ IoU but lowered Normal gland IoU. For SegFormer, input at half resolution (scale 0.5) with sliding-window inference was the one context change that passed (+0.025).
 - **Ensemble choices need an honest check.** `ens_w3` looked better than `ens_w2b` only because its members were chosen on the same patients; with selection redone on other patients its lead disappeared. The final model is now replaced only if it passes that check.
-- **What is left: In situ on TCGA.** `ens_w4` finds 25% of In situ pixels and labels 53% as Invasive. In situ IoU is 0.598 on RUMC and 0.468 on JB, but 0.010 on TCGA, which holds 67% of Validation In situ pixels (4 patients).
+- **What is left: In situ.** On Validation, `ens_w4` finds 25% of In situ pixels and labels 53% as Invasive. In situ IoU is 0.598 on RUMC and 0.468 on JB, but 0.010 on TCGA, which holds 67% of Validation In situ pixels (4 patients). On Test the sources swap (TCGA 0.336, RUMC and JB 0.000), so the weakness is In situ itself, not one source.
 
 ![ens_w4 on a RUMC In situ ROI and a JB Normal gland ROI](docs/figures/w4_predictions_good.jpg)
 
@@ -298,9 +316,8 @@ Colours: grey Other, red Invasive, blue In situ, green Normal gland. More exampl
 
 ### Still to do
 
-- Test: run once each for the final model and the control, with `--final`.
 - ROI stitching.
-- Week 5 (planned, not run): CONCH, Prov-GigaPath and H-optimus-1 encoders, and the best encoder with a larger field of view, aimed at TCGA In situ.
+- Week 5 (planned, not run): CONCH, Prov-GigaPath and H-optimus-1 encoders, and the best encoder with a larger field of view, aimed at In situ. Test is used up, so week-5 models can be compared on Validation only.
 
 Weights are not in the repository. Weights fine-tuned from UNI2-h (CC-BY-NC-ND 4.0) must not be shared, so `ens_w4` is not published as weights.
 
