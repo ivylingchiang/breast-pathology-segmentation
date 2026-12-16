@@ -287,7 +287,29 @@ The plan defines ul5/ul6 as the best of ul1–ul4 with its weight ×0.5 and ×2.
 
 Limits: one seed per run. u0 is the 30-epoch baseline for both directions; Direction A's numbers came from MPS and Direction B's from Kaggle, so small differences between the two directions may come from the hardware.
 *------*
-To be added: Test scores for the final model.
+To be added: Test scores for the final model.(to be deleted)
+
+*------*
+### Combined runs (Direction A + B)
+
+Both runs start from ud4 (class-aware sampler 6/12 + HED + color jitter) on B1 U-Net R34, 30 epochs. Δ is stable mIoU minus u0.
+
+| Run | Change on top of ud4 | Seed | Best mIoU (epoch) | Stable mIoU | Δ | Other | Invasive | In situ | Normal gland |
+|---|---|---|---|---|---|---|---|---|---|
+| uc1 | + sqrt_inv class weights (ul3) | 42 | 0.450 (17) | 0.426 | +0.009 | 0.767 | 0.568 | 0.092 | 0.278 |
+| uc2 | + Dice 1.0 (ul1) | 42 | 0.472 (16) | 0.453 | +0.036 | 0.781 | 0.597 | 0.119 | 0.316 |
+| uc2 | + Dice 1.0 (ul1) | 43 | 0.468 (16) | 0.432 | +0.015 | 0.784 | 0.593 | 0.080 | 0.273 |
+| uc2 | + Dice 1.0 (ul1) | 44 | 0.478 (7) | 0.437 | +0.020 | 0.779 | 0.596 | 0.111 | 0.261 |
+| **uc2 mean ± std** | | 42–44 | 0.473 | **0.441 ± 0.011** | **+0.024** | 0.781 ± 0.003 | 0.595 ± 0.002 | 0.103 ± 0.021 | 0.283 ± 0.029 |
+
+- **Stacking two rare-class boosts over-compensates (uc1).** The sampler and class weights both push In situ and Normal gland, and together they score below ud4 alone (0.426 vs 0.447).
+- **Dice is the gentler partner (uc2).** Stable mIoU 0.441 ± 0.011 over 3 seeds, +0.024 over u0.
+- **Seed variance is about 0.02.** Seed 42 alone (0.453) looked better than ud4 (0.447), but the 3-seed mean (0.441) does not. Other and Invasive barely move between seeds; In situ and Normal gland swing the most because they have few pixels.
+
+### B1 conclusion
+
+The best B1 configuration is uc2: class-aware sampler 6/12 + HED + color jitter + CE + Dice 1.0. Over 3 seeds its stable Val mIoU is 0.441 ± 0.011, +0.024 over u0 (0.417). The gain comes from the rare classes: In situ 0.065 → 0.103 and Normal gland 0.263 → 0.283, while Other and Invasive tumor stay about the same. Stacking two rare-class boosts (uc1) over-compensates. In situ remains the hardest class, and seed-to-seed variance (~0.02) is about as large as most single changes. The team's final model is chosen by comparing the best run of each baseline group (B1, B2, B3).
+*------*
 
 ## References
 
