@@ -1,0 +1,65 @@
+loaded 9 prob files, 764 patches | 0s
+ens_w4 (reference): mIoU 0.6254 | 6s
+ens_w5 (stage 44 pick): mIoU 0.6296 | 14s
++ c1024 sd42: mIoU 0.6294 | 20s
++ roicrop512 sd42 (control): mIoU 0.6105 | 26s
++ c1024 x3: mIoU 0.6176 | 34s
++ roicrop512 x3 (control): mIoU 0.6074 | 42s
++ c1024 mean of 3 (one vote): mIoU 0.6227 | 49s
++ roicrop512 mean of 3 (one vote, control): mIoU 0.6134 | 58s
+c1024 mean of 3 on the In situ channel only: mIoU 0.6254 | 64s
+sweep c1024 w=0: mIoU 0.6254 | 73s
+sweep c1024 w=0.25: mIoU 0.6263 | 81s
+sweep c1024 w=0.5: mIoU 0.6242 | 89s
+sweep c1024 w=0.75: mIoU 0.6235 | 98s
+sweep c1024 w=1: mIoU 0.6227 | 108s
+sweep c1024 w=1.5: mIoU 0.6195 | 117s
+sweep c1024 w=2: mIoU 0.6175 | 128s
+sweep c1024 w=3: mIoU 0.6176 | 138s
+sweep roicrop512 (control) w=0: mIoU 0.6254 | 145s
+sweep roicrop512 (control) w=0.25: mIoU 0.6175 | 154s
+sweep roicrop512 (control) w=0.5: mIoU 0.6160 | 163s
+sweep roicrop512 (control) w=0.75: mIoU 0.6147 | 172s
+sweep roicrop512 (control) w=1: mIoU 0.6134 | 184s
+sweep roicrop512 (control) w=1.5: mIoU 0.6116 | 191s
+sweep roicrop512 (control) w=2: mIoU 0.6101 | 199s
+sweep roicrop512 (control) w=3: mIoU 0.6074 | 206s
+# Adding UNI2-h c1024 to ens_w4 (Validation, no bias, tta)
+
+| Ensemble | mIoU | Δ vs ens_w4 (95% CI) | IoU Other | IoU Invasive | IoU In situ | IoU Normal | In situ→Invasive | JB In situ | RUMC In situ | TCGA In situ | JB mIoU | RUMC mIoU | TCGA mIoU |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| ens_w4 (reference) | 0.6254 |  | 0.816 | 0.693 | 0.227 | 0.764 | 0.533 | 0.468 | 0.598 | 0.010 | 0.736 | 0.731 | 0.515 |
+| ens_w5 (stage 44 pick) | 0.6296 | +0.0041 (-0.0135 to +0.0228) | 0.818 | 0.694 | 0.259 | 0.747 | 0.494 | 0.672 | 0.610 | 0.034 | 0.789 | 0.725 | 0.508 |
+| + c1024 sd42 | 0.6294 | +0.0040 (-0.0113 to +0.0208) | 0.820 | 0.695 | 0.261 | 0.741 | 0.490 | 0.666 | 0.619 | 0.033 | 0.781 | 0.728 | 0.507 |
+| + roicrop512 sd42 (control) | 0.6105 | -0.0149 (-0.0412 to -0.0008) | 0.816 | 0.690 | 0.190 | 0.747 | 0.574 | 0.066 | 0.612 | 0.008 | 0.626 | 0.729 | 0.510 |
+| + c1024 x3 | 0.6176 | -0.0078 (-0.0356 to +0.0143) | 0.821 | 0.694 | 0.277 | 0.678 | 0.458 | 0.587 | 0.641 | 0.073 | 0.732 | 0.726 | 0.506 |
+| + roicrop512 x3 (control) | 0.6074 | -0.0181 (-0.0440 to -0.0015) | 0.814 | 0.689 | 0.189 | 0.737 | 0.571 | 0.081 | 0.604 | 0.011 | 0.628 | 0.723 | 0.512 |
+| + c1024 mean of 3 (one vote) | 0.6227 | -0.0027 (-0.0199 to +0.0102) | 0.820 | 0.696 | 0.260 | 0.715 | 0.491 | 0.615 | 0.619 | 0.034 | 0.755 | 0.730 | 0.509 |
+| + roicrop512 mean of 3 (one vote, control) | 0.6134 | -0.0120 (-0.0376 to +0.0010) | 0.815 | 0.690 | 0.193 | 0.755 | 0.569 | 0.086 | 0.604 | 0.011 | 0.633 | 0.728 | 0.516 |
+| c1024 mean of 3 on the In situ channel only | 0.6254 | -0.0000 (-0.0076 to +0.0074) | 0.817 | 0.694 | 0.248 | 0.742 | 0.507 | 0.633 | 0.611 | 0.014 | 0.771 | 0.735 | 0.516 |
+
+## Per-class Δ vs ens_w4 (95% CI)
+
+| Ensemble | Other | Invasive | In situ | Normal |
+|---|--:|--:|--:|--:|
+| ens_w5 (stage 44 pick) | +0.001 (-0.004 to +0.006) | +0.001 (-0.004 to +0.008) | +0.032 (-0.006 to +0.092) | -0.018 (-0.062 to +0.001) |
+| + c1024 sd42 | +0.003 (+0.000 to +0.007) | +0.002 (-0.004 to +0.008) | +0.034 (-0.003 to +0.091) | -0.023 (-0.064 to -0.002) |
+| + roicrop512 sd42 (control) | -0.001 (-0.003 to +0.002) | -0.004 (-0.010 to +0.001) | -0.038 (-0.147 to +0.010) | -0.018 (-0.046 to +0.003) |
+| + c1024 x3 | +0.005 (-0.002 to +0.012) | +0.001 (-0.010 to +0.012) | +0.049 (-0.005 to +0.107) | -0.086 (-0.211 to -0.020) |
+| + roicrop512 x3 (control) | -0.002 (-0.007 to +0.002) | -0.005 (-0.011 to +0.001) | -0.038 (-0.145 to +0.007) | -0.027 (-0.064 to +0.003) |
+| + c1024 mean of 3 (one vote) | +0.003 (+0.000 to +0.007) | +0.003 (-0.002 to +0.008) | +0.033 (-0.001 to +0.084) | -0.049 (-0.132 to -0.005) |
+| + roicrop512 mean of 3 (one vote, control) | -0.001 (-0.004 to +0.001) | -0.003 (-0.008 to +0.001) | -0.035 (-0.138 to +0.007) | -0.009 (-0.032 to +0.007) |
+| c1024 mean of 3 on the In situ channel only | +0.000 (-0.000 to +0.001) | +0.001 (-0.001 to +0.004) | +0.021 (-0.001 to +0.066) | -0.022 (-0.068 to +0.002) |
+
+## Weight sweep: P = (UNI2-h + H-optimus-0 + w × mean of the 3 extra runs) / (2 + w)
+
+**c1024** — full Validation mIoU by w: 0: 0.6254, 0.25: 0.6263, 0.5: 0.6242, 0.75: 0.6235, 1: 0.6227, 1.5: 0.6195, 2: 0.6175, 3: 0.6176
+In situ IoU by w: 0: 0.227, 0.25: 0.246, 0.5: 0.249, 0.75: 0.256, 1: 0.260, 1.5: 0.260, 2: 0.261, 3: 0.277
+w chosen on half A, scored on half B (20 halves): gain vs ens_w4 -0.0052 ± 0.0086, ahead in 4/20; chosen w [0, 0, 3, 1, 3, 0.25, 3, 0, 0, 0.25, 0.25, 1, 1, 0, 0, 0, 0.25, 3, 1, 0.25]
+
+**roicrop512 (control)** — full Validation mIoU by w: 0: 0.6254, 0.25: 0.6175, 0.5: 0.6160, 0.75: 0.6147, 1: 0.6134, 1.5: 0.6116, 2: 0.6101, 3: 0.6074
+In situ IoU by w: 0: 0.227, 0.25: 0.199, 0.5: 0.196, 0.75: 0.194, 1: 0.193, 1.5: 0.192, 2: 0.191, 3: 0.189
+w chosen on half A, scored on half B (20 halves): gain vs ens_w4 -0.0016 ± 0.0050, ahead in 0/20; chosen w [0, 0, 0.25, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]
+
+done | 206s
+EXIT 0

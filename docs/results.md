@@ -369,6 +369,29 @@ Stage 45 ran week 4's two checks (Section 6.3) as a report only:
 
 Per class (check A): In situ +0.032 (−0.006 to +0.092) and Normal gland −0.018 (−0.062 to +0.001). Other and Invasive change by less than 0.002. The verdict is "keep final; no clear difference", so `ens_w4` would have stayed even without `--dry-run`. `ens_w5` was not run on Test (Section 12).
 
+### 7.4 Adding `c1024` to `ens_w4` (2026-12-17, after week 5)
+
+`ens_w5` took one `c1024` seed. This check asks whether the 1024 px view helps `ens_w4` when it is added in other ways. It mixes the saved `tta` Validation probabilities of the two `ens_w4` members (UNI2-h and H-optimus-0, seed 43) with the three `c1024` runs in fixed ways, and scores each like check A: no class bias, paired patient bootstrap against `ens_w4` (2000 resamples). The matched controls add the three `roicrop512` runs instead (the same recipe at 512 px), so that a gain from more members is not taken for a gain from the larger view. Probabilities are averaged and rounded to uint8 as in `scripts/ensemble.py`. The script reproduces `ens_w4` (0.6254) and `ens_w5` (0.6296) exactly. It ran on the CPU from saved predictions in 3.5 minutes. No model was trained, and `outputs/` and Test were not touched.
+
+| Added to `ens_w4` | mIoU | Δ mIoU vs `ens_w4` (95% CI) | IoU In situ | IoU Normal gland | Δ In situ | Δ Normal gland | In situ→Invasive | In situ IoU TCGA / RUMC / JB |
+|---|--:|--:|--:|--:|--:|--:|--:|---|
+| none (`ens_w4`) | 0.625 | | 0.227 | 0.764 | | | 0.533 | 0.010 / 0.598 / 0.468 |
+| `c1024` seed 42 and `frzad` seed 43 (= `ens_w5`) | 0.630 | +0.004 (−0.014 to +0.023) | 0.259 | 0.747 | +0.032 | −0.018 | 0.494 | 0.034 / 0.610 / 0.672 |
+| `c1024` seed 42 | 0.629 | +0.004 (−0.011 to +0.021) | 0.261 | 0.741 | +0.034 | −0.023 | 0.490 | 0.033 / 0.619 / 0.666 |
+| `c1024` seeds 42–44, one vote each | 0.618 | −0.008 (−0.036 to +0.014) | 0.277 | 0.678 | +0.049 | −0.086 | 0.458 | 0.073 / 0.641 / 0.587 |
+| `c1024` seeds 42–44 averaged, one vote | 0.623 | −0.003 (−0.020 to +0.010) | 0.260 | 0.715 | +0.033 | −0.049 | 0.491 | 0.034 / 0.619 / 0.615 |
+| `c1024` seeds 42–44 averaged, In situ channel only | 0.625 | 0.000 (−0.008 to +0.007) | 0.248 | 0.742 | +0.021 | −0.022 | 0.507 | 0.014 / 0.611 / 0.633 |
+| control: `roicrop512` seed 42 | 0.610 | −0.015 (−0.041 to −0.001) | 0.190 | 0.747 | −0.038 | −0.018 | 0.574 | 0.008 / 0.612 / 0.066 |
+| control: `roicrop512` seeds 42–44, one vote each | 0.607 | −0.018 (−0.044 to −0.002) | 0.189 | 0.737 | −0.038 | −0.027 | 0.571 | 0.011 / 0.604 / 0.081 |
+| control: `roicrop512` seeds 42–44 averaged, one vote | 0.613 | −0.012 (−0.038 to +0.001) | 0.193 | 0.755 | −0.035 | −0.009 | 0.569 | 0.011 / 0.604 / 0.086 |
+
+- **No combination beats `ens_w4`.** The best, `c1024` seed 42 alone, gains +0.004 with a CI that includes 0, as `ens_w5` does. Stage 44's greedy selection picked that seed on Validation. Adding all three seeds loses 0.008, and their average loses 0.003.
+- **In situ is always paid for with Normal gland.** Every `c1024` combination raises In situ IoU by 0.02–0.05 and lowers Normal gland by 0.02–0.09. More weight on `c1024` moves both further: with all three seeds, In situ changes by +0.049 (−0.005 to +0.107) and Normal gland by −0.086 (−0.211 to −0.020). Adding `c1024` to the In situ channel only can move pixels into In situ and nowhere else, so its Normal gland loss (−0.022) means that true Normal gland pixels became In situ. Its mIoU stays at 0.625.
+- **The 1024 px view adds information that the 512 px runs do not.** The `roicrop512` controls lose 0.012–0.018 (two of the three CIs exclude 0) and lower In situ IoU, mostly on JB (0.468 to below 0.09). The `c1024` combinations raise JB In situ to 0.59–0.67 and lower the In situ→Invasive rate from 0.533 to 0.46–0.51. TCGA In situ stays at 0.073 or below in every combination (Section 9).
+- **Tuning the weight does not help.** The sweep uses P = (UNI2-h + H-optimus-0 + w × the mean of the three `c1024` runs) / (2 + w), with w in {0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3}. On all of Validation the best is w = 0.25 (0.6263, +0.001). mIoU then falls as w grows, to 0.618 at w = 2 and 3, while In situ IoU rises from 0.227 to 0.277. When w is chosen on half the patients and scored on the other half (20 halves, as in check B), the tuned ensemble loses 0.005 ± 0.009 against `ens_w4` and is ahead in 4 of 20 halves. The chosen w jumps between 0 (7 halves) and 3 (4 halves). The `roicrop512` control loses 0.002 ± 0.005 and is ahead in 0 of 20; it picks w = 0 in 18 halves.
+
+`ens_w4` stays. The 1024 px view helps In situ, but mixing it in after training cannot keep Normal gland. That has to come from training itself (Section 13).
+
 ## 8. Against the control (Validation)
 
 Paired patient bootstrap against the mean of the 3 control seeds:
@@ -548,10 +571,11 @@ The branch does not isolate which of these gives the In situ gain. Its Midnight-
 | `results/test/run_test.sh`, `run.log` | The Test run as executed on 2026-12-16 (each step once, stop at the first failure) and its log | — |
 | `results/test/test_error_analysis.{py,json}`, `test_vs_validation.txt`, `digest_test.py` | Section 1.1 confusion matrix, per-source pixels, and Validation-vs-Test digest (CPU only, from saved predictions) | `test_error_analysis.py`, `digest_test.py` |
 | `results/branches/compare_branches.{py,txt}` | Section 10.3: `ens_w4` against the `exp/segnext-fusion` ensembles, recomputed from both sides' confusion matrices and per-ROI scores (standard library only) | `git fetch origin exp/segnext-fusion`, then `python results/branches/compare_branches.py` |
+| `results/c1024_ens/compare.py`, `results.{md,json}`, `run.log` | Section 7.4: `c1024` and `roicrop512` runs added to `ens_w4` in fixed ways, with bootstrap CIs and the weight sweep on patient halves | `compare.py` (CPU only, from saved `tta` Validation probabilities) |
 
 Section 10.2 copies its numbers from the READMEs of the `b` branches (`README.md`; on `exp/b3`, `README_B3.md` and `docs/b3_validation_seed42*`).
 
-The scripts in `results/final_model/` are copies of what ran on the GPU machine. They ran in working directories next to the repository (`~/evalcheck`, `~/evalcheck2`) that link to its `data/` and `outputs/`, so they hold those paths. `w4_error_analysis.py` reads the repository at `~/ML2026-Pathology-Segmentation` and writes to `~/deck_fig`.
+The scripts in `results/final_model/` are copies of what ran on the GPU machine. They ran in working directories next to the repository (`~/evalcheck`, `~/evalcheck2`) that link to its `data/` and `outputs/`, so they hold those paths. `w4_error_analysis.py` reads the repository at `~/ML2026-Pathology-Segmentation` and writes to `~/deck_fig`. `results/c1024_ens/compare.py` reads the same repository and writes to `~/c1024_ens`.
 
 To rerun the experiments (each is safe to restart; finished runs are skipped):
 
@@ -577,6 +601,6 @@ PLAN=w5 W5_MODELS=conch,midnight,gigapath,hopt1 W5_ORDER=cheap DEADLINE=none ALL
 Test is used up, so any of these can be compared on Validation only.
 
 - **The three gated encoders.** CONCH, Prov-GigaPath and H-optimus-1 need their Hugging Face terms accepted first (CONCH and H-optimus-1 ask for an institutional email). Then `python scripts/download_weights.py --fm-only --fm conch gigapath hopt1` and the same `PLAN=w5` command (Section 11) add their runs and redo the week-5 ensemble; finished runs are skipped. Judging by Midnight-12k (56 minutes per seed with prediction), that is about 6–7 GPU hours.
-- **Keep the In situ gain of 1024 px crops without losing Normal gland.** `c1024` raised In situ IoU by 0.099 and lowered Normal gland by 0.081 (Section 7.2). Options: the same crops on H-optimus-0, or 1024 px crops only around tumour regions.
+- **Keep the In situ gain of 1024 px crops without losing Normal gland.** `c1024` raised In situ IoU by 0.099 and lowered Normal gland by 0.081 (Section 7.2). Options: the same crops on H-optimus-0, or 1024 px crops only around tumour regions. Mixing the `c1024` runs into `ens_w4` after training does not do it (Section 7.4).
 - **From `exp/segnext-fusion`** (Section 10.3): its hierarchical loss with an In situ vs Invasive term, and TTA at two scales (1.0 and 0.75), on the week-4 encoders.
 - ROI stitching (Section 12).
