@@ -248,7 +248,14 @@ python scripts/download_weights.py --fm conch midnight gigapath hopt1 --fm-only
 PLAN=w5 W5_MODELS=conch,midnight,gigapath,hopt1 W5_ORDER=cheap DEADLINE=none ALLOW_ROI_CONTEXT=1 ./scripts/run_all.sh
 ```
 
-To be added: ROI stitching.
+Stitch saved patch predictions back into full ROIs. This writes full-ROI prediction PNGs, figures (image | ground truth | each prediction | errors), per-ROI scores, and checks against the provided ROI masks. It reads saved PNGs only and runs no model ([docs/results.md](docs/results.md), Section 9.1):
+
+```bash
+python scripts/stitch_rois.py --split validation \
+    --pred ens_w4=outputs/final/pred_validation \
+    --pred control_sd42=outputs/t1_sf2_r0_sd42/pred_validation_plain \
+    --out outputs/final/rois_validation
+```
 
 ## Results
 
@@ -324,7 +331,6 @@ Colours: grey Other, red Invasive, blue In situ, green Normal gland. More exampl
 
 ### Still to do
 
-- ROI stitching.
 - Week 5 ran on 12/16–12/17 ([docs/results.md](docs/results.md), Section 7). Three of the four new encoders ran: Midnight-12k (0.533), and on 12/17, once access was granted, Prov-GigaPath (0.518) and CONCH (0.509). None comes close to UNI2-h and H-optimus-0 (0.592). Their ensemble, `ens_w5`, ties with `ens_w4` on Validation (+0.004, −0.014 to +0.023), so the final model stays `ens_w4`. H-optimus-1 still waits for Bioptimus to approve access. Test is used up, so any later model can be compared on Validation only.
 
 Weights are not in the repository. Weights fine-tuned from UNI2-h (CC-BY-NC-ND 4.0) must not be shared, so `ens_w4` is not published as weights.

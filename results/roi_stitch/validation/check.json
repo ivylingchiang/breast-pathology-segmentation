@@ -1,0 +1,42 @@
+{
+  "split": "validation",
+  "rois": 46,
+  "patches": 764,
+  "predictions": {
+    "ens_w4": "outputs/final/pred_validation",
+    "control_sd42": "~/evalcheck/pred_cpu/t1_sf2_r0_sd42/pred_validation_plain"
+  },
+  "gt_equal_rois": 46,
+  "valid_equal_rois": 46,
+  "image_equal_rois": 46,
+  "valid_pixels_outside_patches": 0,
+  "problems": [],
+  "scores": {
+    "ens_w4": {
+      "pooled_mIoU": 0.6254,
+      "pooled_IoU": [
+        0.8165,
+        0.6933,
+        0.2274,
+        0.7644
+      ],
+      "pixel_acc": 0.8585,
+      "roi_mIoU_mean": 0.6894,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    },
+    "control_sd42": {
+      "pooled_mIoU": 0.4708,
+      "pooled_IoU": [
+        0.8,
+        0.6604,
+        0.0736,
+        0.349
+      ],
+      "pixel_acc": 0.8381,
+      "roi_mIoU_mean": 0.57,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    }
+  }
+}

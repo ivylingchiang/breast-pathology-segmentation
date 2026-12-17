@@ -441,6 +441,57 @@ On RUMC and JB the model segments In situ reasonably well. On TCGA it misses it 
 
 Colours: grey Other, red Invasive, blue In situ, green Normal gland, black ignored. The first figure shows a RUMC In situ ROI (In situ IoU 0.84) and a JB Normal gland ROI (0.92). The second shows two TCGA ROIs where In situ is predicted as Invasive or Other (In situ IoU 0.00 and 0.001).
 
+### 9.1 Whole ROIs (stitched)
+
+The course asks for predictions shown on whole ROIs. [`scripts/stitch_rois.py`](../scripts/stitch_rois.py) places the saved 512 px patch predictions at their manifest coordinates. Grid cells without a patch and the padding past the ROI edge stay 255. The script reads saved predictions only and runs no model. The Test figures below are therefore not a second Test run: they show the predictions made once on 2026-12-16.
+
+Checks, on both splits:
+- the stitched ground truth equals the provided full-ROI masks in all 46 Validation and 43 Test ROIs;
+- every valid pixel has a prediction;
+- the pooled scores reproduce `scripts/evaluate.py`.
+
+| | Validation (46 ROIs) | Test (43 ROIs) |
+|---|--:|--:|
+| `ens_w4`: pooled mIoU / mean per-ROI mIoU | 0.625 / 0.689 | 0.565 / 0.699 |
+| Control seed 42: pooled mIoU / mean per-ROI mIoU | 0.471 / 0.570 | 0.483 / 0.655 |
+| ROIs where `ens_w4` is above / equal to / below control seed 42 | 32 / 6 / 8 | 23 / 6 / 14 |
+
+Per-ROI mIoU averages the classes that appear in that ROI's truth or prediction. A class absent from the truth but predicted somewhere scores 0, so a small false alarm can pull an ROI down. Example: roi_0126 below scores 0.561, although its In situ IoU is 0.84. ROIs that contain only Other score 1.0 for both models.
+
+Each figure shows, from left to right: the image, the ground truth, `ens_w4`, the control (seed 42, `plain`), and the pixels `ens_w4` gets wrong (magenta). The colours are as above.
+
+![Validation roi_0221, JB, Normal gland](figures/roi_val_0221_normal.jpg)
+
+Validation roi_0221 (JB): `ens_w4` finds the Normal glands (IoU 0.89, ROI mIoU 0.92). The control calls most of them Invasive (ROI mIoU 0.23).
+
+![Validation roi_0126, RUMC, In situ](figures/roi_val_0126_insitu.jpg)
+
+Validation roi_0126 (RUMC): In situ IoU 0.84, against 0.17 for the control. The straight horizontal and vertical edges in both predictions are 512 px patch borders (Section 12).
+
+![Validation roi_0134, TCGA, In situ predicted as Invasive](figures/roi_val_0134_insitu_missed.jpg)
+
+Validation roi_0134 (TCGA): a large In situ region (21% of the ROI) is predicted as Invasive by both models. This is the TCGA In situ failure described above.
+
+![Test roi_0281, TCGA, lowest Test ROI](figures/roi_test_0281_worst.jpg)
+
+Test roi_0281 (TCGA) has the lowest `ens_w4` score on Test. 93% of the ROI is Invasive, but `ens_w4` calls most of it Other: ROI mIoU 0.134, and 76% of the valid pixels are wrong. The control scores 0.566 on it.
+
+The other ROIs are on the GPU machine, in `outputs/final/rois_validation/` and `outputs/final/rois_test/`:
+- `figures/`: all 89 figures;
+- `pred/ens_w4/`: the full-ROI predictions, as single-channel PNGs with values 0–3 and 255 outside the valid area;
+- `summary.csv`: per-ROI scores.
+
+`summary.csv` and `check.json` are also in `results/roi_stitch/` (Section 11). The command for Test:
+
+```bash
+python scripts/stitch_rois.py --split test \
+    --pred ens_w4=outputs/final/pred_test \
+    --pred control_sd42=outputs/t1_sf2_r0_sd42/pred_test_plain \
+    --out outputs/final/rois_test
+```
+
+For Validation, the control PNGs are the CPU re-prediction of `t1_sf2_r0_sd42` (`plain`) in `~/evalcheck/pred_cpu/`. It scores 0.471, as the GPU run does.
+
 ## 10. Comparison with the other branches
 
 On 2026-12-16 the repository has five other experiment branches. None is merged into `main`. This section compares their best entries with `ens_w4`, for the report only. The final model was fixed before Test (Section 1.1), and Test is used up, so nothing here changes it.
@@ -576,6 +627,7 @@ The branch does not isolate which of these gives the In situ gain. Its Midnight-
 | `results/test/test_error_analysis.{py,json}`, `test_vs_validation.txt`, `digest_test.py` | Section 1.1 confusion matrix, per-source pixels, and Validation-vs-Test digest (CPU only, from saved predictions) | `test_error_analysis.py`, `digest_test.py` |
 | `results/branches/compare_branches.{py,txt}` | Section 10.3: `ens_w4` against the `exp/segnext-fusion` ensembles, recomputed from both sides' confusion matrices and per-ROI scores (standard library only) | `git fetch origin exp/segnext-fusion`, then `python results/branches/compare_branches.py` |
 | `results/c1024_ens/compare.py`, `results.{md,json}`, `run.log` | Section 7.4: `c1024` and `roicrop512` runs added to `ens_w4` in fixed ways, with bootstrap CIs and the weight sweep on patient halves | `compare.py` (CPU only, from saved `tta` Validation probabilities) |
+| `results/roi_stitch/{validation,test}/summary.csv`, `check.json`, `docs/figures/roi_*_*.jpg` | Section 9.1: per-ROI scores of `ens_w4` and control seed 42, stitching checks, pooled scores, example figures | `scripts/stitch_rois.py` (CPU only, from saved patch PNGs) |
 
 Section 10.2 copies its numbers from the READMEs of the `b` branches (`README.md`; on `exp/b3`, `README_B3.md` and `docs/b3_validation_seed42*`).
 
@@ -598,7 +650,7 @@ PLAN=w5 W5_MODELS=conch,midnight,gigapath,hopt1 W5_ORDER=cheap DEADLINE=none ALL
 - **Members picked on Validation.** Both `ens_w4` members are seed 43: UNI2-h's best seed (0.618; the other seeds score 0.582 and 0.575) and H-optimus-0's weakest (0.578; 0.603 and 0.596). Greedy selection picked the pair that combines best on Validation. Check B (Section 6.3) shows the pool stays ahead when selection is redone on other patients, but the published 0.625 still includes the luck of this choice.
 - **H-optimus-0, Midnight-12k and Prov-GigaPath train at batch 8 × 2.** They see the same 16 images per optimizer step, but the decoder's BatchNorm sees 8 at a time. The other encoders use batch 16. UNI2-h `c1024` (Section 7.2) trains at batch 4 × 2 after its out-of-memory retry, against batch 8 in its config file.
 - **Test is used up.** Test was run once on 2026-12-16 (Section 1.1). Any later model, including week 5's, can be compared on Validation only. Running it on Test as well would break the rule of Section 5.5.
-- **Still to do:** ROI stitching.
+- **Seams at patch borders.** `tta` predicts each 512 px patch on its own, without its neighbours. Stitched ROIs therefore show straight edges where a region crosses a patch border (Section 9.1). `slide` and `tta_slide` predict overlapping windows over the whole ROI and have no seams, but they scored lower than `tta` for every foundation-model run (Section 7.2).
 
 ## 13. Next steps (not run)
 
@@ -607,4 +659,3 @@ Test is used up, so any of these can be compared on Validation only.
 - **H-optimus-1.** Its terms were accepted on 12/17, but Bioptimus reviews each request by hand, and access was still refused (HTTP 403) after the rerun. Once `python scripts/download_weights.py --fm-only --fm hopt1` works, move `outputs/ens_w5` and `outputs/decide_w5` aside first: the runner counts a command as done when its output file exists, so it would not rebuild them. Then the same `PLAN=w5` command (Section 11) adds its 3 runs and redoes the week-5 ensemble; finished runs are skipped. Judging by Midnight-12k (56 minutes per seed with prediction), that is about 3.5 GPU hours with the ensemble. H-optimus-1 has the architecture of H-optimus-0, one of the two best week-4 encoders.
 - **Keep the In situ gain of 1024 px crops without losing Normal gland.** `c1024` raised In situ IoU by 0.099 and lowered Normal gland by 0.081 (Section 7.2). Options: the same crops on H-optimus-0, or 1024 px crops only around tumour regions. Mixing the `c1024` runs into `ens_w4` after training does not do it (Section 7.4).
 - **From `exp/segnext-fusion`** (Section 10.3): its hierarchical loss with an In situ vs Invasive term, and TTA at two scales (1.0 and 0.75), on the week-4 encoders.
-- ROI stitching (Section 12).
