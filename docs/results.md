@@ -299,24 +299,24 @@ Check B answers the problem found in Section 5: `ens_w3` looked better only beca
 
 Per class (check A): Normal gland +0.173 (+0.068 to +0.290), In situ +0.098 (−0.065 to +0.299), Invasive +0.007 and Other +0.004 (CIs include 0).
 
-## 7. Week 5 (stages 43–48, 12/16–12/17, 12 runs)
+## 7. Week 5 (stages 40–48, 12/16–12/17, 18 runs)
 
-Plan: [scripts/plan_w5.py](../scripts/plan_w5.py) (`PLAN=w5`). Week 5 was queued on 2026-12-16, after the Test run (Section 1.1). Its models can therefore be compared on Validation only, and its final-model check ran as a report only (`scripts/decide_final.py --dry-run`): `outputs/final` stays `ens_w4` whatever the result. It ran from 2026-12-16 15:28 to 2026-12-17 00:51 (9.4 GPU hours) with no failures other than the expected out-of-memory first attempts described in Section 7.2.
+Plan: [scripts/plan_w5.py](../scripts/plan_w5.py) (`PLAN=w5`). Week 5 was queued on 2026-12-16, after the Test run (Section 1.1). Its models can therefore be compared on Validation only, and its final-model check ran as a report only (`scripts/decide_final.py --dry-run`): `outputs/final` stays `ens_w4` whatever the result. It ran from 2026-12-16 15:28 to 2026-12-17 00:51 (9.4 GPU hours) with no failures other than the expected out-of-memory first attempts described in Section 7.2. On 2026-12-17, after access to CONCH and Prov-GigaPath was granted, the same command ran again from 02:03 to 04:49 (2.8 GPU hours, no failures). It trained only their 6 runs, then rebuilt `ens_w5` and redid its check (Section 7.3).
 
-Week 5 had two parts: four more pathology foundation models, screened like week 4, and a larger field of view for the best week-4 encoder. Only Midnight-12k ran of the four models. The other three are gated, and the Hugging Face account had no access to them yet (HTTP 403), so the runner left them out (decision `w5_missing`). Their runs join if the same command is rerun after access is granted (Section 13).
+Week 5 had two parts: four more pathology foundation models, screened like week 4, and a larger field of view for the best week-4 encoder. Three of the four models ran. All but Midnight-12k are gated. On 12/16 the Hugging Face account had no access to them (HTTP 403), so the first run left them out (decision `w5_missing`). CONCH and Prov-GigaPath joined in the 12/17 rerun. H-optimus-1 still waits for Bioptimus to review the request by hand (Section 13).
 
 | Model | Code | Architecture | Params | Layers used | Config | Licence | Ran |
 |---|---|---|--:|---|---|---|---|
 | Midnight-12k (kaiko.ai) | `midnight` | ViT-g/14 (DINOv2 giant), self-supervised on 12k TCGA slides | 1.1B | 9, 19, 29, 39 | [pfm_midnight.yaml](../configs/base/pfm_midnight.yaml) | MIT | yes |
-| CONCH (Mahmood Lab) | `conch` | ViT-B/16 image tower of a vision-language model | 90M | | [pfm_conch.yaml](../configs/base/pfm_conch.yaml) | CC-BY-NC-ND 4.0, gated | no access |
-| Prov-GigaPath (Microsoft) | `gigapath` | ViT-g tile encoder | 1.1B | | [pfm_gigapath.yaml](../configs/base/pfm_gigapath.yaml) | Apache-2.0, gated | no access |
-| H-optimus-1 (Bioptimus) | `hopt1` | ViT-g/14 | 1.1B | | [pfm_hopt1.yaml](../configs/base/pfm_hopt1.yaml) | CC-BY-NC-ND 4.0, gated | no access |
+| CONCH (Mahmood Lab) | `conch` | ViT-B/16 image tower of a vision-language model | 86M | 2, 5, 8, 11 | [pfm_conch.yaml](../configs/base/pfm_conch.yaml) | CC-BY-NC-ND 4.0, gated | yes (12/17) |
+| Prov-GigaPath (Microsoft) | `gigapath` | ViT-g/16 tile encoder | 1.1B | 9, 19, 29, 39 | [pfm_gigapath.yaml](../configs/base/pfm_gigapath.yaml) | Apache-2.0, gated | yes (12/17) |
+| H-optimus-1 (Bioptimus) | `hopt1` | ViT-g/14 | 1.1B | | [pfm_hopt1.yaml](../configs/base/pfm_hopt1.yaml) | CC-BY-NC-ND 4.0, gated | no access yet (manual review) |
 
 TCGA is one of our three sources. Midnight-12k's pretraining used TCGA slides without our labels, as Phikon-v2's did.
 
-### 7.1 Midnight-12k screen (stages 46–48, 3 seeds, `tta`)
+### 7.1 New encoder screen (stages 40–42 and 46–48, 3 seeds, `tta`)
 
-Midnight-12k took week 4's recipe unchanged (Section 6) with H-optimus-0's memory settings: EMA weights in CPU memory and two batches of 8 per optimizer step. Each run trained for 53 minutes.
+The three encoders took week 4's recipe unchanged (Section 6). The two 1.1B ones used H-optimus-0's memory settings: EMA weights in CPU memory and two batches of 8 per optimizer step. Each run trained for 53 minutes (Midnight-12k), 39 minutes (Prov-GigaPath, 28.3 GB) or 4 minutes (CONCH, 8.9 GB).
 
 | Model | mIoU (3-seed mean) | Seeds 42 / 43 / 44 | IoU Other | IoU Invasive | IoU In situ | IoU Normal gland | Δ vs Phikon-v2 |
 |---|--:|---|--:|--:|--:|--:|--:|
@@ -324,13 +324,17 @@ Midnight-12k took week 4's recipe unchanged (Section 6) with H-optimus-0's memor
 | UNI2-h (week 4) | 0.592 | 0.582 / 0.618 / 0.575 | 0.810 | 0.684 | 0.192 | 0.680 | +0.077 |
 | **Midnight-12k** | **0.533** | 0.535 / 0.529 / 0.535 | 0.811 | 0.684 | 0.139 | 0.498 | **+0.018** |
 | Virchow2 (week 4) | 0.529 | 0.527 / 0.534 / 0.526 | 0.815 | 0.674 | 0.138 | 0.489 | +0.014 |
+| **Prov-GigaPath** | **0.518** | 0.532 / 0.513 / 0.508 | 0.805 | 0.653 | 0.090 | 0.523 | **+0.003** |
 | Phikon-v2 (reference) | 0.515 | 0.523 / 0.515 / 0.507 | 0.806 | 0.670 | 0.055 | 0.528 | |
+| **CONCH** | **0.509** | 0.499 / 0.518 / 0.510 | 0.807 | 0.654 | 0.080 | 0.495 | **−0.006** |
 
 Midnight-12k beats Phikon-v2 by more than the threshold (0.0134), but it is 0.059 below UNI2-h and H-optimus-0, at Virchow2's level. Its Invasive and Other IoU match theirs. The gap is in Normal gland (0.498 against 0.68) and In situ (0.139 against 0.18–0.19). Pretraining on TCGA did not help TCGA In situ much: 0.053 (3-seed mean), against 0.012 for UNI2-h and 0.024 for H-optimus-0.
 
+CONCH and Prov-GigaPath are within the threshold of Phikon-v2 (−0.006 and +0.003, decision `w5_screen`) and 0.07–0.08 below UNI2-h and H-optimus-0. Both are lower than Phikon-v2 on Invasive (0.65 against 0.67) and only slightly higher on In situ (0.08–0.09 against 0.055). Their TCGA In situ IoU is 0.017 and 0.044. Prov-GigaPath varies the most across seeds (0.508 to 0.532). Of the eight pathology encoders of weeks 4 and 5, only UNI2-h and H-optimus-0 stand out, and size does not explain it: both 1.1B encoders of week 5 score below the 0.68B UNI2-h.
+
 ### 7.2 Larger field of view on UNI2-h (stage 43)
 
-The runner picks the encoder with the best 3-seed mean, and the smaller encoder when two are within the threshold. H-optimus-0 (0.5921) and UNI2-h (0.5916) tie, so stage 43 used UNI2-h, which trains in half the time (decision `w5_best`). Three recipes, 3 seeds each, all predicted with `tta` and `tta_slide`:
+The runner picks the encoder with the best 3-seed mean, and the smaller encoder when two are within the threshold. H-optimus-0 (0.5921) and UNI2-h (0.5916) tie, so stage 43 used UNI2-h, which trains in half the time (decision `w5_best`). The 12/17 rerun did not change this choice, so stage 43 had nothing new to run. Three recipes, 3 seeds each, all predicted with `tta` and `tta_slide`:
 
 - `roicrop512`: 512 px ROI crops, the matched reference for `c1024` (week 4's stage 31 tested the same recipe on H-optimus-0);
 - `c1024`: 1024 px ROI crops at native resolution, so the model sees a whole duct more often;
@@ -350,7 +354,7 @@ The runner picks the encoder with the best 3-seed mean, and the smaller encoder 
 
 ### 7.3 `ens_w5` and the final-model check (stages 44–45)
 
-Stage 44 built `ens_w5` by greedy selection over 69 candidates: the week-2 pool, every week-4 and week-5 run, and the 10 best other runs. It kept both `ens_w4` members and added two UNI2-h week-5 runs, `c1024` seed 42 and `frzad` seed 43, all with `tta`. The fitted class bias, [0, −0.25, 0.5, 0.25], lost 0.016 ± 0.022 mIoU on held-out patient halves, so it was dropped.
+Stage 44 built `ens_w5` by greedy selection over 69 candidates: the week-2 pool, every week-4 and week-5 run, and the 10 best other runs. It kept both `ens_w4` members and added two UNI2-h week-5 runs, `c1024` seed 42 and `frzad` seed 43, all with `tta`. The fitted class bias, [0, −0.25, 0.5, 0.25], lost 0.016 ± 0.022 mIoU on held-out patient halves, so it was dropped. The 12/17 rerun rebuilt `ens_w5` over 75 candidates, adding the 6 CONCH and Prov-GigaPath runs. Greedy selection picked the same four members, so the numbers below did not change. `results/ensembles/ens_w5/` and `results/decide_w5/` hold the rebuild; the first build stays on the GPU machine in `outputs/ens_w5_1217` and `outputs/decide_w5_1217`.
 
 | Metric | `ens_w4` (final) | `ens_w5` |
 |---|--:|--:|
@@ -550,7 +554,7 @@ The branch does not isolate which of these gives the In situ gain. Its Midnight-
 | `results/runner/runs.csv` | One row per run (206): stable / best / last mIoU, per-class IoU, epochs, time, memory | `scripts/runner.py` |
 | `results/runner/LEADERBOARD.md` | Runs sorted by stable mIoU, and the current ensemble | `scripts/runner.py` |
 | `results/runner/decisions.md`, `decisions.json` | Every automatic decision with its numbers | `plan.py`, `plan_w2.py`, `plan_w3.py`, `plan_w4.py`, `plan_w5.py` |
-| `results/runner/benchmark.json` | Speed and memory per model family. The Midnight-12k entry was copied from H-optimus-0 (7.4 images/s), because `benchmark.py` builds no EMA and overstates the 1.1B models | `scripts/benchmark.py` |
+| `results/runner/benchmark.json` | Speed and memory per model family. The Midnight-12k and Prov-GigaPath entries were copied from H-optimus-0 (7.4 images/s), because `benchmark.py` builds no EMA and overstates the 1.1B models | `scripts/benchmark.py` |
 | `results/run_configs/*.yaml` | Merged config of each run (paths made relative to the repository) | the planners, via `configs/exp/` |
 | `results/ensembles/<name>/` | `ensemble.json` (members, bias, honest bias check, candidate scores) and `metrics_validation.json` for `ens_a`, `ens_b`, `ens_w2a`, `ens_w2b`, `ens_w3`, `ens_w4`, `ens_w5`, and `final` (= `ens_w4`) | `scripts/ensemble.py` |
 | `results/evaluation/main_tol16.*` | Full metric panel of 31 sources (9 week-2 option groups × 3 seeds, `ens_w2a`, 3 control seeds), with Kendall τ (evaluation.md, Section 7) | `scripts/evaluate.py` |
@@ -561,9 +565,9 @@ The branch does not isolate which of these gives the In situ gain. Its Midnight-
 | `results/final_model/combo_*` | Section 5 weighted combination | `combo_w2b_w3.py`, `run_combo.sh` |
 | `results/inference_w4/` | Week-4 `tta` metrics of every week-4 run and of Phikon-v2 seeds 42–44 (per class, per source, bootstrap CI), and `summary.csv` (Section 6.1, 6.2) | `scripts/predict.py` |
 | `results/decide_w4/report.md`, `decision.json` | Section 6.3 checks A and B | `scripts/decide_final.py` |
-| `results/inference_w5/` | Week-5 `tta` and `tta_slide` metrics of the 12 week-5 runs (per class, per source, bootstrap CI), and `summary.csv` (Section 7.1, 7.2) | `scripts/predict.py` |
+| `results/inference_w5/` | Week-5 `tta` and `tta_slide` metrics of the 18 week-5 runs (per class, per source, bootstrap CI), and `summary.csv` (Section 7.1, 7.2) | `scripts/predict.py` |
 | `results/decide_w5/report.md`, `decision.json` | Section 7.3 checks A and B (report only) | `scripts/decide_final.py --dry-run` |
-| `results/runner/runner_w5.log` | The week-5 part of the runner log (every job start and end, the 3 retried out-of-memory attempts) | `scripts/runner.py` |
+| `results/runner/runner_w5.log` | The week-5 part of the runner log, both starts (12/16 and the 12/17 rerun): every job start and end, and the 3 retried out-of-memory attempts | `scripts/runner.py` |
 | `results/evaluation/w4_final_panel.json` | Full metric panel of `ens_w4`, `ens_w2b` and the 3 control seeds, with paired deltas (Section 1) | `scripts/evaluate.py outputs/final outputs/final_before_w4 --baseline t1_sf2_r0_sd4{2,3,4}:best` |
 | `results/final_model/w4_error_analysis.{json,py}`, `docs/figures/w4_predictions_*.jpg` | Section 9 confusion matrix, per-source In situ, example ROIs (CPU only, from saved predictions) | `w4_error_analysis.py` |
 | `results/test/evaluation_test.json` | Section 1.1: full Test panel of `ens_w4` and the 3 control seeds, with paired deltas | `scripts/evaluate.py outputs/final --split test --final --baseline outputs/t1_sf2_r0_sd4{2,3,4}/pred_test_plain` |
@@ -592,7 +596,7 @@ PLAN=w5 W5_MODELS=conch,midnight,gigapath,hopt1 W5_ORDER=cheap DEADLINE=none ALL
 - **ROI crops without `samp` are not uniform.** A recipe with `roicrop` sets `roi_crop_mix` to `{uniform: 1.0}`, but merging with the config defaults keeps `insitu: 0.25` and `normal: 0.25`. Crops are therefore centred 2/3 at random, 1/6 on In situ and 1/6 on Normal gland. Every comparison above used the same code, so it is left unchanged. Describe the sampling this way when writing up the method.
 - **Selection on Validation.** Recipe options, ensemble members, class biases and the final model were all chosen on Validation, so Validation scores of the chosen models are optimistic. Test (Section 1.1) is the confirmation: `ens_w4` scores 0.565 there, against 0.625 on Validation.
 - **Members picked on Validation.** Both `ens_w4` members are seed 43: UNI2-h's best seed (0.618; the other seeds score 0.582 and 0.575) and H-optimus-0's weakest (0.578; 0.603 and 0.596). Greedy selection picked the pair that combines best on Validation. Check B (Section 6.3) shows the pool stays ahead when selection is redone on other patients, but the published 0.625 still includes the luck of this choice.
-- **H-optimus-0 and Midnight-12k train at batch 8 × 2.** They see the same 16 images per optimizer step, but the decoder's BatchNorm sees 8 at a time. The other encoders use batch 16. UNI2-h `c1024` (Section 7.2) trains at batch 4 × 2 after its out-of-memory retry, against batch 8 in its config file.
+- **H-optimus-0, Midnight-12k and Prov-GigaPath train at batch 8 × 2.** They see the same 16 images per optimizer step, but the decoder's BatchNorm sees 8 at a time. The other encoders use batch 16. UNI2-h `c1024` (Section 7.2) trains at batch 4 × 2 after its out-of-memory retry, against batch 8 in its config file.
 - **Test is used up.** Test was run once on 2026-12-16 (Section 1.1). Any later model, including week 5's, can be compared on Validation only. Running it on Test as well would break the rule of Section 5.5.
 - **Still to do:** ROI stitching.
 
@@ -600,7 +604,7 @@ PLAN=w5 W5_MODELS=conch,midnight,gigapath,hopt1 W5_ORDER=cheap DEADLINE=none ALL
 
 Test is used up, so any of these can be compared on Validation only.
 
-- **The three gated encoders.** CONCH, Prov-GigaPath and H-optimus-1 need their Hugging Face terms accepted first (CONCH and H-optimus-1 ask for an institutional email). Then `python scripts/download_weights.py --fm-only --fm conch gigapath hopt1` and the same `PLAN=w5` command (Section 11) add their runs and redo the week-5 ensemble; finished runs are skipped. Judging by Midnight-12k (56 minutes per seed with prediction), that is about 6–7 GPU hours.
+- **H-optimus-1.** Its terms were accepted on 12/17, but Bioptimus reviews each request by hand, and access was still refused (HTTP 403) after the rerun. Once `python scripts/download_weights.py --fm-only --fm hopt1` works, move `outputs/ens_w5` and `outputs/decide_w5` aside first: the runner counts a command as done when its output file exists, so it would not rebuild them. Then the same `PLAN=w5` command (Section 11) adds its 3 runs and redoes the week-5 ensemble; finished runs are skipped. Judging by Midnight-12k (56 minutes per seed with prediction), that is about 3.5 GPU hours with the ensemble. H-optimus-1 has the architecture of H-optimus-0, one of the two best week-4 encoders.
 - **Keep the In situ gain of 1024 px crops without losing Normal gland.** `c1024` raised In situ IoU by 0.099 and lowered Normal gland by 0.081 (Section 7.2). Options: the same crops on H-optimus-0, or 1024 px crops only around tumour regions. Mixing the `c1024` runs into `ens_w4` after training does not do it (Section 7.4).
 - **From `exp/segnext-fusion`** (Section 10.3): its hierarchical loss with an In situ vs Invasive term, and TTA at two scales (1.0 and 0.75), on the week-4 encoders.
 - ROI stitching (Section 12).

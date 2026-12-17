@@ -67,7 +67,7 @@
  "B": {
   "pools": {
    "reference": 60,
-   "candidate": 69
+   "candidate": 75
   },
   "repeats": 20,
   "sub": 4,
@@ -431,5 +431,5 @@
  },
  "reference_members": "w_uni2h_e6_lr5e-05_base_sd43:tta, w_hopt0_e6_lr5e-05_base_sd43:tta",
  "candidate_members": "w_uni2h_e6_lr5e-05_base_sd43:tta, w_hopt0_e6_lr5e-05_base_sd43:tta, w_uni2h_e6_lr5e-05_roicrop_c1024_sd42:tta, w_uni2h_e6_lr5e-05_adapter_frz_sd43:tta",
- "created": "2026-12-17 00:51:02"
+ "created": "2026-12-17 04:49:47"
 }

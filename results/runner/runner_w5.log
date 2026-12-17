@@ -86,3 +86,47 @@
 2026-12-17 00:39:20 INFO start decide_final_w5 (gpu None, attempt 1, est 0.50 h)
 2026-12-17 00:51:02 INFO done  decide_final_w5 in 0.20 h
 2026-12-17 00:51:02 INFO runner finished
+2026-12-17 02:03:29 INFO runner start: plan w5, gpus [None], deadline None, context True, smoke False, priorities ['P0', 'P1', 'P2', 'END']
+2026-12-17 02:03:29 INFO == P0 stage 40 phase 0: 1 runs
+2026-12-17 02:03:29 INFO start w_conch_e6_lr5e-05_base_sd42 (gpu None, attempt 1, est 0.09 h)
+2026-12-17 02:07:26 INFO done  w_conch_e6_lr5e-05_base_sd42 in 0.07 h
+2026-12-17 02:07:26 INFO == P0 stage 40 phase 1: 1 runs
+2026-12-17 02:07:26 INFO start pred_w_conch_e6_lr5e-05_base_sd42_tta (gpu None, attempt 1, est 0.03 h)
+2026-12-17 02:07:52 INFO done  pred_w_conch_e6_lr5e-05_base_sd42_tta in 0.01 h
+2026-12-17 02:07:52 INFO == P0 stage 41 phase 0: 1 runs
+2026-12-17 02:07:52 INFO start w_conch_e6_lr5e-05_base_sd43 (gpu None, attempt 1, est 0.09 h)
+2026-12-17 02:11:51 INFO done  w_conch_e6_lr5e-05_base_sd43 in 0.07 h
+2026-12-17 02:11:51 INFO == P0 stage 41 phase 1: 1 runs
+2026-12-17 02:11:51 INFO start pred_w_conch_e6_lr5e-05_base_sd43_tta (gpu None, attempt 1, est 0.03 h)
+2026-12-17 02:12:17 INFO done  pred_w_conch_e6_lr5e-05_base_sd43_tta in 0.01 h
+2026-12-17 02:12:17 INFO == P0 stage 42 phase 0: 1 runs
+2026-12-17 02:12:17 INFO start w_conch_e6_lr5e-05_base_sd44 (gpu None, attempt 1, est 0.09 h)
+2026-12-17 02:16:15 INFO done  w_conch_e6_lr5e-05_base_sd44 in 0.07 h
+2026-12-17 02:16:15 INFO == P0 stage 42 phase 1: 1 runs
+2026-12-17 02:16:15 INFO start pred_w_conch_e6_lr5e-05_base_sd44_tta (gpu None, attempt 1, est 0.03 h)
+2026-12-17 02:16:41 INFO done  pred_w_conch_e6_lr5e-05_base_sd44_tta in 0.01 h
+2026-12-17 02:16:41 INFO == P1 stage 46 phase 0: 1 runs
+2026-12-17 02:16:41 INFO start w_gigapath_e6_lr5e-05_base_sd42 (gpu None, attempt 1, est 0.95 h)
+2026-12-17 02:55:28 INFO done  w_gigapath_e6_lr5e-05_base_sd42 in 0.65 h
+2026-12-17 02:55:28 INFO == P1 stage 46 phase 1: 1 runs
+2026-12-17 02:55:28 INFO start pred_w_gigapath_e6_lr5e-05_base_sd42_tta (gpu None, attempt 1, est 0.06 h)
+2026-12-17 02:57:26 INFO done  pred_w_gigapath_e6_lr5e-05_base_sd42_tta in 0.03 h
+2026-12-17 02:57:26 INFO == P1 stage 47 phase 0: 1 runs
+2026-12-17 02:57:26 INFO start w_gigapath_e6_lr5e-05_base_sd43 (gpu None, attempt 1, est 0.95 h)
+2026-12-17 03:36:10 INFO done  w_gigapath_e6_lr5e-05_base_sd43 in 0.65 h
+2026-12-17 03:36:10 INFO == P1 stage 47 phase 1: 1 runs
+2026-12-17 03:36:10 INFO start pred_w_gigapath_e6_lr5e-05_base_sd43_tta (gpu None, attempt 1, est 0.06 h)
+2026-12-17 03:38:09 INFO done  pred_w_gigapath_e6_lr5e-05_base_sd43_tta in 0.03 h
+2026-12-17 03:38:09 INFO == P1 stage 48 phase 0: 1 runs
+2026-12-17 03:38:09 INFO start w_gigapath_e6_lr5e-05_base_sd44 (gpu None, attempt 1, est 0.95 h)
+2026-12-17 04:16:58 INFO done  w_gigapath_e6_lr5e-05_base_sd44 in 0.65 h
+2026-12-17 04:16:58 INFO == P1 stage 48 phase 1: 1 runs
+2026-12-17 04:16:58 INFO start pred_w_gigapath_e6_lr5e-05_base_sd44_tta (gpu None, attempt 1, est 0.06 h)
+2026-12-17 04:18:56 INFO done  pred_w_gigapath_e6_lr5e-05_base_sd44_tta in 0.03 h
+2026-12-17 04:18:56 INFO == END stage 44 phase 1: 1 runs
+2026-12-17 04:18:56 INFO start ensemble_w5 (gpu None, attempt 2, est 1.27 h)
+2026-12-17 04:37:40 INFO done  ensemble_w5 in 0.31 h
+2026-12-17 04:37:40 INFO == END stage 45 phase 0: 1 runs
+2026-12-17 04:37:40 INFO start decide_final_w5 (gpu None, attempt 2, est 0.50 h)
+2026-12-17 04:49:47 INFO done  decide_final_w5 in 0.20 h
+2026-12-17 04:49:47 INFO runner finished

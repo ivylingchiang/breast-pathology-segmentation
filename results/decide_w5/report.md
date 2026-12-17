@@ -24,7 +24,7 @@ Passes when the mIoU CI excludes 0: **fail**
 
 ## B. Members re-selected on half the patients, scored on the other half
 
-Pools: reference 60 candidates, candidate 69; 20 halves, pixels subsampled 4x, no bias.
+Pools: reference 60 candidates, candidate 75; 20 halves, pixels subsampled 4x, no bias.
 
 - Reference pool on B: 0.5529; candidate pool on B: 0.5584
 - Gain +0.0055 ± 0.0278; candidate ahead in 14 of 20

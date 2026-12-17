@@ -65,8 +65,8 @@
     "peak_mem_gb": 20.42
   },
   "loader": {
-    "patches": 335.7099648918437,
-    "roi_crop": 320.79251576623193
+    "patches": 308.54546084289063,
+    "roi_crop": 298.2865633725961
   },
   "hibou": {
     "batch_size": 16,
@@ -109,5 +109,22 @@
     "infer_img_s": 42.61808110476878,
     "peak_mem_gb": 28.5,
     "note": "w5 starter: copied from hopt0 (ViT-g, same memory settings); benchmark.py builds no EMA"
+  },
+  "conch": {
+    "batch_size": 16,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 104.0040436886369,
+    "infer_img_s": 354.19582964428076,
+    "peak_mem_gb": 8.21
+  },
+  "gigapath": {
+    "batch_size": 8,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 7.4,
+    "infer_img_s": 42.61808110476878,
+    "peak_mem_gb": 28.5,
+    "note": "w5b 12/17: copied from hopt0 (ViT-g, same memory settings); benchmark.py builds no EMA"
   }
 }

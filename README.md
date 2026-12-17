@@ -267,6 +267,8 @@ Numbers are on Validation (29 patients) unless marked Test. **Test was run once,
 | 4 | H-optimus-0 + UPerNet, TTA | 3 seeds | 0.592 | 0.176 |
 | 4 | **`ens_w4`: UNI2-h + H-optimus-0 (final)** | ensemble | **0.625** | **0.227** |
 | 5 | Midnight-12k + UPerNet, TTA | 3 seeds | 0.533 | 0.139 |
+| 5 | Prov-GigaPath + UPerNet, TTA | 3 seeds | 0.518 | 0.090 |
+| 5 | CONCH + UPerNet, TTA | 3 seeds | 0.509 | 0.080 |
 | 5 | UNI2-h, 1024 px ROI crops, TTA | 3 seeds | 0.597 | 0.290 |
 | 5 | `ens_w5`: `ens_w4` + 2 UNI2-h week-5 runs (report only; ties with `ens_w4`) | ensemble | 0.630 | 0.259 |
 | Test | **`ens_w4` on Test** (run once) | ensemble | **0.565** | **0.271** |
@@ -309,7 +311,7 @@ Test was run once for the two entries fixed before any Test run: `ens_w4` and th
 
 ### What we learned
 
-- **The encoder matters most.** With the recipe unchanged, UNI2-h and H-optimus-0 beat Phikon-v2 by +0.077 mIoU (3 seeds each). Hibou-L (+0.025), Midnight-12k (+0.018, week 5) and Virchow2 (+0.014) gain less. The gain is almost all in the rare classes: In situ IoU 0.055 → 0.18–0.19, Normal gland 0.53 → 0.68.
+- **The encoder matters most.** With the recipe unchanged, UNI2-h and H-optimus-0 beat Phikon-v2 by +0.077 mIoU (3 seeds each). Hibou-L (+0.025), Midnight-12k (+0.018, week 5) and Virchow2 (+0.014) gain less, and CONCH (−0.006) and Prov-GigaPath (+0.003, both week 5) do not beat it at all. Size alone does not explain it: the two 1.1B encoders of week 5 score below the 0.68B UNI2-h. The gain is almost all in the rare classes: In situ IoU 0.055 → 0.18–0.19, Normal gland 0.53 → 0.68.
 - **No recipe change beat seed noise** for the foundation models. Class-aware sampling, Lovász loss, HED augmentation, adapters, ROI crops, In situ oversampling and longer training never gained more than the threshold (0.0134 for 3-seed means) over the base recipe.
 - **Models peak early.** Phikon-v2 runs of 30–45 epochs peaked between epochs 1 and 12, most by epoch 6. With 3 seeds, 6 epochs scored as well as 10 or 15.
 - **Context trades classes.** 1024 px context raised In situ IoU but lowered Normal gland IoU. In week 5, 1024 px crops on UNI2-h raised In situ IoU from 0.191 to 0.290 and lowered Normal gland from 0.685 to 0.604 (mIoU +0.006, within noise). For SegFormer, input at half resolution (scale 0.5) with sliding-window inference was the one context change that passed (+0.025).
@@ -323,7 +325,7 @@ Colours: grey Other, red Invasive, blue In situ, green Normal gland. More exampl
 ### Still to do
 
 - ROI stitching.
-- Week 5 ran on 12/16–12/17 ([docs/results.md](docs/results.md), Section 7). Only Midnight-12k of the four new encoders ran (0.533). Its ensemble, `ens_w5`, ties with `ens_w4` on Validation (+0.004, −0.014 to +0.023), so the final model stays `ens_w4`. CONCH, Prov-GigaPath and H-optimus-1 still wait for Hugging Face access. Test is used up, so any later model can be compared on Validation only.
+- Week 5 ran on 12/16–12/17 ([docs/results.md](docs/results.md), Section 7). Three of the four new encoders ran: Midnight-12k (0.533), and on 12/17, once access was granted, Prov-GigaPath (0.518) and CONCH (0.509). None comes close to UNI2-h and H-optimus-0 (0.592). Their ensemble, `ens_w5`, ties with `ens_w4` on Validation (+0.004, −0.014 to +0.023), so the final model stays `ens_w4`. H-optimus-1 still waits for Bioptimus to approve access. Test is used up, so any later model can be compared on Validation only.
 
 Weights are not in the repository. Weights fine-tuned from UNI2-h (CC-BY-NC-ND 4.0) must not be shared, so `ens_w4` is not published as weights.
 
