@@ -1,0 +1,4 @@
+base: base.yaml
+run_name: F_fpn_ce_dice
+architecture: fpn
+loss: ce_dice

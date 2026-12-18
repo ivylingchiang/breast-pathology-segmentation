@@ -1,0 +1,3 @@
+base: L2_efficientb0_jaccard_stain.yaml
+run_name: L4_efficientb0_jaccard_stain_sampling
+sampling_class_weights: [1, 1, 5, 10]

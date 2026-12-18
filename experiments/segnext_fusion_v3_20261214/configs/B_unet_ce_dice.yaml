@@ -1,0 +1,4 @@
+base: base.yaml
+run_name: B_unet_ce_dice
+architecture: unet
+loss: ce_dice

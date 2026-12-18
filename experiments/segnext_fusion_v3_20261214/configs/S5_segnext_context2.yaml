@@ -1,0 +1,3 @@
+base: S4_segnext_context_sameview.yaml
+run_name: S5_segnext_context2
+context_scale: 2

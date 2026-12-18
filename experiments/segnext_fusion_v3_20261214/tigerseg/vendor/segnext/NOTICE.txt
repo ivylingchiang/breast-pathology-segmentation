@@ -1,0 +1,4 @@
+Source: https://github.com/Visual-Attention-Network/SegNeXt/blob/main/mmseg/models/backbones/mscan.py
+Original SHA256: e50f3067233eb01b9dcdc6f2bef04279fcec41757fab6d1e350b222c311869ff
+Changes: remove MMCV registry, substitute native PyTorch initialization/BN compatibility shim and timm DropPath; remove initialization print. SyncBN becomes single-device BN.
+HamHead native port is tigerseg/segnext.py; original reference copied to references/segnext_ham_head.py.txt.

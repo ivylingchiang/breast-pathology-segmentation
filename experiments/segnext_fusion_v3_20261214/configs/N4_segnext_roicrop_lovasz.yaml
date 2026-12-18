@@ -1,0 +1,30 @@
+base: base.yaml
+run_name: N4_segnext_roicrop_lovasz
+architecture: segnext_small
+encoder: mscan_s
+encoder_weights: imagenet
+calibrate_encoder_bn: true
+train_roi_crop: true
+roi_crop_scales: [0.85, 1.0, 1.15, 1.35]
+roi_crop_rare_mix: [0.25, 0.12]
+roi_crop_length: 3583
+loss: ce_dice_lovasz
+dice_weight: 0.35
+lovasz_weight: 0.30
+label_smoothing: 0.03
+stain_augment: true
+stain_scale_range: [0.68, 1.38]
+stain_shift_range: [-0.04, 0.04]
+batch_size: 8
+workers: 4
+epochs: 40
+warmup_epochs: 2
+patience: 12
+learning_rate: 0.00006
+head_lr_multiplier: 10.0
+weight_decay: 0.01
+scheduler: poly
+poly_power: 1.0
+amp: bf16
+seed: 42
+pretraining_description: "OpenMMLab MSCAN-S ImageNet-1K backbone + native LightHamHead; trained on multi-scale random Train ROI crops with ce_dice_lovasz and H&E stain augmentation"

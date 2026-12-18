@@ -1,0 +1,3 @@
+base: R_segnext_small.yaml
+run_name: S0_segnext_ce_dice
+loss: ce_dice

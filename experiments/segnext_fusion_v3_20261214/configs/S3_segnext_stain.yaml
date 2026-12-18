@@ -1,0 +1,3 @@
+base: S0_segnext_ce_dice.yaml
+run_name: S3_segnext_stain
+stain_augment: true

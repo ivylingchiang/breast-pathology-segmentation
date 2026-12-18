@@ -1,0 +1,6 @@
+base: S0_segnext_ce_dice.yaml
+run_name: S1_segnext_mild_sampling
+sampling_strategy: patient_mixed
+sampling_balanced_fraction: 0.35
+sampling_min_class_pixels: 64
+sampling_patient_cap_multiplier: 2.0

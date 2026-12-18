@@ -1,0 +1,52 @@
+{
+  "data_root": "Tiger",
+  "output_root": "runs",
+  "encoder": "mscan_s",
+  "encoder_weights": "imagenet",
+  "batch_size": 8,
+  "workers": 4,
+  "epochs": 28,
+  "patience": 8,
+  "learning_rate": 6e-05,
+  "weight_decay": 0.01,
+  "seed": 53,
+  "amp": "bf16",
+  "augment": true,
+  "dice_weight": 0.35,
+  "run_name": "N13_segnext_roicrop_hier",
+  "architecture": "segnext_small",
+  "calibrate_encoder_bn": true,
+  "train_roi_crop": true,
+  "roi_crop_scales": [
+    0.85,
+    1.0,
+    1.15,
+    1.35
+  ],
+  "roi_crop_rare_mix": [
+    0.06,
+    0.11
+  ],
+  "roi_crop_length": 3583,
+  "loss": "ce_dice_lovasz",
+  "lovasz_weight": 0.3,
+  "label_smoothing": 0.03,
+  "hier_weight": 0.2,
+  "boundary_weight": 0.15,
+  "dcis_pos_weight": 1.5,
+  "stain_augment": true,
+  "stain_scale_range": [
+    0.65,
+    1.4
+  ],
+  "stain_shift_range": [
+    -0.05,
+    0.05
+  ],
+  "warmup_epochs": 2,
+  "head_lr_multiplier": 10.0,
+  "scheduler": "poly",
+  "poly_power": 1.0,
+  "pretraining_description": "OpenMMLab MSCAN-S ImageNet-1K backbone + native LightHamHead; trained on multi-scale random Train ROI crops (balanced rare_mix 0.06/0.11), wide H&E stain jitter, and hierarchical+boundary loss",
+  "overfit": 0
+}
