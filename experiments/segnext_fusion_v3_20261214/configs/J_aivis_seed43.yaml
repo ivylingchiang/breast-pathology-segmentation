@@ -1,0 +1,11 @@
+base: base.yaml
+run_name: J_aivis_seed43
+architecture: aivis_uper
+encoder: resnet101_v1c_attention
+loss: ce
+aux_weight: 0.4
+learning_rate: 0.0002
+weight_decay: 0.01
+scheduler: poly
+seed: 43
+batch_size: 2

@@ -1,0 +1,39 @@
+base: base.yaml
+run_name: N6_dual_scale_convnext_base_roicrop
+architecture: dual_scale_timm_upernet
+encoder: convnext_base.fb_in22k_ft_in1k_384
+encoder_weights: true
+timm_model: convnext_base.fb_in22k_ft_in1k_384
+timm_kind: hierarchical
+context_scale: 2
+cross_scale_dim: 256
+spatial_adapter: false
+drop_path: 0.20
+pyramid_dim: 256
+decoder_channels: 256
+train_roi_crop: true
+roi_crop_scales: [0.9, 1.0, 1.15]
+roi_crop_rare_mix: [0.06, 0.09]
+roi_crop_length: 3583
+loss: ce_dice_lovasz
+dice_weight: 0.35
+lovasz_weight: 0.30
+label_smoothing: 0.03
+stain_augment: true
+stain_scale_range: [0.65, 1.40]
+stain_shift_range: [-0.05, 0.05]
+batch_size: 8
+gradient_accumulation_steps: 1
+workers: 4
+epochs: 20
+warmup_epochs: 2
+patience: 7
+learning_rate: 0.00008
+head_lr_multiplier: 6.0
+layer_decay: 0.85
+weight_decay: 0.03
+no_wd_norm_bias: true
+scheduler: cosine
+amp: bf16
+seed: 45
+pretraining_description: "timm convnext_base.fb_in22k_ft_in1k_384 (ImageNet-22k 7x7 depthwise CNN, no TIGER labels); shared dual-scale 1.0x/0.5x context cross-attention + UPerNet trained with dual-scale random Train ROI crops and wide H&E stain augmentation"

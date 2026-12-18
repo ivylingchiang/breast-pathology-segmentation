@@ -1,0 +1,3 @@
+base: L1_efficientb0_ce_dice_stain.yaml
+run_name: L2_efficientb0_jaccard_stain
+loss: jaccard

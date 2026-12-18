@@ -1,0 +1,5 @@
+# M2: loss = 1.0 * CE + 1.0 * soft Dice (challenge C1). B3 + loss.dice only.
+_base_: configs/b3_segformer_mitb2.yaml
+name: v2_b3_m2_ce_dice_sd42
+loss:
+  dice: 1.0

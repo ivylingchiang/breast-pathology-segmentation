@@ -1,0 +1,7 @@
+base: S1_segnext_mild_sampling.yaml
+run_name: S2_segnext_hard_negatives
+sampling_hard_fraction: 0.15
+sampling_hard_top_fraction: 0.25
+sampling_min_other_pixels: 1024
+hard_negative_checkpoint: runs/R_segnext_small/best.pt
+hard_negative_manifest: output/hard_negatives/R_segnext_small_train_v1.json

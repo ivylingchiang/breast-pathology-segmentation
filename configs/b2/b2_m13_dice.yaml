@@ -1,0 +1,6 @@
+# M1 + M3 + M2b: class-aware sampling, HED + colour augmentation, and cross-entropy + soft Dice
+# (weight 1). Dice alone raised In situ recall in the seed-42 screening.
+_base_: configs/b2/b2_m13_samp_hed.yaml
+name: b2_m13_dice
+loss:
+  dice: 1.0

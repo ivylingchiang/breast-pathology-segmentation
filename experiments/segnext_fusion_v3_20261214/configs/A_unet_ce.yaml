@@ -1,0 +1,4 @@
+base: base.yaml
+run_name: A_unet_ce
+architecture: unet
+loss: ce

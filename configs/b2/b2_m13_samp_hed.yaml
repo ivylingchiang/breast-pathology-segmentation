@@ -1,0 +1,9 @@
+# M1 + M3: class-aware patch sampling and HED + colour augmentation together,
+# the two single changes that helped in the seed-42 screening.
+_base_: configs/b2/b2_base.yaml
+name: b2_m13_samp_hed
+data:
+  sampler: class_aware
+  aug:
+    hed: true
+    color: true

@@ -1,0 +1,309 @@
+{
+  "miou": 0.5947684237632204,
+  "macro_dice": 0.7286852490747439,
+  "pixel_accuracy": 0.8686457277924159,
+  "per_class": {
+    "other": {
+      "iou": 0.8409071276634167,
+      "dice": 0.9135790882951749,
+      "true_pixels": 90884695,
+      "predicted_pixels": 84760860,
+      "false_negative_pixels": 10651642,
+      "false_positive_pixels": 4527807,
+      "recall": 0.8828004869246686,
+      "precision": 0.9465813938178541
+    },
+    "invasive_tumor": {
+      "iou": 0.7021738854459499,
+      "dice": 0.8250319094303207,
+      "true_pixels": 47441636,
+      "predicted_pixels": 54059706,
+      "false_negative_pixels": 5570713,
+      "false_positive_pixels": 12188783,
+      "recall": 0.8825775527639899,
+      "precision": 0.7745310897547242
+    },
+    "in_situ_carcinoma": {
+      "iou": 0.3718686921717169,
+      "dice": 0.5421345268591785,
+      "true_pixels": 4760463,
+      "predicted_pixels": 4110955,
+      "false_negative_pixels": 2355712,
+      "false_positive_pixels": 1706204,
+      "recall": 0.5051506544636519,
+      "precision": 0.5849616451651746
+    },
+    "normal_glands": {
+      "iou": 0.46412398977179803,
+      "dice": 0.6339954717143014,
+      "true_pixels": 1134522,
+      "predicted_pixels": 1289795,
+      "false_negative_pixels": 366019,
+      "false_positive_pixels": 521292,
+      "recall": 0.6773804298197831,
+      "precision": 0.5958334464003969
+    }
+  },
+  "confusion_matrix": [
+    [
+      80233053,
+      9892841,
+      479513,
+      279288
+    ],
+    [
+      4123959,
+      41870923,
+      1226691,
+      220063
+    ],
+    [
+      299878,
+      2033893,
+      2404751,
+      21941
+    ],
+    [
+      103970,
+      262049,
+      0,
+      768503
+    ]
+  ],
+  "aggregation": "Sum confusion over all valid pixels first; average classes 0..3. A class absent from both truth and prediction is null and excluded from the macro mean.",
+  "by_source": {
+    "JB": {
+      "miou": 0.44193174882259795,
+      "macro_dice": 0.5378331382574429,
+      "pixel_accuracy": 0.8723420386652441,
+      "per_class": {
+        "other": {
+          "iou": 0.9148783522150505,
+          "dice": 0.9555472295738869,
+          "true_pixels": 11413460,
+          "predicted_pixels": 11166460,
+          "false_negative_pixels": 625370,
+          "false_positive_pixels": 378370,
+          "recall": 0.9452076758493918,
+          "precision": 0.9661154922867229
+        },
+        "invasive_tumor": {
+          "iou": 0.4265184963841849,
+          "dice": 0.5979852311277939,
+          "true_pixels": 2092736,
+          "predicted_pixels": 2060594,
+          "false_negative_pixels": 850921,
+          "false_positive_pixels": 818779,
+          "recall": 0.5933930510107343,
+          "precision": 0.6026490419752751
+        },
+        "in_situ_carcinoma": {
+          "iou": 0.0,
+          "dice": 0.0,
+          "true_pixels": 47989,
+          "predicted_pixels": 527454,
+          "false_negative_pixels": 47989,
+          "false_positive_pixels": 527454,
+          "recall": 0.0,
+          "precision": 0.0
+        },
+        "normal_glands": {
+          "iou": 0.42633014669115643,
+          "dice": 0.597800092328091,
+          "true_pixels": 532316,
+          "predicted_pixels": 331993,
+          "false_negative_pixels": 273974,
+          "false_positive_pixels": 73651,
+          "recall": 0.4853169921625501,
+          "precision": 0.7781549610985774
+        }
+      },
+      "confusion_matrix": [
+        [
+          10788090,
+          516206,
+          41538,
+          67626
+        ],
+        [
+          358980,
+          1241815,
+          485916,
+          6025
+        ],
+        [
+          7465,
+          40524,
+          0,
+          0
+        ],
+        [
+          11925,
+          262049,
+          0,
+          258342
+        ]
+      ],
+      "aggregation": "Sum confusion over all valid pixels first; average classes 0..3. A class absent from both truth and prediction is null and excluded from the macro mean."
+    },
+    "RUMC": {
+      "miou": 0.5437852080272806,
+      "macro_dice": 0.6247576712109544,
+      "pixel_accuracy": 0.8792151792229096,
+      "per_class": {
+        "other": {
+          "iou": 0.9229125879944636,
+          "dice": 0.9599111199922321,
+          "true_pixels": 10550168,
+          "predicted_pixels": 10768462,
+          "false_negative_pixels": 318173,
+          "false_positive_pixels": 536467,
+          "recall": 0.9698419020436452,
+          "precision": 0.9501816508244167
+        },
+        "invasive_tumor": {
+          "iou": 0.6593574126956544,
+          "dice": 0.7947141557942204,
+          "true_pixels": 3985293,
+          "predicted_pixels": 4274731,
+          "false_negative_pixels": 703114,
+          "false_positive_pixels": 992552,
+          "recall": 0.8235728213709758,
+          "precision": 0.7678094832166047
+        },
+        "in_situ_carcinoma": {
+          "iou": 0.0,
+          "dice": 0.0,
+          "true_pixels": 833722,
+          "predicted_pixels": 152052,
+          "false_negative_pixels": 833722,
+          "false_positive_pixels": 152052,
+          "recall": 0.0,
+          "precision": 0.0
+        },
+        "normal_glands": {
+          "iou": 0.5928708314190042,
+          "dice": 0.7444054090573647,
+          "true_pixels": 490285,
+          "predicted_pixels": 664223,
+          "false_negative_pixels": 60574,
+          "false_positive_pixels": 234512,
+          "recall": 0.8764514517066604,
+          "precision": 0.6469378506917105
+        }
+      },
+      "confusion_matrix": [
+        [
+          10231995,
+          238946,
+          28256,
+          50971
+        ],
+        [
+          395777,
+          3282179,
+          123796,
+          183541
+        ],
+        [
+          80116,
+          753606,
+          0,
+          0
+        ],
+        [
+          60574,
+          0,
+          0,
+          429711
+        ]
+      ],
+      "aggregation": "Sum confusion over all valid pixels first; average classes 0..3. A class absent from both truth and prediction is null and excluded from the macro mean."
+    },
+    "TCGA": {
+      "miou": 0.5689681208085394,
+      "macro_dice": 0.698006889136619,
+      "pixel_accuracy": 0.8667232312145156,
+      "per_class": {
+        "other": {
+          "iou": 0.8163473377333182,
+          "dice": 0.8988890183879322,
+          "true_pixels": 68921067,
+          "predicted_pixels": 62825938,
+          "false_negative_pixels": 9708099,
+          "false_positive_pixels": 3612970,
+          "recall": 0.8591417773610498,
+          "precision": 0.942492382684362
+        },
+        "invasive_tumor": {
+          "iou": 0.7218044957293974,
+          "dice": 0.8384279371086482,
+          "true_pixels": 41363607,
+          "predicted_pixels": 47724381,
+          "false_negative_pixels": 4016678,
+          "false_positive_pixels": 10377452,
+          "recall": 0.9028934299661052,
+          "precision": 0.7825544976686025
+        },
+        "in_situ_carcinoma": {
+          "iou": 0.49022026521521983,
+          "dice": 0.6579165196688846,
+          "true_pixels": 3878752,
+          "predicted_pixels": 3431449,
+          "false_negative_pixels": 1474001,
+          "false_positive_pixels": 1026698,
+          "recall": 0.6199806020080686,
+          "precision": 0.7007975348023532
+        },
+        "normal_glands": {
+          "iou": 0.2475003845562221,
+          "dice": 0.3967940813810111,
+          "true_pixels": 111921,
+          "predicted_pixels": 293579,
+          "false_negative_pixels": 31471,
+          "false_positive_pixels": 213129,
+          "recall": 0.7188105896123158,
+          "precision": 0.2740318619519789
+        }
+      },
+      "confusion_matrix": [
+        [
+          59212968,
+          9137689,
+          409719,
+          160691
+        ],
+        [
+          3369202,
+          37346929,
+          616979,
+          30497
+        ],
+        [
+          212297,
+          1239763,
+          2404751,
+          21941
+        ],
+        [
+          31471,
+          0,
+          0,
+          80450
+        ]
+      ],
+      "aggregation": "Sum confusion over all valid pixels first; average classes 0..3. A class absent from both truth and prediction is null and excluded from the macro mean."
+    }
+  },
+  "split": "test",
+  "mode": "tta_slide",
+  "stride": 256,
+  "scales": [
+    1.0,
+    0.75
+  ],
+  "checkpoint": "/home/kevin/Desktop/ML_Final/runs/N10_kaiko_vitb8_roicrop_hier/best.pt",
+  "checkpoint_sha256": "7159874f010b5cc1d0255629b4d48b5ed44009721e473383d7b0641cb74ad2ed",
+  "epoch": 2,
+  "seconds": 686.2225264139997
+}

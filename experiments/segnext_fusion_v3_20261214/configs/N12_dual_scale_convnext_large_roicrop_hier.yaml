@@ -1,0 +1,43 @@
+base: base.yaml
+run_name: N12_dual_scale_convnext_large_roicrop_hier
+architecture: dual_scale_timm_upernet
+encoder: convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_384
+encoder_weights: true
+timm_model: convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_384
+timm_kind: hierarchical
+context_scale: 2
+context_cache_rois: 200
+cross_scale_dim: 256
+spatial_adapter: false
+drop_path: 0.20
+pyramid_dim: 256
+decoder_channels: 256
+train_roi_crop: true
+roi_crop_scales: [0.9, 1.0, 1.15]
+roi_crop_rare_mix: [0.08, 0.11]
+roi_crop_length: 3583
+loss: ce_dice_lovasz
+dice_weight: 0.35
+lovasz_weight: 0.30
+label_smoothing: 0.03
+hier_weight: 0.15
+boundary_weight: 0.15
+dcis_pos_weight: 1.5
+stain_augment: true
+stain_scale_range: [0.65, 1.40]
+stain_shift_range: [-0.05, 0.05]
+batch_size: 4
+gradient_accumulation_steps: 2
+workers: 2
+epochs: 12
+warmup_epochs: 1
+patience: 5
+learning_rate: 0.00005
+head_lr_multiplier: 6.0
+layer_decay: 0.85
+weight_decay: 0.03
+no_wd_norm_bias: true
+scheduler: cosine
+amp: bf16
+seed: 51
+pretraining_description: "timm convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_384 (198M CLIP/LAION2B+IN12k 7x7 CNN) on Dual-Scale [1.0x, 0.5x] FOV + UPerNet with Train RoiCrop, wide stain jitter & hierarchical+boundary loss"

@@ -1,0 +1,18 @@
+schema: 1
+run_root: runs/fusion_optimization_v1
+cache_root: output/fusion_optimization_v1
+seed: 42
+folds: 3
+finetune_seeds: [42, 43, 44]
+gate_seeds: [42, 43, 44]
+finetune_epochs: 20
+gate_epochs: 50
+gate_patience: 8
+oof_scheduler_horizon: 80
+oof_stop_epochs: {R: 11, S0: 17, S2: 24, P1: 77}
+positive_fractions: [0.0, 0.1, 0.2]
+source_runs:
+  R: [R_segnext_small]
+  S0: [S0_segnext_ce_dice, S0_segnext_ce_dice_seed43, S0_segnext_ce_dice_seed44]
+  S2: [S2_segnext_hard_negatives, S2_segnext_hard_negatives_seed43, S2_segnext_hard_negatives_seed44]
+  P1: [P1_dualscale_resnet34_context2]

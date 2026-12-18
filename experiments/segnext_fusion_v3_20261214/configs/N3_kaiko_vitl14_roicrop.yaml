@@ -1,0 +1,37 @@
+base: base.yaml
+run_name: N3_kaiko_vitl14_roicrop
+architecture: timm_pathology_upernet
+encoder: hf-hub:1aurent/vit_large_patch14_reg4_224.kaiko_ai_towards_large_pathology_fms
+encoder_weights: true
+timm_model: hf-hub:1aurent/vit_large_patch14_reg4_224.kaiko_ai_towards_large_pathology_fms
+timm_kind: vit
+vit_layers: [5, 11, 17, 23]
+spatial_adapter: true
+grad_checkpointing: false
+drop_path: 0.15
+pyramid_dim: 256
+decoder_channels: 256
+train_roi_crop: true
+roi_crop_scales: [1.0, 1.35, 1.75]
+roi_crop_rare_mix: [0.25, 0.12]
+roi_crop_length: 3583
+loss: ce_dice_lovasz
+dice_weight: 0.35
+lovasz_weight: 0.30
+label_smoothing: 0.03
+stain_augment: true
+batch_size: 4
+gradient_accumulation_steps: 2
+workers: 2
+epochs: 12
+warmup_epochs: 1
+patience: 6
+learning_rate: 0.00005
+head_lr_multiplier: 8.0
+layer_decay: 0.85
+weight_decay: 0.05
+no_wd_norm_bias: true
+scheduler: cosine
+amp: bf16
+seed: 42
+pretraining_description: "Kaiko.ai ViT-L/14 reg4 DINOv2 (self-supervised pathology, 1aurent HF rehost, no TIGER labels); randomly initialized Spatial CNN Adapter and UPerNet decoder; trained on multi-scale random Train ROI crops"

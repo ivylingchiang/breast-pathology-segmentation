@@ -1,0 +1,4 @@
+# Same as m2_ce_dice_sd42.yaml except seed.
+_base_: configs/b3_mods/m2_ce_dice_sd42.yaml
+name: v2_b3_m2_ce_dice_sd43
+seed: 43

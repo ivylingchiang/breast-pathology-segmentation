@@ -150,6 +150,8 @@ Outcome (details in [Results](#results)): M4 and M7 gave the large gains, and th
 ├── src/         # Library code: datasets, models, losses, metrics
 ├── notebooks/   # Exploratory notebooks only; final code goes in src/ and scripts/
 ├── docs/        # Dataset statistics, figures, evaluation protocol, results
+│   └── tracks/  # Write-up of each merged experiment branch (B1, B2, B3, SegNeXt fusion)
+├── experiments/ # Self-contained releases with their own code (segnext_fusion_v3_20261214)
 ├── results/     # Small result files behind docs/results.md (metrics, decisions, run configs)
 ├── report/      # LaTeX report (arXiv style)
 ├── data/        # Dataset (not tracked)
@@ -334,6 +336,19 @@ Colours: grey Other, red Invasive, blue In situ, green Normal gland. More exampl
 - Week 5 ran on 12/16–12/17 ([docs/results.md](docs/results.md), Section 7). Three of the four new encoders ran: Midnight-12k (0.533), and on 12/17, once access was granted, Prov-GigaPath (0.518) and CONCH (0.509). None comes close to UNI2-h and H-optimus-0 (0.592). Their ensemble, `ens_w5`, ties with `ens_w4` on Validation (+0.004, −0.014 to +0.023), so the final model stays `ens_w4`. H-optimus-1 still waits for Bioptimus to approve access. Test is used up, so any later model can be compared on Validation only.
 
 Weights are not in the repository. Weights fine-tuned from UNI2-h (CC-BY-NC-ND 4.0) must not be shared, so `ens_w4` is not published as weights.
+
+### Results by branch
+
+Each experiment branch is merged into `main`, and its write-up is in [docs/tracks/](docs/tracks/). The numbers are the headline results as each branch reports them. They use different summaries (stable: mean of the last Validation epochs; best: best epoch; pooled: one confusion matrix over the split for the final model), so compare rows with care.
+
+| Track | Branch (git author) | Model and recipe | Validation mIoU | Test mIoU |
+|-------|---------------------|------------------|-----------------|-----------|
+| [B1 U-Net](docs/tracks/b1_unet.md) | `b1-experiments` (wangyucheng, negyvosiosko) | U-Net R34, class-aware sampling + HED + colour + CE + Dice (`uc2`) | 0.441 ± 0.011 stable, 3 seeds | – |
+| [B2 DeepLabV3+](docs/tracks/b2_deeplabv3plus.md) | `b2-experiments` (ChinHan Ku) | DeepLabV3+ R34, M3 HED + colour (`b2_m3_hed`, the recommended recipe) | 0.451 ± 0.021 stable, 3 seeds | – |
+| [B3 SegFormer, seed-42 screen](docs/tracks/b3_segformer_seed42.md) | `exp/b3` (hank0528) | SegFormer MiT-B2, M2 + M3: CE + Dice + HED (`b3_m2_m3`) | 0.480 stable, 0.505 best, seed 42 | – |
+| [B3 SegFormer, three seeds](docs/tracks/b3_segformer_mods_v2.md) | `exp/b3-mods-v2` (lihaodeng) | SegFormer MiT-B2, M1 + M3 with the B2 recipe (`m1m3_b2recipe`) | 0.487 ± 0.011 stable, 3 seeds | – |
+| [SegNeXt fusion v3](docs/tracks/segnext_fusion.md) | `exp/segnext-fusion` (kevin) | Equal-weight ensemble of 7 models (`N_final_v3_ensemble`); code in [experiments/segnext_fusion_v3_20261214/](experiments/segnext_fusion_v3_20261214/) | 0.628 pooled | 0.596 pooled |
+| [SOTA pipeline](docs/results.md) | `results-w4` (ivylingchiang) | UNI2-h + H-optimus-0 ensemble (`ens_w4`, the final model above) | 0.625 pooled | 0.565 pooled |
 
 ## References
 

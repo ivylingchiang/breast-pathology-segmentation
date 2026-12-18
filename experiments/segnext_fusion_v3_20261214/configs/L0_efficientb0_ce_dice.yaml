@@ -1,0 +1,10 @@
+base: base.yaml
+run_name: L0_efficientb0_ce_dice
+architecture: unet
+encoder: efficientnet-b0
+loss: ce_dice
+optimizer: adamw
+scheduler: cosine
+stain_augment: false
+sampling_class_weights: null
+freeze_encoder_epochs: 0

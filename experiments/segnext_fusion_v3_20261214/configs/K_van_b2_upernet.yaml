@@ -1,0 +1,3 @@
+base: H_biototem_van_b2.yaml
+run_name: K_van_b2_upernet
+architecture: van_upernet

@@ -1,0 +1,9 @@
+# M1: class-weighted patch sampling (challenge C1). B3 + data.sampler only.
+# Weight = 1 + 4*[has In situ] + 4*[has Normal gland] (any pixel, min_frac 0):
+# 5 for patches with one rare class, 9 for the 8 patches with both, 1 otherwise.
+# 390 of 3583 Train patches are rare; about 38% of draws per epoch.
+_base_: configs/b3_segformer_mitb2.yaml
+name: v2_b3_m1_sampling_sd42
+data:
+  sampler: class_aware
+  sampler_weights: {insitu: 4.0, normal: 4.0, min_frac: 0.0}

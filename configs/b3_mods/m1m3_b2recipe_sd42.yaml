@@ -1,0 +1,12 @@
+# Extra: M1 + M3 with the settings of configs/b2/b2_m13_samp_hed.yaml on origin/b2-experiments
+# (the B2 part's best recipe), applied to B3 to tell model differences from setting differences.
+# Sampler: class_aware with the default weights (In situ share >= 1% -> +3, Normal gland -> +6).
+# Augmentation: HED jitter at the default strength (sigma 0.05) plus colour jitter.
+# Precision stays fp32 like every other B3 run here (the B2 part used fp16 for all B2 runs).
+_base_: configs/b3_segformer_mitb2.yaml
+name: v2_b3_m1m3_b2recipe_sd42
+data:
+  sampler: class_aware
+  aug:
+    hed: true
+    color: true

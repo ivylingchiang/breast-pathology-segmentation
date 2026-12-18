@@ -1,0 +1,7 @@
+# B2 rerun on the local CUDA GPU. Same recipe as configs/b2_deeplabv3plus_r34.yaml,
+# except fp16 mixed precision (2.6x faster on a Turing GPU, which has no native bf16).
+# Every B2 modification inherits from this file and changes one thing only.
+_base_: configs/b2_deeplabv3plus_r34.yaml
+name: b2_base
+train:
+  amp: fp16

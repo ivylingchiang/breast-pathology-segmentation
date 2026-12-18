@@ -1,0 +1,4 @@
+base: base.yaml
+run_name: D_deeplab_ce_dice
+architecture: deeplabv3plus
+loss: ce_dice

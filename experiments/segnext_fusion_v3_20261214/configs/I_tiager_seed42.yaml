@@ -1,0 +1,15 @@
+base: base.yaml
+run_name: I_tiager_seed42
+architecture: unet
+encoder: efficientnet-b0
+loss: jaccard
+optimizer: adam
+scheduler: constant
+learning_rate: 0.003
+finetune_learning_rate: 0.0004
+freeze_encoder_epochs: 10
+weight_decay: 0.0
+epochs: 60
+patience: 0
+seed: 42
+stain_augment: true

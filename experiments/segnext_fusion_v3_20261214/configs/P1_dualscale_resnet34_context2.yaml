@@ -1,0 +1,3 @@
+base: P0_dualscale_resnet34_sameview.yaml
+run_name: P1_dualscale_resnet34_context2
+context_scale: 2

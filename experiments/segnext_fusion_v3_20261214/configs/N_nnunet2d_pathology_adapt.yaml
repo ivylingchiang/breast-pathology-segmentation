@@ -1,0 +1,20 @@
+base: base.yaml
+run_name: N_nnunet2d_pathology_adapt
+architecture: nnunet2d
+encoder: plainconvunet_2d
+encoder_weights: null
+pretraining_description: Random initialization; official PlainConvUNet, course training adapter (not full nnU-Net-for-Pathology pipeline)
+batch_size: 2
+nnunet_features: [32, 64, 128, 256, 512, 512]
+loss: nnunet_ce_dice
+optimizer: sgd
+learning_rate: 0.01
+momentum: 0.99
+nesterov: true
+gradient_clip_norm: 12.0
+weight_decay: 0.00003
+scheduler: poly
+poly_power: 0.9
+patience: 20
+sampling_strategy: balanced_presence
+stain_augment: true
