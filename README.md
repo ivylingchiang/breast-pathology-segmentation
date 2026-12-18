@@ -148,6 +148,8 @@ Order: run the three baselines, then M1–M3 (cheap and independent), then M4 or
 ├── src/         # Library code: datasets, models, losses, metrics
 ├── notebooks/   # Exploratory notebooks only; final code goes in src/ and scripts/
 ├── docs/        # Dataset statistics, figures, evaluation protocol
+│   └── tracks/  # Write-up of each merged experiment branch (B1, B2, B3, SegNeXt fusion)
+├── experiments/ # Self-contained releases with their own code (segnext_fusion_v3_20261214)
 ├── report/      # LaTeX report (arXiv style)
 ├── data/        # Dataset (not tracked)
 ├── outputs/     # Predictions, logs (not tracked)
@@ -232,7 +234,18 @@ To be added: ROI stitching.
 
 Baselines: see [Initial results](#initial-results-validation).
 
-To be added: Validation scores for the modifications, and Test scores for the final model and the control.
+### Results by branch
+
+Each experiment branch is merged into `main`, and its write-up is in [docs/tracks/](docs/tracks/). The numbers are the headline results as each branch reports them. They use different summaries (stable: mean of the last Validation epochs; best: best epoch; pooled: one confusion matrix over the split for the final model), so compare rows with care.
+
+| Track | Branch (git author) | Model and recipe | Validation mIoU | Test mIoU |
+|-------|---------------------|------------------|-----------------|-----------|
+| [B1 U-Net](docs/tracks/b1_unet.md) | `b1-experiments` (wangyucheng, negyvosiosko) | U-Net R34, class-aware sampling + HED + colour + CE + Dice (`uc2`) | 0.441 ± 0.011 stable, 3 seeds | – |
+| [B2 DeepLabV3+](docs/tracks/b2_deeplabv3plus.md) | `b2-experiments` (ChinHan Ku) | DeepLabV3+ R34, M3 HED + colour (`b2_m3_hed`, the recommended recipe) | 0.451 ± 0.021 stable, 3 seeds | – |
+| [B3 SegFormer, seed-42 screen](docs/tracks/b3_segformer_seed42.md) | `exp/b3` (hank0528) | SegFormer MiT-B2, M2 + M3: CE + Dice + HED (`b3_m2_m3`) | 0.480 stable, 0.505 best, seed 42 | – |
+| [B3 SegFormer, three seeds](docs/tracks/b3_segformer_mods_v2.md) | `exp/b3-mods-v2` (lihaodeng) | SegFormer MiT-B2, M1 + M3 with the B2 recipe (`m1m3_b2recipe`) | 0.487 ± 0.011 stable, 3 seeds | – |
+| [SegNeXt fusion v3](docs/tracks/segnext_fusion.md) | `exp/segnext-fusion` (kevin) | Equal-weight ensemble of 7 models (`N_final_v3_ensemble`); code in [experiments/segnext_fusion_v3_20261214/](experiments/segnext_fusion_v3_20261214/) | 0.628 pooled | 0.596 pooled |
+| SOTA pipeline (not merged yet) | `results-w4` (ivylingchiang) | UNI2-h + H-optimus-0 ensemble (`ens_w4`); write-up in `docs/results.md` on that branch | 0.625 pooled | 0.565 pooled |
 
 ## References
 
