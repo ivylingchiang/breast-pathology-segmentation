@@ -54,6 +54,8 @@ DEFAULTS = {
         "dice": 0.0,
         "focal": 0.0,
         "focal_gamma": 2.0,
+        "subtype": 0.0,              # weight of the In situ vs Invasive term (losses.subtype_loss)
+        "subtype_insitu_weight": 1.0,
     },
     "train": {
         "epochs": 10,

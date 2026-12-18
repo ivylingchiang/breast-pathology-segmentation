@@ -4,7 +4,8 @@ Usage:
     python scripts/predict.py --run t3_cnx_full_sd42 --split validation --mode tta --save-probs
     python scripts/predict.py --weights weights/b1_unet_r34/best.pt --split validation
 
-Modes: plain | tta | slide | tta_slide (slide needs ALLOW_ROI_CONTEXT=1).
+Modes: plain | tta | slide | tta_slide | sNN | tta_sNN (slide and the wider view sNN, e.g. s75,
+need ALLOW_ROI_CONTEXT=1; see src/infer.py).
 
 Writes (in outputs/<name>/):
     metrics_<split>_<mode>.json   overall, per-source and patient-bootstrap metrics
@@ -17,6 +18,7 @@ Test is protected: --split test needs --final. Run it once per model on the fixe
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -31,6 +33,12 @@ from src.metrics import format_metrics  # noqa: E402
 from train import pick_device  # noqa: E402
 
 
+def mode_arg(mode):
+    if mode in ("plain", "tta", "slide", "tta_slide") or re.fullmatch(r"(tta_)?s[1-9][0-9]", mode):
+        return mode
+    raise argparse.ArgumentTypeError(f"unknown mode {mode!r}")
+
+
 def guard_test(split, final):
     if split == "test" and not final:
         sys.exit("Refusing to touch Test without --final. Test is for the single final evaluation only.")
@@ -43,7 +51,8 @@ def main():
     src.add_argument("--weights")
     parser.add_argument("--ckpt", default="best", choices=["best", "final"], help="with --run: which weights")
     parser.add_argument("--split", default="validation", choices=["train", "validation", "test"])
-    parser.add_argument("--mode", default="plain", choices=["plain", "tta", "slide", "tta_slide"])
+    parser.add_argument("--mode", default="plain", type=mode_arg,
+                        help="plain | tta | slide | tta_slide | sNN | tta_sNN (wider view at scale NN/100)")
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--save-probs", action="store_true")
     parser.add_argument("--save-png", action="store_true")

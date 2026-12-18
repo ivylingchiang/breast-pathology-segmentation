@@ -74,6 +74,25 @@ def focal_loss(logits, target, gamma=2.0, weight=None):
     return ((1 - pt) ** gamma * ce[keep]).mean()
 
 
+# --- In situ vs Invasive -----------------------------------------------------------
+
+def subtype_loss(logits, target, insitu_weight=1.0):
+    """Cross-entropy between Invasive (1) and In situ (2), on pixels labelled one of the two,
+    using those two logits only.
+
+    The 4-class CE is dominated by tumour vs Other (Other is ~63% of pixels, In situ ~3%); this term
+    trains the In situ / Invasive decision on its own, as the "DCIS vs invasive" branch of a
+    hierarchical loss does. insitu_weight > 1 weights In situ pixels more (they are ~9% of tumour).
+    """
+    keep = (target == 1) | (target == 2)
+    if not keep.any():
+        return logits.sum() * 0.0
+    two = logits.float()[:, 1:3].permute(0, 2, 3, 1)[keep]
+    t = (target[keep] == 2).long()
+    w = torch.tensor([1.0, float(insitu_weight)], device=logits.device)
+    return F.cross_entropy(two, t, weight=w)
+
+
 # --- Knowledge distillation -----------------------------------------------------
 
 def kd_loss(logits, teacher_probs, mask, T=2.0):
@@ -132,6 +151,10 @@ def build_loss(cfg, class_freq=None, device="cpu"):
             fl = focal_loss(logits, target, lc["focal_gamma"], weight)
             total = total + hard_scale * lc["focal"] * fl
             parts["focal"] = fl
+        if lc.get("subtype"):
+            st = subtype_loss(logits, target, lc.get("subtype_insitu_weight", 1.0))
+            total = total + hard_scale * lc["subtype"] * st
+            parts["subtype"] = st
         if kd and soft is not None:
             k = kd_loss(logits, soft, kd_mask, kd.get("T", 2.0))
             total = total + kd["alpha"] * k
