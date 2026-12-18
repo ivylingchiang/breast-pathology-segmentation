@@ -58,13 +58,18 @@ def _affine(image, mask, extras, rng, scale=(0.8, 1.25), max_angle=180.0):
     return image, mask, new_extras
 
 
-def hed_jitter(image, rng, sigma=0.05):
-    """Tellez et al. 2019 'HED-light': scale and shift each stain channel."""
+def hed_jitter(image, rng, sigma=0.05, beta_sigma=None):
+    """Tellez et al. 2019 'HED-light': scale and shift each stain channel.
+
+    Scale ~ U(1 - sigma, 1 + sigma), shift ~ U(-beta_sigma, beta_sigma) in OD
+    units; beta_sigma defaults to sigma.
+    """
+    beta_sigma = sigma if beta_sigma is None else beta_sigma
     rgb = image.astype(np.float32) / 255.0
     od = -np.log(np.clip(rgb, 1e-6, 1.0))
     hed = od @ HED_FROM_RGB
     alpha = rng.uniform(1 - sigma, 1 + sigma, size=3).astype(np.float32)
-    beta = rng.uniform(-sigma, sigma, size=3).astype(np.float32)
+    beta = rng.uniform(-beta_sigma, beta_sigma, size=3).astype(np.float32)
     hed = hed * alpha + beta
     rgb = np.exp(-(hed @ RGB_FROM_HED))
     return np.clip(rgb * 255.0, 0, 255).astype(np.uint8)
@@ -109,7 +114,7 @@ class Augmenter:
             extras = dict(zip(keys, arrays[2:]))
         image = np.ascontiguousarray(image)
         if c.get("hed"):
-            image = hed_jitter(image, rng)
+            image = hed_jitter(image, rng, c.get("hed_sigma", 0.05), c.get("hed_beta_sigma"))
         if c.get("color"):
             image = color_jitter(image, rng)
         if c.get("blur"):

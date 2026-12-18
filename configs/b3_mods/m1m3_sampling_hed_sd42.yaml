@@ -1,0 +1,8 @@
+# Extra: M1 and M3 together (the recipe recommended for B2 in origin/b2-experiments),
+# using the same M1 and M3 settings as m1_sampling_sd42.yaml and m3_hed_sd42.yaml.
+_base_: configs/b3_segformer_mitb2.yaml
+name: v2_b3_m1m3_sampling_hed_sd42
+data:
+  sampler: class_aware
+  sampler_weights: {insitu: 4.0, normal: 4.0, min_frac: 0.0}
+  aug: {hed: true, hed_sigma: 0.25, hed_beta_sigma: 0.05}

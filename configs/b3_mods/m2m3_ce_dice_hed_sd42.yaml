@@ -1,0 +1,7 @@
+# Extra (not in the README plan): M2 and M3 together.
+_base_: configs/b3_segformer_mitb2.yaml
+name: v2_b3_m2m3_ce_dice_hed_sd42
+loss:
+  dice: 1.0
+data:
+  aug: {hed: true, hed_sigma: 0.25, hed_beta_sigma: 0.05}

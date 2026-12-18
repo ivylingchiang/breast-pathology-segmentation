@@ -1,0 +1,5 @@
+# B3 baseline re-run on the current pipeline (reference for M1-M3 below).
+# Identical to configs/b3_segformer_mitb2.yaml; only the run name differs so
+# that results from the earlier pipeline in outputs/b3_segformer_mitb2 are kept.
+_base_: configs/b3_segformer_mitb2.yaml
+name: v2_b3_sd42
