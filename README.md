@@ -241,7 +241,7 @@ Each experiment branch is merged into `main`, and its write-up is in [docs/track
 | Track | Branch (git author) | Model and recipe | Validation mIoU | Test mIoU |
 |-------|---------------------|------------------|-----------------|-----------|
 | [B1 U-Net](docs/tracks/b1_unet.md) | `b1-experiments` (wangyucheng, negyvosiosko) | U-Net R34, class-aware sampling + HED + colour + CE + Dice (`uc2`) | 0.441 ± 0.011 stable, 3 seeds | – |
-| [B2 DeepLabV3+](docs/tracks/b2_deeplabv3plus.md) | `b2-experiments` (ChinHan Ku) | DeepLabV3+ R34, M3 HED + colour (`b2_m3_hed`, the recommended recipe) | 0.451 ± 0.021 stable, 3 seeds | – |
+| [B2 DeepLabV3+](docs/tracks/b2_deeplabv3plus.md) | `b2-experiments` (ChinHan Ku) | DeepLabV3+ R34, M3 HED + colour (`b2_m3_hed`, the recommended recipe) | 0.450 ± 0.021 stable, 3 seeds | – |
 | [B3 SegFormer, seed-42 screen](docs/tracks/b3_segformer_seed42.md) | `exp/b3` (hank0528) | SegFormer MiT-B2, M2 + M3: CE + Dice + HED (`b3_m2_m3`) | 0.480 stable, 0.505 best, seed 42 | – |
 | [B3 SegFormer, three seeds](docs/tracks/b3_segformer_mods_v2.md) | `exp/b3-mods-v2` (lihaodeng) | SegFormer MiT-B2, M1 + M3 with the B2 recipe (`m1m3_b2recipe`) | 0.487 ± 0.011 stable, 3 seeds | – |
 | [SegNeXt fusion v3](docs/tracks/segnext_fusion.md) | `exp/segnext-fusion` (kevin) | Equal-weight ensemble of 7 models (`N_final_v3_ensemble`); code in [experiments/segnext_fusion_v3_20261214/](experiments/segnext_fusion_v3_20261214/) | 0.628 pooled | 0.596 pooled |

@@ -1,0 +1,7 @@
+Run,Config,mIoU plain,mIoU TTA,Δ
+b2_base_sd42,Base,0.422,0.428,+0.006
+b2_base_sd43,Base,0.450,0.445,-0.004
+b2_base_sd44,Base,0.426,0.432,+0.005
+b2_m13_samp_hed_sd42,M1+M3,0.479,0.479,+0.000
+b2_m13_samp_hed_sd43,M1+M3,0.493,0.485,-0.008
+b2_m13_samp_hed_sd44,M1+M3,0.472,0.481,+0.008

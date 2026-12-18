@@ -1,6 +1,6 @@
 # B2 modifications (DeepLabV3+ R34)
 
-> Moved from the README of branch `b2-experiments` (git author: ChinHan Ku) when it was merged into `main` on 2026-12-18. The text is unchanged; only the title, heading levels and relative link paths were adjusted, and the README's closing "To be added" line was left out.
+> Moved from the README of branch `b2-experiments` (git author: ChinHan Ku) when it was merged into `main` on 2026-12-18. The text is unchanged; only the title, heading levels and relative link paths were adjusted, and the README's closing "To be added" line was left out. On 2026-12-19 the author added the link to the figures and tables page below, and corrected three numbers in the decision table that had been rounded twice: `b2_base` SD 0.012 → 0.011, `b2_m3_hed` stable mIoU 0.451 → 0.450 and its Δ +0.034 → +0.033 (exact values 0.0115, 0.4505 and 0.0335 from `scripts/compare_seeds.py`; no decision changes).
 
 ## B2 modifications (Validation)
 
@@ -10,15 +10,17 @@ Setup: same as the baselines, except training ran on a CUDA GPU (Quadro RTX 4000
 
 **Recommended B2 recipe: M3 (`b2_m3_hed`), HED + colour augmentation.**
 
+Figures (confusion matrices, scores by source, whole-ROI predictions) and the full tables, including per-seed 95% CIs: [b2_deeplabv3plus_tables.md](b2_deeplabv3plus_tables.md).
+
 ### Decision on stable mIoU
 
 Weights: stable mIoU, the mean Validation mIoU over the last 20% of evaluations (the last 2 of 10 epochs). Values are mean ± SD over seeds 42–44, and per-class IoU is also the stable value. For 3-seed rows, Δ is against the 3-seed mean of `b2_base`. For one-seed screen rows, Δ is against `b2_base` seed 42 (0.406), the same pairing as `scripts/plan.py`. A difference counts when Δ ≥ 0.0134 between 3-seed means, or Δ ≥ 0.0164 for a one-seed screen ([docs/evaluation.md](../evaluation.md#53-when-a-difference-counts), Section 5.3).
 
 | Config | Change | Seeds | Stable mIoU | Δ | Counts? | Best mIoU | IoU Other | IoU Invasive | IoU In situ | IoU Normal gland |
 |--------|--------|------:|------------:|--:|---------|----------:|----------:|-------------:|------------:|-----------------:|
-| `b2_base` | none | 3 | 0.417 ± 0.012 | | | 0.433 ± 0.015 | 0.773 | 0.554 | 0.086 | 0.255 |
+| `b2_base` | none | 3 | 0.417 ± 0.011 | | | 0.433 ± 0.015 | 0.773 | 0.554 | 0.086 | 0.255 |
 | `b2_m1_samp` | M1 class-aware sampling | 3 | 0.435 ± 0.016 | +0.018 | Yes, just | 0.456 ± 0.018 | 0.762 | 0.551 | 0.082 | 0.345 |
-| `b2_m3_hed` | M3 HED + colour augmentation | 3 | 0.451 ± 0.021 | +0.034 | Yes | 0.454 ± 0.021 | 0.777 | 0.579 | 0.111 | 0.335 |
+| `b2_m3_hed` | M3 HED + colour augmentation | 3 | 0.450 ± 0.021 | +0.033 | Yes | 0.454 ± 0.021 | 0.777 | 0.579 | 0.111 | 0.335 |
 | `b2_m2_dice` | M2 CE + Dice | 3 | 0.428 ± 0.005 | +0.011 | No; passed the screen (+0.017) | 0.443 ± 0.003 | 0.771 | 0.557 | 0.096 | 0.289 |
 | `b2_m13_samp_hed` | M1 + M3 | 3 | 0.459 ± 0.007 | +0.042 | Yes; not against M3 (+0.008) | 0.481 ± 0.011 | 0.767 | 0.563 | 0.099 | 0.406 |
 | `b2_m13_dice` | M1 + M3 + M2 CE + Dice | 3 | 0.461 ± 0.006 | +0.044 | Yes; not against M1 + M3 (+0.002) | 0.472 ± 0.009 | 0.769 | 0.574 | 0.105 | 0.396 |
