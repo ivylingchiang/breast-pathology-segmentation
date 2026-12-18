@@ -403,7 +403,7 @@ def _generate_figures(summary_rows, figures_dir, records_dir=None):
             ax1.set_xlabel("Epoch")
             ax1.set_ylabel("Patch Validation mIoU (%)")
             ax1.set_title("Training Convergence Speed: Pathology FMs vs ImageNet CNN")
-            ax1.set_ylim(42, 60)
+            ax1.set_ylim(34, 60)
             ax1.grid(linestyle="--", alpha=0.4)
             ax1.legend(fontsize=8.2)
 
@@ -414,13 +414,14 @@ def _generate_figures(summary_rows, figures_dir, records_dir=None):
             wm = 0.36
             b_tot = ax2.bar(xm - wm / 2, tot_p, wm, label="Total Params (M)", color="#64748b")
             b_trn = ax2.bar(xm + wm / 2, trn_p, wm, label="Trainable Params (M)", color="#0ea5e9")
+            ax2.text(b_tot[0].get_x() + b_tot[0].get_width() / 2, tot_p[0] + 15, "1147M", ha="center", va="bottom", fontsize=7.0, color="#475569")
             for b in b_trn:
                 h = b.get_height()
                 ax2.text(b.get_x() + b.get_width() / 2, h + 15, f"{h:.0f}M", ha="center", va="bottom", fontsize=7.0)
             ax2.set_xticks(xm)
             ax2.set_xticklabels(m_names, fontsize=7.5)
             ax2.set_ylabel("Parameters (Millions)")
-            ax2.set_title("16 GiB VRAM Model Footprint (Freeze + Grad Checkpointing + bf16)")
+            ax2.set_title("Model Footprint on 16 GiB GPU (Freeze + bf16 + GC)", fontsize=10.5)
             ax2.set_ylim(0, 1320)
             ax2.grid(axis="y", linestyle="--", alpha=0.4)
             ax2.legend(fontsize=8.5)

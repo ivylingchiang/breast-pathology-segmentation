@@ -1,6 +1,6 @@
 # Breast Cancer Pathology Segmentation (4-class)
 
-## RTX 5070 Ti experiment release — `v3` (`2026-12-18T10:43:53+08:00`)
+## RTX 5070 Ti experiment release — `v3` (`2026-12-18T10:44:24+08:00`)
 
 Full release snapshot & tables: [experiments/segnext_fusion_v3_20261214/README.md](experiments/segnext_fusion_v3_20261214/README.md).
 Dataset images (`Tiger/`), probability caches (`*.npy`), and large checkpoints (`*.pt`) stay local outside Git.
