@@ -84,6 +84,7 @@ def _extract_metrics_row(run_name, family, eval_dir, metrics_path):
         "dcis_recall": pc["in_situ_carcinoma"].get("recall"),
         "normal_precision": pc["normal_glands"].get("precision"),
         "normal_recall": pc["normal_glands"].get("recall"),
+        "confusion_matrix": data.get("confusion_matrix"),
         "by_source": by_src,
     }
 
@@ -145,10 +146,11 @@ def _collect_runs(source_root, release_root):
     return summary_rows
 
 
-def _generate_figures(summary_rows, figures_dir):
+def _generate_figures(summary_rows, figures_dir, records_dir=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.patches import FancyBboxPatch
     import numpy as np
 
     figures_dir.mkdir(parents=True, exist_ok=True)
@@ -261,6 +263,221 @@ def _generate_figures(summary_rows, figures_dir):
         fig.tight_layout()
         fig.savefig(figures_dir / "test_progression.png", dpi=160)
         plt.close(fig)
+
+    # 4. Cross-branch comparison chart (from branch READMEs & results-w4 compare_branches.txt)
+    v3_val = lookup.get(("N_final_v3_ensemble", "validation"))
+    v3_tst = lookup.get(("N_final_v3_ensemble", "test"))
+    n8_val = lookup.get(("N8_midnight_518_roicrop_hier", "validation_tta_slide_ms"))
+    n8_tst = lookup.get(("N8_midnight_518_roicrop_hier", "test_tta_slide_ms"))
+    if v3_val and v3_tst and n8_tst:
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.0, 5.2), gridspec_kw={"width_ratios": [1.35, 1.0]})
+        br_labels = [
+            "main Control\n(B3 3-seed)", "b1-experiments\n(uc2 3-seed)", "b2-experiments\n(b2_m13 best)",
+            "exp/b3\n(b3_m2_m3)", "exp/b3-mods-v2\n(m1m3 best)", "results-w4\n(ens_w4)",
+            "exp/segnext-fusion\n(v3 Equal-7)", "exp/segnext-fusion\n(N8 Midnight single)",
+        ]
+        val_vals = [46.40, 47.30, 48.10, 50.47, 51.40, 62.54, v3_val["miou"] * 100, n8_val["miou"] * 100 if n8_val else 57.49]
+        tst_vals = [48.60, np.nan, np.nan, np.nan, np.nan, 56.49, v3_tst["miou"] * 100, n8_tst["miou"] * 100]
+        xb = np.arange(len(br_labels))
+        wb = 0.36
+        bv = ax1.bar(xb - wb / 2, val_vals, wb, label="Validation mIoU (%)", color="#3b82f6")
+        bt = ax1.bar(xb + wb / 2, np.nan_to_num(tst_vals, nan=0.0), wb, label="Held-Out Test mIoU (%)", color="#0f766e")
+        for bar, tv in zip(bt, tst_vals):
+            if np.isnan(tv):
+                bar.set_visible(False)
+        for bar in bv:
+            h = bar.get_height()
+            ax1.text(bar.get_x() + bar.get_width() / 2, h + 0.4, f"{h:.2f}", ha="center", va="bottom", fontsize=7.2)
+        for bar, tv in zip(bt, tst_vals):
+            if not np.isnan(tv):
+                ax1.text(bar.get_x() + bar.get_width() / 2, tv + 0.4, f"{tv:.2f}", ha="center", va="bottom", fontsize=7.2, fontweight="bold")
+        ax1.set_xticks(xb)
+        ax1.set_xticklabels(br_labels, fontsize=7.4, rotation=15, ha="right")
+        ax1.set_ylim(40, 69)
+        ax1.set_ylabel("mIoU (%)")
+        ax1.set_title("Cross-Branch Repository Comparison (mIoU %)")
+        ax1.grid(axis="y", linestyle="--", alpha=0.4)
+        ax1.legend(loc="upper left", fontsize=8.5)
+
+        cats = ["Test mIoU", "Invasive IoU", "DCIS IoU", "Normal IoU", "TCGA DCIS"]
+        ens_w4_t = [56.49, 69.66, 27.06, 46.15, 33.60]
+        v3_t_arr = [
+            v3_tst["miou"] * 100, v3_tst["iou_invasive"] * 100, v3_tst["iou_in_situ"] * 100,
+            v3_tst["iou_normal"] * 100, v3_tst["by_source"]["TCGA"]["per_class_iou"]["in_situ_carcinoma"] * 100,
+        ]
+        n8_t_arr = [
+            n8_tst["miou"] * 100, n8_tst["iou_invasive"] * 100, n8_tst["iou_in_situ"] * 100,
+            n8_tst["iou_normal"] * 100, n8_tst["by_source"]["TCGA"]["per_class_iou"]["in_situ_carcinoma"] * 100,
+        ]
+        xc = np.arange(len(cats))
+        wc = 0.25
+        for idx, (arr, lbl, clr) in enumerate([
+            (ens_w4_t, "results-w4 ens_w4", "#94a3b8"),
+            (v3_t_arr, "v3 Equal-7 (frozen)", "#2563eb"),
+            (n8_t_arr, "N8 Midnight-518 (single)", "#059669"),
+        ]):
+            bars = ax2.bar(xc + (idx - 1) * wc, arr, wc, label=lbl, color=clr)
+            for bar in bars:
+                h = bar.get_height()
+                ax2.text(bar.get_x() + bar.get_width() / 2, h + 0.6, f"{h:.1f}", ha="center", va="bottom", fontsize=7.0)
+        ax2.set_xticks(xc)
+        ax2.set_xticklabels(cats, fontsize=8.5)
+        ax2.set_ylim(0, 82)
+        ax2.set_ylabel("Held-Out Test Score (%)")
+        ax2.set_title("Test Head-to-Head: ens_w4 vs v3 Equal-7 vs N8 Midnight")
+        ax2.grid(axis="y", linestyle="--", alpha=0.4)
+        ax2.legend(fontsize=8.2)
+        fig.tight_layout()
+        fig.savefig(figures_dir / "branch_comparison.png", dpi=160)
+        plt.close(fig)
+
+    # 5. Confusion matrix + Medical-center breakdown (v3 Test & Val + N8 Test)
+    if v3_tst and v3_tst.get("confusion_matrix") and v3_val and n8_tst:
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.0), gridspec_kw={"width_ratios": [1.0, 1.15]})
+        cm = np.asarray(v3_tst["confusion_matrix"], dtype=np.float64)
+        row_pct = cm / np.maximum(cm.sum(axis=1, keepdims=True), 1.0) * 100.0
+        im = ax1.imshow(row_pct, cmap="Blues", vmin=0, vmax=100)
+        cls_names = ["Other", "Invasive", "DCIS", "Normal"]
+        ax1.set_xticks(range(4))
+        ax1.set_yticks(range(4))
+        ax1.set_xticklabels(cls_names, fontsize=9)
+        ax1.set_yticklabels(cls_names, fontsize=9)
+        ax1.set_xlabel("Predicted Class")
+        ax1.set_ylabel("Ground Truth Class")
+        ax1.set_title("N_final_v3_ensemble Held-Out Test Confusion Matrix (Row %)")
+        for i in range(4):
+            for j in range(4):
+                v = row_pct[i, j]
+                ax1.text(j, i, f"{v:.1f}%", ha="center", va="center",
+                         color="white" if v > 50 else "#0f172a", fontsize=9.5, fontweight="bold")
+
+        centers = ["TCGA", "RUMC", "JB"]
+        xsrc = np.arange(len(centers))
+        wsrc = 0.25
+        for idx, (row_obj, lbl, clr) in enumerate([
+            (v3_val, "v3 Validation", "#3b82f6"),
+            (v3_tst, "v3 Test (Frozen)", "#1d4ed8"),
+            (n8_tst, "N8 Midnight Test", "#059669"),
+        ]):
+            vals = [row_obj["by_source"][c]["miou"] * 100 for c in centers]
+            bars = ax2.bar(xsrc + (idx - 1) * wsrc, vals, wsrc, label=lbl, color=clr)
+            for bar in bars:
+                h = bar.get_height()
+                ax2.text(bar.get_x() + bar.get_width() / 2, h + 0.5, f"{h:.2f}", ha="center", va="bottom", fontsize=8)
+        ax2.set_xticks(xsrc)
+        ax2.set_xticklabels(["TCGA\n(Dark Stain)", "RUMC\n(Pale Benign/DCIS)", "JB\n(Pale Benign)"], fontsize=9)
+        ax2.set_ylim(35, 72)
+        ax2.set_ylabel("Center mIoU (%)")
+        ax2.set_title("Cross-Hospital Domain Generalization (mIoU %)")
+        ax2.grid(axis="y", linestyle="--", alpha=0.4)
+        ax2.legend(fontsize=8.5)
+        fig.tight_layout()
+        fig.savefig(figures_dir / "confusion_and_sources.png", dpi=160)
+        plt.close(fig)
+
+    # 6. Training dynamics from real history.csv + parameter efficiency
+    if records_dir is not None:
+        curves = [
+            ("N8_midnight_518_roicrop_hier", "N8 Midnight-518 (ViT-g/14)", "#059669"),
+            ("N10_kaiko_vitb8_roicrop_hier", "N10 Kaiko ViT-B/8", "#2563eb"),
+            ("N11_dual_scale_kaiko_vitb8_roicrop_hier", "N11 DualScale ViT-B/8", "#7c3aed"),
+            ("N1_phikon_v2_adapter", "N1 Phikon-v2 + Adapter", "#d97706"),
+            ("N4_segnext_roicrop_lovasz", "N4 SegNeXt-S (ImageNet)", "#dc2626"),
+        ]
+        loaded = []
+        for rname, lbl, clr in curves:
+            hf = records_dir / rname / "history.csv"
+            if hf.is_file():
+                with hf.open() as f:
+                    rows = list(csv.DictReader(f))
+                if rows:
+                    col = "validation_miou" if "validation_miou" in rows[0] else "miou"
+                    ep = [int(r["epoch"]) for r in rows]
+                    vm = [float(r[col]) * 100 for r in rows]
+                    mem = max(float(r.get("peak_gpu_gib", 0) or 0) for r in rows)
+                    loaded.append((lbl, clr, ep, vm, mem))
+        if loaded:
+            fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 4.8), gridspec_kw={"width_ratios": [1.3, 1.0]})
+            for lbl, clr, ep, vm, _ in loaded:
+                ax1.plot(ep, vm, marker="o", linewidth=2.0, markersize=4.5, label=lbl, color=clr)
+            ax1.set_xlabel("Epoch")
+            ax1.set_ylabel("Patch Validation mIoU (%)")
+            ax1.set_title("Training Convergence Speed: Pathology FMs vs ImageNet CNN")
+            ax1.set_ylim(42, 60)
+            ax1.grid(linestyle="--", alpha=0.4)
+            ax1.legend(fontsize=8.2)
+
+            m_names = ["N8\nMidnight", "N10\nViT-B/8", "N11\nDS B/8", "N1\nPhikon", "N5\nDS Phikon", "N12\nConvNeXt-L", "N6\nConvNeXt-B", "N4\nSegNeXt-S"]
+            tot_p = [1146.7, 94.7, 96.3, 313.1, 314.9, 208.2, 100.5, 13.9]
+            trn_p = [293.6, 94.7, 96.3, 313.1, 263.5, 208.2, 100.5, 13.9]
+            xm = np.arange(len(m_names))
+            wm = 0.36
+            b_tot = ax2.bar(xm - wm / 2, tot_p, wm, label="Total Params (M)", color="#64748b")
+            b_trn = ax2.bar(xm + wm / 2, trn_p, wm, label="Trainable Params (M)", color="#0ea5e9")
+            for b in b_trn:
+                h = b.get_height()
+                ax2.text(b.get_x() + b.get_width() / 2, h + 15, f"{h:.0f}M", ha="center", va="bottom", fontsize=7.0)
+            ax2.set_xticks(xm)
+            ax2.set_xticklabels(m_names, fontsize=7.5)
+            ax2.set_ylabel("Parameters (Millions)")
+            ax2.set_title("16 GiB VRAM Model Footprint (Freeze + Grad Checkpointing + bf16)")
+            ax2.set_ylim(0, 1320)
+            ax2.grid(axis="y", linestyle="--", alpha=0.4)
+            ax2.legend(fontsize=8.5)
+            fig.tight_layout()
+            fig.savefig(figures_dir / "training_dynamics.png", dpi=160)
+            plt.close(fig)
+
+    # 7. Visual Architecture Overview Diagram for N10 + N_final_v3_ensemble
+    fig, (axL, axR) = plt.subplots(1, 2, figsize=(15.5, 6.2), gridspec_kw={"width_ratios": [1.0, 1.15]})
+    for ax in (axL, axR):
+        ax.set_xlim(0, 10)
+        ax.set_ylim(0, 10)
+        ax.axis("off")
+
+    def box(ax, x, y, w, h, text, fc="#eff6ff", ec="#2563eb", fs=8.3, fw="normal"):
+        p = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.14,rounding_size=0.18",
+                           facecolor=fc, edgecolor=ec, linewidth=1.4)
+        ax.add_patch(p)
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, fontweight=fw, color="#0f172a")
+
+    def arrow(ax, x1, y1, x2, y2, clr="#475569"):
+        ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
+                    arrowprops=dict(arrowstyle="->,head_width=0.25,head_length=0.25", color=clr, lw=1.4))
+
+    axL.set_title("A. Best Single Val Model: N10_kaiko_vitb8_roicrop_hier (94.7M, Val 59.64%)", fontsize=10.5, fontweight="bold", pad=8)
+    box(axL, 2.2, 8.8, 5.6, 0.85, "Input RGB Patch (B, 3, 512, 512)\nRoiCrop [0.9..1.15] + Wide H&E Stain [0.65..1.40]", fc="#f8fafc", ec="#475569", fs=8.0, fw="bold")
+    box(axL, 0.4, 6.2, 4.6, 1.85, "Kaiko ViT-B/8 Backbone\n(12 blocks, dim=768, patch=8)\nDense 64x64 Tokens (1/8 Grid)\nLayers [2, 5, 8, 11] Extracted", fc="#eff6ff", ec="#2563eb", fs=8.0)
+    box(axL, 5.5, 6.3, 4.1, 1.65, "SpatialDetailBranch (CNN)\n3x3 Conv s=2 -> 1/4 (64ch) & 1/8 (128ch)\n1x1 Proj (256ch) * gamma4, gamma8", fc="#fef3c7", ec="#d97706", fs=7.8)
+    box(axL, 0.4, 3.8, 9.2, 1.65, "ViTDet 1/8 Pyramid (_ViTPyramidHead, 256ch)\nL2: ConvTranspose 2x -> 1/4 (+ gamma4*CNN)  |  L5: 1/8 (+ gamma8*CNN)\nL8: MaxPool 2x -> 1/16  |  L11: MaxPool 4x -> 1/32", fc="#ecfdf5", ec="#059669", fs=8.0)
+    box(axL, 1.8, 2.0, 6.4, 1.15, "UPerNetDecoder (PPM + FPN, 256ch)\n+ SegHead (4x Bilinear) -> Logits (B, 4, 512, 512)", fc="#eef2ff", ec="#4f46e5", fs=8.2, fw="bold")
+    box(axL, 0.6, 0.3, 8.8, 1.1, "Composite Pathology Loss: CE+Dice+Lovasz + 3-Level Clinical Hierarchy\n(Epi/Stroma -> Benign/Tumor -> Masked DCIS/Invasive Focal BCE) + 5x5 Boundary Dice+L1", fc="#fff1f2", ec="#e11d48", fs=7.6)
+    arrow(axL, 3.5, 8.8, 2.7, 8.08)
+    arrow(axL, 6.5, 8.8, 7.5, 7.98)
+    arrow(axL, 2.7, 6.2, 2.7, 5.48)
+    arrow(axL, 7.5, 6.3, 6.5, 5.48)
+    arrow(axL, 5.0, 3.8, 5.0, 3.18)
+    arrow(axL, 5.0, 2.0, 5.0, 1.43)
+
+    axR.set_title("B. Frozen Ensemble: N_final_v3_ensemble (4 Families, 7 Models = 2.19B)", fontsize=10.5, fontweight="bold", pad=8)
+    box(axR, 2.0, 8.85, 6.0, 0.8, "Full Pathology ROI (H x W x 3)\nGaussian Stride-256 Sliding Window + D4 8x TTA", fc="#f8fafc", ec="#475569", fs=8.0, fw="bold")
+    box(axR, 0.3, 6.2, 4.5, 2.0, "Family 1: High-Res / Giant ViT\n(Hier + 5x5 Boundary Loss)\n• N11: DualScale ViT-B/8 (96.3M)\n• N8: Midnight-12k 518px (1147M/294M)", fc="#eff6ff", ec="#2563eb", fs=7.6)
+    box(axR, 5.2, 6.2, 4.5, 2.0, "Family 2: Phikon-v2 ViT-L/16\n(Spatial Adapter + DualScale)\n• N1: Phikon-v2 Adapter (313.1M)\n• N5: DualScale Phikon RoiCrop (314.9M)", fc="#f5f3ff", ec="#7c3aed", fs=7.6)
+    box(axR, 0.3, 3.7, 4.5, 1.9, "Family 3: Multi-Scale Strip CNN\n(Matrix Decomposition Head)\n• N4: SegNeXt MSCAN-S (13.9M)\n  + LightHamHead (NMF2D)", fc="#ecfdf5", ec="#059669", fs=7.6)
+    box(axR, 5.2, 3.7, 4.5, 1.9, "Family 4: Large-Kernel CNN\n(Local Continuity + CLIP)\n• N6: DualScale ConvNeXt-B (100.5M)\n• N12: ConvNeXt-L CLIP (208.2M)", fc="#fef3c7", ec="#d97706", fs=7.6)
+    box(axR, 1.0, 1.8, 8.0, 1.25, "Equal-Weight Late Probability Blend (1/7 * sum P_i)\nZero Validation Weight/Bias Fitting | Scales: [1.0, 0.75] (5) & [1.0] (2)", fc="#eef2ff", ec="#4f46e5", fs=8.1, fw="bold")
+    box(axR, 0.8, 0.3, 8.4, 1.0, "Validation: 62.84% mIoU / 75.83% Dice (OOF CV 60.97%)\nHeld-Out Test: 59.55% mIoU / 72.56% Dice  (DCIS 33.86% | N8 Single: 62.05%)", fc="#ecfeff", ec="#0891b2", fs=7.9, fw="bold")
+    arrow(axR, 3.5, 8.85, 2.5, 8.23)
+    arrow(axR, 6.5, 8.85, 7.5, 8.23)
+    arrow(axR, 2.5, 6.2, 2.5, 5.63)
+    arrow(axR, 7.5, 6.2, 7.5, 5.63)
+    arrow(axR, 2.5, 3.7, 3.6, 3.08)
+    arrow(axR, 7.5, 3.7, 6.4, 3.08)
+    arrow(axR, 5.0, 1.8, 5.0, 1.33)
+
+    fig.tight_layout()
+    fig.savefig(figures_dir / "architecture_overview.png", dpi=160)
+    plt.close(fig)
 
 
 def _format_pct(v):
@@ -383,6 +600,27 @@ def _render_readmes(summary_rows, repo_root, release_rel):
         "3. **Multi-FOV Context (`context_scales=[1, 2, 4]`, `N9`) & Memory-Safe Streaming Ensemble Engine ([tigerseg/prob_ensemble.py](tigerseg/prob_ensemble.py))**: `np.load(..., mmap_mode='r')` + `uint8` targets/argmax (`191 MB` vs `1.53 GB` FP64) + `chunk_size=16` ROI-by-ROI evaluation prevented host RAM OOM (verified at `2.4 GiB` peak RSS across full Test bootstrap).",
         "4. **Frozen Equal-Weight `1/7` Multi-Architecture Ensemble (`N_final_v3_ensemble`, [configs/N_final_v3_ensemble.yaml](configs/N_final_v3_ensemble.yaml))**: uniform `1/7` linear probability average across 7 models from 4 encoder families (`N11_ms`, `N8_ms`, `N1_ms`, `N5_ms`, `N4`, `N6`, `N12_ms`) — **zero Validation weight or threshold fitting** (Nested 5-fold Patient CV over zero-fit priors: OOF `60.97%` mIoU / `74.24%` Dice).",
         "",
+        "",
+        "## 1.5 Architecture Diagrams & Ensemble Composition",
+        "",
+        f"![Model Architecture Overview](figures/architecture_overview.png)",
+        "",
+        "### `N10_kaiko_vitb8_roicrop_hier` (Best Single Val Model: `59.64%` mIoU, `94.7M` Params)",
+        "- **High-Density `1/8` Token Grid**: `Kaiko ViT-B/8` (`patch=8`, `dim=768`, `12` blocks) produces `64×64 = 4,096` spatial tokens at `512×512` (4× denser than `ViT-L/16`). Multi-layer `[2, 5, 8, 11]` features build the `[1/4, 1/8, 1/16, 1/32]` `_ViTPyramidHead` (`256ch`).",
+        "- **Parallel CNN Spatial Adapter (`SpatialDetailBranch`)**: Extracts crisp `1/4` (`64ch -> 256ch`) and `1/8` (`128ch -> 256ch`) CNN features directly from RGB and fuses them into ViT pyramid levels `0` and `1` via learnable channel gates `gamma4`, `gamma8` (`init=0.2`), then decodes via `UPerNetDecoder` (`256ch`).",
+        "",
+        "### `N_final_v3_ensemble` (4 Architectural Families, 7 Models = `2,193.6M` Total Params, Equal `1/7` Blend)",
+        "",
+        "| Family | Member | Architecture & Pretraining | Params (Total / Trainable) | Loss / Context | Inference (`stride=256`) |",
+        "|---|---|---|---:|---|---|",
+        "| 1. High-Res / Giant ViT | `N11` ([YAML](configs/N11_dual_scale_kaiko_vitb8_roicrop_hier.yaml)) | Dual-Scale `Kaiko ViT-B/8` + `SpatialDetailBranch` + `UPerNet` | `96.3M / 96.3M` | `context_scale=2`, Hier `0.15` + Bnd `0.10` | `tta_slide (1.0 + 0.75)` |",
+        "| 1. High-Res / Giant ViT | `N8` ([YAML](configs/N8_midnight_518_roicrop_hier.yaml)) | `kaiko-ai/midnight` `ViT-g/14` (freeze 30/40) + Adapter + `UPerNet` | `1,146.7M / 293.6M` | `RoiCrop`, Hier `0.20` + Bnd `0.15` | `tta_slide (1.0 + 0.75)` |",
+        "| 2. `Phikon-v2` ViT-L/16 | `N1` ([YAML](configs/N1_phikon_v2_adapter.yaml)) | `owkin/phikon-v2` + `SpatialDetailBranch` + `UPerNet` | `313.1M / 313.1M` | `ce_dice_lovasz`, `stain_augment` | `tta_slide (1.0 + 0.75)` |",
+        "| 2. `Phikon-v2` ViT-L/16 | `N5` ([YAML](configs/N5_dual_scale_phikon_v2_roicrop.yaml)) | Dual-Scale `owkin/phikon-v2` (freeze 4/24) + Adapter + `UPerNet` | `314.9M / 263.5M` | `context_scale=2`, `RoiCrop`, Wide H&E | `tta_slide (1.0 + 0.75)` |",
+        "| 3. Strip-Attention CNN | `N4` ([YAML](configs/N4_segnext_roicrop_lovasz.yaml)) | OpenMMLab `MSCAN-S` + `LightHamHead` (`NMF2D` rank-16) | `13.9M / 13.9M` | `RoiCrop`, `ce_dice_lovasz` | `tta_slide (1.0)` |",
+        "| 4. Large-Kernel CNN | `N6` ([YAML](configs/N6_dual_scale_convnext_base_roicrop.yaml)) | Dual-Scale `ConvNeXt-Base` (`IN-22k`) + `UPerNet` | `100.5M / 100.5M` | `context_scale=2`, `RoiCrop` | `tta_slide (1.0)` |",
+        "| 4. Large-Kernel CNN | `N12` ([YAML](configs/N12_convnext_large_clip_roicrop_hier.yaml)) | `ConvNeXt-Large CLIP` (`LAION-2B+IN12k`) + `UPerNet` | `208.2M / 208.2M` | `RoiCrop [0.85..1.35]`, Hier `0.20` + Bnd `0.15` | `tta_slide (1.0 + 0.75)` |",
+        "",
         "## 2. Official Validation Results (46 ROIs, 764 Patches, 29 Patients)",
         "",
         *val_lines,
@@ -395,11 +633,17 @@ def _render_readmes(summary_rows, repo_root, release_rel):
         "",
         "![Per-Class Validation IoU](figures/per_class_iou_v3.png)",
         "",
-        "## 3. Official Held-Out Test Results (One-Shot Frozen Evaluation)",
+        "![Training Convergence & Model Footprint](figures/training_dynamics.png)",
+        "",
+        "## 3. Official Held-Out Test Results & Cross-Branch Comparison",
         "",
         *test_section,
         "",
         "![Held-Out Test Progression](figures/test_progression.png)",
+        "",
+        "![Cross-Branch Repository Comparison](figures/branch_comparison.png)",
+        "",
+        "![Confusion Matrix & Hospital Domain Breakdown](figures/confusion_and_sources.png)",
         "",
         "### Paired Patient Cluster Bootstrap Significance (`B = 2,000`, `n = 29` patients)",
         "",
@@ -441,34 +685,125 @@ def _render_readmes(summary_rows, repo_root, release_rel):
     n8_t_score = _format_pct(t_n8["miou"]) if t_n8 else "—"
     n8_t_dice = _format_pct(t_n8["macro_dice"]) if t_n8 else "—"
 
+    fig_prefix = f"{release_rel}/figures"
+    prev_val_prefix = f"{release_rel}/results/records/N_final_v3_ensemble/evaluation/validation/previews"
+    prev_tst_prefix = f"{release_rel}/results/records/N_final_v3_ensemble/evaluation/test/previews"
+    cfg_prefix = f"{release_rel}/configs"
+
     root_md = "\n".join([
         "# Breast Cancer Pathology Segmentation (4-class)",
         "",
         f"## RTX 5070 Ti experiment release — `v3` (`{now_str}`)",
         "",
-        f"The synchronized release snapshot is in [{release_rel}]({release_rel}/README.md).",
+        f"Full release snapshot & tables: [{release_rel}/README.md]({release_rel}/README.md).",
         "Dataset images (`Tiger/`), probability caches (`*.npy`), and large checkpoints (`*.pt`) stay local outside Git.",
         "",
         f"**Current Frozen Ensemble (`N_final_v3_ensemble`, Equal-`1/7` Blend, zero Validation parameter fitting)**:",
         f"- **Official Validation**: **mIoU = {v_score}**, **Macro Dice = {v_dice}** (`46` ROIs, `764` patches, `29` patients; Val Nested 5-Fold OOF `60.97%`)",
-        f"- **Official Held-Out Test (one-shot frozen ensemble)**: **mIoU = {t_score}**, **Macro Dice = {t_dice}** (`43` ROIs, `766` patches, `29` patients)",
-        f"- **Best Single Model Held-Out Test (`N8_midnight_518_roicrop_hier`, `tta_slide_ms`)**: **mIoU = {n8_t_score}**, **Macro Dice = {n8_t_dice}** (Val `57.49%` / `71.30%`)",
+        f"- **Official Held-Out Test (frozen ensemble)**: **mIoU = {t_score}**, **Macro Dice = {t_dice}** (`43` ROIs, `766` patches, `29` patients; **DCIS IoU `33.86%`**)",
+        f"- **Best Single Model Validation (`N10_kaiko_vitb8_roicrop_hier`, `tta_slide_ms`)**: **mIoU = 59.64%**, **Macro Dice = 73.50%** (Test `59.48%` / `72.87%`)",
+        f"- **Best Single Model Held-Out Test (`N8_midnight_518_roicrop_hier`, `tta_slide_ms`)**: **mIoU = {n8_t_score}**, **Macro Dice = {n8_t_dice}** (Val `57.49%` / `71.30%`; **TCGA Test DCIS `46.68%`**)",
+        "",
+        "---",
+        "",
+        "## Cross-Branch Comparison (All Group K Branches on GitHub)",
+        "",
+        "Standardized pixel-level & per-source metrics cross-verified against `origin/results-w4` (`results/branches/compare_branches.txt`, Validation `144,239,542` px & Test `144,221,316` px):",
+        "",
+        "| Branch | Method / Best Entry | Val mIoU | Test mIoU | Test DCIS | Test Normal | TCGA Test DCIS |",
+        "|---|---|---:|---:|---:|---:|---:|",
+        "| `exp/segnext-fusion` (**v3 Ensemble**) | 4-family 7-model equal blend (`N_final_v3_ensemble`) | **62.84%** | **59.55%** | **33.86%** | 46.61% | **41.50%** |",
+        "| `exp/segnext-fusion` (**N8 single**) | `Midnight-12k ViT-g/14 @ 518px` + Adapter + Hier/Bnd Loss | 57.49% | **62.05%** | **35.30%** | **56.00%** | **46.68%** |",
+        "| `results-w4` (`ens_w4`) | `UNI2-h` + `H-optimus-0` 2-model blend (`tta`) | 62.54% | 56.49% | 27.06% | 46.15% | 33.60% |",
+        "| `exp/b3-mods-v2` | `SegFormer MiT-B2` + sampling + HED (3-seed mean) | 51.40% | — | — | — | — |",
+        "| `exp/b3` | `SegFormer MiT-B2` + CE+Dice+HED (seed 42) | 50.47% | — | — | — | — |",
+        "| `b2-experiments` | `DeepLabV3+ R34` + sampling + HED (`b2_m13_samp_hed`) | 48.10% | — | — | — | — |",
+        "| `b1-experiments` | `U-Net R34` (`uc2` 3-seed best / `ud4` seed 42) | 47.30% | — | — | — | — |",
+        "| `main` (GPU Control) | `SegFormer MiT-B2` B3 recipe (`t1_sf2_r0`, 3 seeds) | 46.40% | 48.60% | 14.60% | 23.30% | — |",
+        "",
+        f"![Cross-Branch Repository Comparison]({fig_prefix}/branch_comparison.png)",
+        "",
+        "---",
+        "",
+        "## Model Architectures (`N_final_v3_ensemble` & `N10_kaiko_vitb8_roicrop_hier`)",
+        "",
+        f"![Model Architecture Overview]({fig_prefix}/architecture_overview.png)",
+        "",
+        "### 1. `N10_kaiko_vitb8_roicrop_hier` (Best Single Val Model — `94.7M` params, Val `59.64%`)",
+        f"- **Encoder**: `Kaiko ViT-B/8` ([YAML]({cfg_prefix}/N10_kaiko_vitb8_roicrop_hier.yaml), `timm` `patch_size=8`, `dim=768`, `depth=12`) yields `64×64 = 4,096` tokens on `512×512` inputs (4× denser than `ViT-L/16`). Multi-layer `[2, 5, 8, 11]` features build the `1/8` `_ViTPyramidHead` (`[1/4, 1/8, 1/16, 1/32]`, `256ch`).",
+        "- **CNN Adapter (`SpatialDetailBranch`)**: Parallel `1/4` (`64ch -> 256ch`) and `1/8` (`128ch -> 256ch`) CNN convolutions merge into the pyramid via learnable channel gates `gamma4, gamma8` before `UPerNetDecoder` (`256ch`).",
+        "- **Loss & Training**: `ce_dice_lovasz` (`dice=0.35`, `lovasz=0.30`, `ls=0.03`) + **3-level clinical hierarchical tree loss** (`Epi/Stroma -> Benign/Tumor -> Masked DCIS/Invasive Focal BCE`, `hier_weight=0.25`, `dcis_pos_weight=2.0`) + **5×5-eroded boundary Dice+L1** (`boundary_weight=0.15`), trained with `RoiCropTrainDataset`, wide H&E stain jitter `[0.65, 1.40]`, `AdamW` (`lr=5e-5`, `head_lr×8`, `LLRD=0.85`).",
+        "",
+        "### 2. `N_final_v3_ensemble` (4 Architectural Families, 7 Models = `2,193.6M` params, Equal `1/7` Blend)",
+        "",
+        "| Family | Member | Backbone / Decoder | Params (Total / Train) | Special Ingredients | Eval Scale (`tta_slide`) |",
+        "|---|---|---|---:|---|---|",
+        f"| 1. High-Res / Giant ViT | `N11` ([YAML]({cfg_prefix}/N11_dual_scale_kaiko_vitb8_roicrop_hier.yaml)) | Dual-Scale `Kaiko ViT-B/8` + Adapter + `UPerNet` | `96.3M / 96.3M` | `context_scale=2`, Hier `0.15` + Bnd `0.10` | `1.0 + 0.75` |",
+        f"| 1. High-Res / Giant ViT | `N8` ([YAML]({cfg_prefix}/N8_midnight_518_roicrop_hier.yaml)) | `kaiko-ai/midnight` `ViT-g/14` (freeze 30/40) + Adapter + `UPerNet` | `1,146.7M / 293.6M` | `518px`, `RoiCrop`, Hier `0.20` + Bnd `0.15` | `1.0 + 0.75` |",
+        f"| 2. `Phikon-v2` ViT-L/16 | `N1` ([YAML]({cfg_prefix}/N1_phikon_v2_adapter.yaml)) | `owkin/phikon-v2` + `SpatialDetailBranch` + `UPerNet` | `313.1M / 313.1M` | `ce_dice_lovasz`, `stain_augment` | `1.0 + 0.75` |",
+        f"| 2. `Phikon-v2` ViT-L/16 | `N5` ([YAML]({cfg_prefix}/N5_dual_scale_phikon_v2_roicrop.yaml)) | Dual-Scale `owkin/phikon-v2` (freeze 4/24) + Adapter + `UPerNet` | `314.9M / 263.5M` | `context_scale=2`, `RoiCrop`, Wide H&E | `1.0 + 0.75` |",
+        f"| 3. Strip-Attention CNN | `N4` ([YAML]({cfg_prefix}/N4_segnext_roicrop_lovasz.yaml)) | OpenMMLab `MSCAN-S` + `LightHamHead` (`NMF2D`) | `13.9M / 13.9M` | `RoiCrop`, `ce_dice_lovasz` | `1.0` |",
+        f"| 4. Large-Kernel CNN | `N6` ([YAML]({cfg_prefix}/N6_dual_scale_convnext_base_roicrop.yaml)) | Dual-Scale `ConvNeXt-Base` (`IN-22k`) + `UPerNet` | `100.5M / 100.5M` | `context_scale=2`, `RoiCrop` | `1.0` |",
+        f"| 4. Large-Kernel CNN | `N12` ([YAML]({cfg_prefix}/N12_convnext_large_clip_roicrop_hier.yaml)) | `ConvNeXt-Large CLIP` (`LAION-2B+IN12k`) + `UPerNet` | `208.2M / 208.2M` | `RoiCrop [0.85..1.35]`, Hier + Bnd | `1.0 + 0.75` |",
+        "",
+        "---",
+        "",
+        "## Performance Charts & Domain Analysis",
+        "",
+        f"![Validation Progression]({fig_prefix}/validation_progression.png)",
+        "",
+        f"![Per-Class Validation IoU]({fig_prefix}/per_class_iou_v3.png)",
+        "",
+        f"![Held-Out Test Progression]({fig_prefix}/test_progression.png)",
+        "",
+        f"![Confusion Matrix & Hospital Domain Breakdown]({fig_prefix}/confusion_and_sources.png)",
+        "",
+        f"![Training Convergence & Model Footprint]({fig_prefix}/training_dynamics.png)",
+        "",
+        "---",
+        "",
+        "## Visual ROI Predictions & Error Analysis (`Image | Ground Truth | Prediction`)",
+        "",
+        "Color legend: **Gray** = Other | **Red** = Invasive tumor | **Blue** = In-situ carcinoma (DCIS) | **Green** = Normal glands | **Dark** = Ignore (`255`). Note smooth seam-free predictions from Gaussian stride-256 sliding windows.",
+        "",
+        "### Successes: Recovering TCGA DCIS & Preserving Benign Glands",
+        "",
+        "**1. Validation `roi_0134` (TCGA)** — `v3` recovers the large TCGA DCIS duct (`mIoU 62.05%`, **DCIS `36.06%`** vs `0.00%` in control & `ens_w4` baseline):",
+        f"![Val roi_0134 TCGA DCIS Recovery]({prev_val_prefix}/roi_0134.png)",
+        "",
+        "**2. Validation `roi_0194` (TCGA)** & **Test `roi_0236` (TCGA)** — Crisp solid/cribriform DCIS segmentation (**DCIS `77.15%` Val**, **`73.28%` Test**):",
+        f"![Val roi_0194 TCGA DCIS]({prev_val_prefix}/roi_0194.png)",
+        f"![Test roi_0236 TCGA DCIS]({prev_tst_prefix}/roi_0236.png)",
+        "",
+        "**3. Validation `roi_0117` (JB)** & **Test `roi_0056` (RUMC)** — Normal Gland preservation (**Normal IoU `87.2%` Val**, **`77.3%` Test**):",
+        f"![Val roi_0117 JB Normal Gland]({prev_val_prefix}/roi_0117.png)",
+        f"![Test roi_0056 RUMC Normal Gland]({prev_tst_prefix}/roi_0056.png)",
+        "",
+        "### Remaining Error Modes on Held-Out Test ROIs",
+        "- **`roi_0261` (TCGA Test, `mIoU 27.59%`, `DCIS 16.51%`)**: Large comedo DCIS ducts partially under-voted as Invasive when peripheral duct contour cues are faint.",
+        f"![Test roi_0261 Comedo DCIS]({prev_tst_prefix}/roi_0261.png)",
+        "- **`roi_0281` (TCGA Test, `mIoU 32.33%`)**: Diffuse clear-cytoplasm/mucinous invasive sheet fractures in clear stroma (CNN/SegNeXt members recover continuity over pure-ViT `N8 27.99%`).",
+        f"![Test roi_0281 Clear-Cytoplasm Invasive]({prev_tst_prefix}/roi_0281.png)",
+        "- **`roi_0251` (TCGA Test, `mIoU 32.97%`)**: Flattened malignant cells lining necrotic cyst pseudolumen predicted as Normal Gland (main source of TCGA Normal FP).",
+        f"![Test roi_0251 Cystic Pseudolumen FP]({prev_tst_prefix}/roi_0251.png)",
+        "- **`roi_0244` (JB Test, `mIoU 40.82%`)**: Lower smooth boundary of a circumscribed invasive nest voted DCIS.",
+        f"![Test roi_0244 Circumscribed Nest Boundary]({prev_tst_prefix}/roi_0244.png)",
         "",
         "## Validation Summary",
         "",
         *val_lines,
         "",
-        "## Held-Out Test Summary (One-Shot Frozen)",
+        "## Held-Out Test Summary",
         "",
         *test_section,
         "",
         "## Dataset Split",
         "",
-        "| Split | Patients | ROIs | Patches |",
-        "|---|---:|---:|---:|",
-        "| Train | 137 | 199 | 3,583 |",
-        "| Validation | 29 | 46 | 764 |",
-        "| Test | 29 | 43 | 766 |",
+        "| Split | Patients | ROIs | Patches | Pixel Share (`Other / Invasive / DCIS / Normal`) |",
+        "|---|---:|---:|---:|---|",
+        "| Train | 137 | 199 | 3,583 | `62.8% / 33.1% / 3.3% / 0.8%` |",
+        "| Validation | 29 | 46 | 764 | `63.1% / 32.9% / 3.2% / 0.8%` |",
+        "| Test | 29 | 43 | 766 | `63.0% / 32.9% / 3.3% / 0.8%` |",
         "",
         "Classes: `0=Other`, `1=Invasive tumor`, `2=In-situ carcinoma (DCIS)`, `3=Normal glands`, `255=Ignore`.",
         "",
@@ -497,7 +832,7 @@ def main():
     parser.add_argument("--release-rel", default="experiments/segnext_fusion_v3_20261214")
     parser.add_argument("--branch", default="exp/segnext-fusion")
     parser.add_argument("--push", action="store_true")
-    parser.add_argument("--commit-message", default="Sync exp/segnext-fusion v3: Midnight-518, Kaiko ViT-B/8, ConvNeXt-L, Hier+Boundary Loss & Equal-7 Ensemble")
+    parser.add_argument("--commit-message", default="Update exp/segnext-fusion v3 READMEs with charts, ROI previews, architecture diagrams, and branch comparison")
     args = parser.parse_args()
 
     source_root = args.source.resolve()
@@ -528,7 +863,7 @@ def main():
     )
 
     summary_rows = _collect_runs(source_root, release_root)
-    _generate_figures(summary_rows, release_root / "figures")
+    _generate_figures(summary_rows, release_root / "figures", records_dir=release_root / "results" / "records")
     _render_readmes(summary_rows, repo_root, args.release_rel)
     _write_sha256_manifest(release_root)
 

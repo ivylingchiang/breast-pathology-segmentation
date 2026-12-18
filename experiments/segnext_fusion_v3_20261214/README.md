@@ -1,12 +1,33 @@
 # Breast Cancer Pathology Segmentation v3 — Midnight-518, Kaiko ViT-B/8, Hierarchical/Boundary Losses & Equal-7 Ensemble
 
-Updated: `2026-12-14T12:32:14+08:00` (RTX 5070 Ti 16GB, Conda Python 3.12 / PyTorch 2.9.1+cu128).
+Updated: `2026-12-18T10:43:53+08:00` (RTX 5070 Ti 16GB, Conda Python 3.12 / PyTorch 2.9.1+cu128).
 
 ## 1. Key Methodology Upgrades in v3 (Over v1 `56.20%` and v2 `61.13%` Val / `58.99%` Test)
 1. **Open-Weight TCGA/H&E Pathology Foundation Models (`kaiko-ai/midnight`, `Kaiko ViT-B/8`) + `ConvNeXt-Large CLIP`**: added `kaiko-ai/midnight` (`ViT-g/14` @ `518px`, `dim=1536`, SwiGLU, top 10/40 blocks unfrozen — **`N8`**), `Kaiko ViT-B/8` (`1/8` dense `64×64` token pyramid — **`N10`** single-scale best Val `59.64%` and **`N11`** dual-scale `44.86%` Test DCIS IoU), and `ConvNeXt-Large CLIP` (`N12`).
 2. **Pathology Hierarchical Tree Loss + Safe 5×5-Eroded Boundary Contour Loss ([tigerseg/objectives.py](tigerseg/objectives.py))**: supervises Epithelial-vs-Other BCE, Benign-Gland-vs-Neoplastic BCE, conditional masked `DCIS vs Invasive` focal BCE (`dcis_pos_weight`), and `5×5`-eroded valid boundary Dice+L1 (`hier_weight=0.20, boundary_weight=0.10`).
 3. **Multi-FOV Context (`context_scales=[1, 2, 4]`, `N9`) & Memory-Safe Streaming Ensemble Engine ([tigerseg/prob_ensemble.py](tigerseg/prob_ensemble.py))**: `np.load(..., mmap_mode='r')` + `uint8` targets/argmax (`191 MB` vs `1.53 GB` FP64) + `chunk_size=16` ROI-by-ROI evaluation prevented host RAM OOM (verified at `2.4 GiB` peak RSS across full Test bootstrap).
 4. **Frozen Equal-Weight `1/7` Multi-Architecture Ensemble (`N_final_v3_ensemble`, [configs/N_final_v3_ensemble.yaml](configs/N_final_v3_ensemble.yaml))**: uniform `1/7` linear probability average across 7 models from 4 encoder families (`N11_ms`, `N8_ms`, `N1_ms`, `N5_ms`, `N4`, `N6`, `N12_ms`) — **zero Validation weight or threshold fitting** (Nested 5-fold Patient CV over zero-fit priors: OOF `60.97%` mIoU / `74.24%` Dice).
+
+
+## 1.5 Architecture Diagrams & Ensemble Composition
+
+![Model Architecture Overview](figures/architecture_overview.png)
+
+### `N10_kaiko_vitb8_roicrop_hier` (Best Single Val Model: `59.64%` mIoU, `94.7M` Params)
+- **High-Density `1/8` Token Grid**: `Kaiko ViT-B/8` (`patch=8`, `dim=768`, `12` blocks) produces `64×64 = 4,096` spatial tokens at `512×512` (4× denser than `ViT-L/16`). Multi-layer `[2, 5, 8, 11]` features build the `[1/4, 1/8, 1/16, 1/32]` `_ViTPyramidHead` (`256ch`).
+- **Parallel CNN Spatial Adapter (`SpatialDetailBranch`)**: Extracts crisp `1/4` (`64ch -> 256ch`) and `1/8` (`128ch -> 256ch`) CNN features directly from RGB and fuses them into ViT pyramid levels `0` and `1` via learnable channel gates `gamma4`, `gamma8` (`init=0.2`), then decodes via `UPerNetDecoder` (`256ch`).
+
+### `N_final_v3_ensemble` (4 Architectural Families, 7 Models = `2,193.6M` Total Params, Equal `1/7` Blend)
+
+| Family | Member | Architecture & Pretraining | Params (Total / Trainable) | Loss / Context | Inference (`stride=256`) |
+|---|---|---|---:|---|---|
+| 1. High-Res / Giant ViT | `N11` ([YAML](configs/N11_dual_scale_kaiko_vitb8_roicrop_hier.yaml)) | Dual-Scale `Kaiko ViT-B/8` + `SpatialDetailBranch` + `UPerNet` | `96.3M / 96.3M` | `context_scale=2`, Hier `0.15` + Bnd `0.10` | `tta_slide (1.0 + 0.75)` |
+| 1. High-Res / Giant ViT | `N8` ([YAML](configs/N8_midnight_518_roicrop_hier.yaml)) | `kaiko-ai/midnight` `ViT-g/14` (freeze 30/40) + Adapter + `UPerNet` | `1,146.7M / 293.6M` | `RoiCrop`, Hier `0.20` + Bnd `0.15` | `tta_slide (1.0 + 0.75)` |
+| 2. `Phikon-v2` ViT-L/16 | `N1` ([YAML](configs/N1_phikon_v2_adapter.yaml)) | `owkin/phikon-v2` + `SpatialDetailBranch` + `UPerNet` | `313.1M / 313.1M` | `ce_dice_lovasz`, `stain_augment` | `tta_slide (1.0 + 0.75)` |
+| 2. `Phikon-v2` ViT-L/16 | `N5` ([YAML](configs/N5_dual_scale_phikon_v2_roicrop.yaml)) | Dual-Scale `owkin/phikon-v2` (freeze 4/24) + Adapter + `UPerNet` | `314.9M / 263.5M` | `context_scale=2`, `RoiCrop`, Wide H&E | `tta_slide (1.0 + 0.75)` |
+| 3. Strip-Attention CNN | `N4` ([YAML](configs/N4_segnext_roicrop_lovasz.yaml)) | OpenMMLab `MSCAN-S` + `LightHamHead` (`NMF2D` rank-16) | `13.9M / 13.9M` | `RoiCrop`, `ce_dice_lovasz` | `tta_slide (1.0)` |
+| 4. Large-Kernel CNN | `N6` ([YAML](configs/N6_dual_scale_convnext_base_roicrop.yaml)) | Dual-Scale `ConvNeXt-Base` (`IN-22k`) + `UPerNet` | `100.5M / 100.5M` | `context_scale=2`, `RoiCrop` | `tta_slide (1.0)` |
+| 4. Large-Kernel CNN | `N12` ([YAML](configs/N12_convnext_large_clip_roicrop_hier.yaml)) | `ConvNeXt-Large CLIP` (`LAION-2B+IN12k`) + `UPerNet` | `208.2M / 208.2M` | `RoiCrop [0.85..1.35]`, Hier `0.20` + Bnd `0.15` | `tta_slide (1.0 + 0.75)` |
 
 ## 2. Official Validation Results (46 ROIs, 764 Patches, 29 Patients)
 
@@ -49,7 +70,9 @@ Updated: `2026-12-14T12:32:14+08:00` (RTX 5070 Ti 16GB, Conda Python 3.12 / PyTo
 
 ![Per-Class Validation IoU](figures/per_class_iou_v3.png)
 
-## 3. Official Held-Out Test Results (One-Shot Frozen Evaluation)
+![Training Convergence & Model Footprint](figures/training_dynamics.png)
+
+## 3. Official Held-Out Test Results & Cross-Branch Comparison
 
 | Model / Run | mIoU | Macro Dice | Other | Invasive | DCIS | Normal Gland |
 |---|---:|---:|---:|---:|---:|---:|
@@ -84,6 +107,10 @@ Updated: `2026-12-14T12:32:14+08:00` (RTX 5070 Ti 16GB, Conda Python 3.12 / PyTo
 | TCGA | 58.82% | 71.95% | 83.12% | 73.10% | 46.68% | 32.38% |
 
 ![Held-Out Test Progression](figures/test_progression.png)
+
+![Cross-Branch Repository Comparison](figures/branch_comparison.png)
+
+![Confusion Matrix & Hospital Domain Breakdown](figures/confusion_and_sources.png)
 
 ### Paired Patient Cluster Bootstrap Significance (`B = 2,000`, `n = 29` patients)
 
