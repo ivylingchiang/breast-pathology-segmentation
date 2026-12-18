@@ -1,0 +1,5 @@
+_base_: configs/b3_segformer_mitb2.yaml
+name: b3_m3_hed
+data:
+  aug:
+    hed: true

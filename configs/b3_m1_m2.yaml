@@ -1,0 +1,4 @@
+_base_: configs/b3_m1_sampling.yaml
+name: b3_m1_m2
+loss:
+  dice: 1.0

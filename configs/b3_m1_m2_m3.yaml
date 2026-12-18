@@ -1,0 +1,5 @@
+_base_: configs/b3_m1_m2.yaml
+name: b3_m1_m2_m3
+data:
+  aug:
+    hed: true
