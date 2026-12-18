@@ -1,0 +1,6 @@
+# M1 (C1): class-aware patch sampling. A patch whose In situ share is at least 1%
+# gets weight +3, Normal gland +6 (src/data.py class_aware_weights). Epoch length is unchanged.
+_base_: configs/b2/b2_base.yaml
+name: b2_m1_samp
+data:
+  sampler: class_aware

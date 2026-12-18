@@ -1,0 +1,8 @@
+# M3 (C3): HED stain jitter + colour jitter (hue, saturation, brightness, contrast, gamma),
+# on top of the baseline flips and 90-degree rotations. No stain normalisation.
+_base_: configs/b2/b2_base.yaml
+name: b2_m3_hed
+data:
+  aug:
+    hed: true
+    color: true
