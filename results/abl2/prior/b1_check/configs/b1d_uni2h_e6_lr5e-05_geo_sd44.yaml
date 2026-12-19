@@ -1,0 +1,14 @@
+# b1 data-side change on UNI2-h: ud5's addition (random scale 0.8-1.25 + any-angle rotation).
+# Control: w_uni2h_e6_lr5e-05_base_sd44 (same recipe without this change).
+_base_: configs/base/pfm_uni2h.yaml
+name: b1d_uni2h_e6_lr5e-05_geo_sd44
+stage: 70
+seed: 44
+data:
+  aug:
+    geo: true
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true

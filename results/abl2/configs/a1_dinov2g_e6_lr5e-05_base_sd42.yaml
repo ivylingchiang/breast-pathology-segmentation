@@ -1,0 +1,14 @@
+_base_: configs/base/pfm_hopt0.yaml
+name: a1_dinov2g_e6_lr5e-05_base_sd42
+stage: 71
+seed: 42
+model:
+  backbone: timm:vit_giant_patch14_reg4_dinov2.lvd142m
+data:
+  aug: {}
+loss: {}
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true

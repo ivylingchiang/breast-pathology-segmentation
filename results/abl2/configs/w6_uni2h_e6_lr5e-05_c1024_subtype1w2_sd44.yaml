@@ -1,0 +1,20 @@
+_base_: configs/base/pfm_uni2h.yaml
+name: w6_uni2h_e6_lr5e-05_c1024_subtype1w2_sd44
+stage: 74
+seed: 44
+data:
+  source: roi_crop
+  roi_crop_mix:
+    uniform: 1.0
+  crop: 1024
+  epoch_len: 1792
+loss:
+  subtype: 1.0
+  subtype_insitu_weight: 2.0
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true
+  batch_size: 4
+  grad_accum: 2

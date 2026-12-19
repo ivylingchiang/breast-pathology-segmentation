@@ -1,0 +1,20 @@
+{
+  "name": "ens_w6",
+  "members": [
+    {"run": "w_uni2h_e6_lr5e-05_base_sd43", "mode": "tta", "weights": "final.pt"},
+    {"run": "w_hopt0_e6_lr5e-05_base_sd43", "mode": "tta", "weights": "final.pt"}
+  ],
+  "subtype": {
+    "members": [
+      {"run": "w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42", "mode": "tta", "weights": "final.pt"},
+      {"run": "w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43", "mode": "tta", "weights": "final.pt"},
+      {"run": "w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44", "mode": "tta", "weights": "final.pt"}
+    ],
+    "weight": 1.0
+  },
+  "bias": [0.0, 0.0, 0.0, 0.0],
+  "bias_kept": false,
+  "created": "2026-12-18",
+  "replaces": "ens_w4 (moved to outputs/final_ens_w4)",
+  "selected_on": "Validation only (~/w6/fuse_results.md): subtype set and weight chosen among 13 options including ens_w4; honest pick (chosen on half the patients, scored on the other half, 20 halves) +0.0109 +- 0.0163, ahead 17/20"
+}

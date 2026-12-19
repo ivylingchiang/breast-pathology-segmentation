@@ -1,0 +1,14 @@
+_base_: configs/base/pfm_uni2h.yaml
+name: a2_uni2h_e6_lr5e-05_mlp_sd42
+stage: 72
+seed: 42
+model:
+  decoder: mlp
+data:
+  aug: {}
+loss: {}
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true

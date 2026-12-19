@@ -1,0 +1,9 @@
+split,entry,branch,IoU_Other,IoU_Invasive,IoU_InSitu,IoU_NormalGland,mIoU,has_confusion_matrix,source,note
+validation,ens_w4,results-w4 (ours),0.8165,0.6933,0.2274,0.7644,0.6254,yes,results/ensembles/ens_w4/metrics_validation.json,
+validation,N_final_v3_ensemble,exp/segnext-fusion,0.8142,0.7022,0.3681,0.6290,0.6284,yes,6263cd7:experiments/segnext_fusion_v3_20261214/results/records/N_final_v3_ensemble/evaluation/validation/metrics.json,
+validation,m1m3_b2recipe,exp/b3-mods-v2,0.7960,0.6220,0.1600,0.4790,0.5140,no,"45c9d54:README.md, Must-check metrics (B3 + delta M1 + M3 (B2 recipe))",
+validation,b3_m2_m3,exp/b3,0.7970,0.6570,0.1730,0.3920,0.5050,no,"92fcea6:docs/b3_validation_seed42_full_metrics.txt, Pooled pixel metrics",
+validation,b2_m13_samp_hed,b2-experiments,0.7720,0.5510,0.1220,0.4830,0.4820,no,"0d419c3:README.md, Must-check metrics (b2_base + delta M1 + M3)",Other IoU derived as 4 x mIoU - the other three (rounding: ±0.005)
+validation,uc2,b1-experiments,0.7810,0.5950,0.1030,0.2830,0.4410,no,"fa69eb0:README.md, Combined runs (uc2 mean ± std row)",training-log stable IoU (last 6 epochs); best-epoch mIoU 0.473 has no per-class values
+test,ens_w4,results-w4 (ours),0.8309,0.6966,0.2706,0.4615,0.5649,yes,results/test/final_metrics_test.json,
+test,N_final_v3_ensemble,exp/segnext-fusion,0.8555,0.7219,0.3386,0.4661,0.5955,yes,6263cd7:experiments/segnext_fusion_v3_20261214/results/records/N_final_v3_ensemble/evaluation/test/metrics.json,

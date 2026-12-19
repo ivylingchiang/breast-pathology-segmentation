@@ -3,7 +3,9 @@
   "rois": 43,
   "patches": 766,
   "predictions": {
-    "ens_w4": "outputs/final/pred_test",
+    "ens_w6": "outputs/final/pred_test",
+    "ens_w6_nofilter": "outputs/final_ens_w6_nofilter/pred_test",
+    "ens_w4": "outputs/final_ens_w4/pred_test",
     "control_sd42": "outputs/t1_sf2_r0_sd42/pred_test_plain"
   },
   "gt_equal_rois": 43,
@@ -12,6 +14,32 @@
   "valid_pixels_outside_patches": 0,
   "problems": [],
   "scores": {
+    "ens_w6": {
+      "pooled_mIoU": 0.5948,
+      "pooled_IoU": [
+        0.8304,
+        0.7055,
+        0.3836,
+        0.4597
+      ],
+      "pixel_acc": 0.8685,
+      "roi_mIoU_mean": 0.7094,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    },
+    "ens_w6_nofilter": {
+      "pooled_mIoU": 0.5893,
+      "pooled_IoU": [
+        0.8306,
+        0.6988,
+        0.3662,
+        0.4618
+      ],
+      "pixel_acc": 0.866,
+      "roi_mIoU_mean": 0.6904,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    },
     "ens_w4": {
       "pooled_mIoU": 0.5649,
       "pooled_IoU": [

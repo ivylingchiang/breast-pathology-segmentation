@@ -1,0 +1,2 @@
+ens_w6 0.589344 vs ~/w6/test_results.json 0.589344
+v3 0.595529 vs Kevin 0.595529

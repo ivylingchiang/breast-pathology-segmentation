@@ -1,0 +1,54 @@
+[     0s] validation: v3 loaded and re-ordered (764 patches)
+[     3s] validation: ens_w6 parts loaded
+[     8s] ens_w6 alone: 0.6549
+[    12s] v3 alone: 0.6284
+[    16s] ens_w4 alone: 0.6254
+[    22s] weight v3 0.00: 0.6549
+[    28s] weight v3 0.05: 0.6557
+[    34s] weight v3 0.10: 0.6567
+[    40s] weight v3 0.15: 0.6576
+[    46s] weight v3 0.20: 0.6586
+[    52s] weight v3 0.25: 0.6594
+[    58s] weight v3 0.30: 0.6600
+[    64s] weight v3 0.35: 0.6612
+[    70s] weight v3 0.40: 0.6618
+[    76s] weight v3 0.45: 0.6615
+[    82s] weight v3 0.50: 0.6599
+[    88s] weight v3 0.55: 0.6591
+[    94s] weight v3 0.60: 0.6571
+[   100s] weight v3 0.65: 0.6545
+[   106s] weight v3 0.70: 0.6472
+[   112s] weight v3 0.75: 0.6423
+[   118s] weight v3 0.80: 0.6400
+[   124s] weight v3 0.85: 0.6373
+[   130s] weight v3 0.90: 0.6333
+[   136s] weight v3 0.95: 0.6313
+[   142s] weight v3 1.00: 0.6285
+[   170s] per-class weights [0.5, 0.8, 0.4, 0.0]: 0.6673
+[   401s] split-half done
+[   406s] without the In situ fusion (ens_w4 + v3) w=0.40: 0.6219
+[   412s] In situ share from our In situ models w=0.40: 0.6551
+[   418s] In situ share from v3 w=0.40: 0.6720
+[   424s] In situ share from our In situ models averaged with v3 w=0.40: 0.6627
+[   433s] without the In situ fusion (ens_w4 + v3) w=0.50: 0.6196
+[   440s] In situ share from our In situ models w=0.50: 0.6528
+[   446s] In situ share from v3 w=0.50: 0.6678
+[   452s] In situ share from our In situ models averaged with v3 w=0.50: 0.6600
+[   456s] done
+== val exit 0
+[     0s] test: v3 loaded and re-ordered (766 patches)
+[     7s] test: ens_w6 parts loaded
+Traceback (most recent call last):
+  File "/home/ivy/k123/k_combo.py", line 368, in <module>
+    {"val": run_val, "check-test": check_test}[sys.argv[1]]()
+  File "/home/ivy/k123/k_combo.py", line 360, in check_test
+    ref = json.loads((ROOT / "outputs" / "final" / "metrics_test.json").read_text())["mIoU"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ivy/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ivy/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/ivy/ML2026-Pathology-Segmentation/outputs/final/metrics_test.json'
+== test exit 1

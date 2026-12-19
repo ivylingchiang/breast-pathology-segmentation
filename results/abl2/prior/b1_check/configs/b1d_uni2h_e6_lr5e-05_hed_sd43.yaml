@@ -1,0 +1,15 @@
+# b1 data-side change on UNI2-h: ud4 augs (HED + colour jitter; our week-1/2 `hed`).
+# Control: w_uni2h_e6_lr5e-05_base_sd43 (same recipe without this change).
+_base_: configs/base/pfm_uni2h.yaml
+name: b1d_uni2h_e6_lr5e-05_hed_sd43
+stage: 70
+seed: 43
+data:
+  aug:
+    hed: true
+    color: true
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true
