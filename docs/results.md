@@ -1,6 +1,6 @@
-# Results (weeks 1–5, Validation and Test)
+# Results (weeks 1–6, Validation and Test)
 
-This page collects the experiment results of weeks 1–5 (up to 2026-12-17), the choice of the final model, the Test result, and a comparison with the other branches of the repository (Section 10). Every number is on the Validation split (29 patients) unless it is marked Test. Test was run once, on 2026-12-16, for the two entries fixed before any Test run: the final model and the control ([evaluation.md](evaluation.md), Section 5.5). Its result is in Section 1.1.
+This page collects the experiment results of weeks 1–6 (up to 2026-12-19), the choice of the final model, the Test results, and a comparison with the other branches of the repository (Section 10). Every number is on the Validation split (29 patients) unless it is marked Test. Models, weights and settings are chosen on Validation only; Test only measures the chosen final model and the control. Test was run on 2026-12-16 for `ens_w4` and the control (Section 1.1), on 2026-12-18 for `ens_w6`, the final model chosen on Validation after week 6 (Section 14), and on 2026-12-19 for `ens_w6` with the In situ filter (Section 14.5).
 
 How the numbers were made:
 
@@ -11,9 +11,11 @@ How the numbers were made:
 
 The raw files behind every table are in [`results/`](../results/) (Section 11).
 
-## 1. Final model: `ens_w4`
+## 1. Final model until 2026-12-18: `ens_w4`
 
-`outputs/final` holds `ens_w4`, published by the week-4 runner on 2026-12-12 17:41 after `scripts/decide_final.py` passed both of its checks (Section 6.3). The previous final, `ens_w2b` (Section 5), is kept in `outputs/final_before_w4`. Week 5 (Section 7) did not change it: its ensemble, `ens_w5`, ties with `ens_w4` on Validation (+0.004, CI includes 0).
+**Since 2026-12-18 the final model is `ens_w6`** (Section 14): `ens_w4`, with the split between In situ and Invasive taken from three week-6 UNI2-h runs. Validation 0.655, Test 0.589. `ens_w4` was moved to `outputs/final_ens_w4`. This section describes `ens_w4` as it was. Since 2026-12-19 it also drops small or uncertain In situ areas of each stitched ROI (Section 14.6, A6): Validation 0.665, per-ROI mIoU 0.710; Test 0.595, run once on 2026-12-19 (Section 14.5).
+
+`outputs/final` held `ens_w4`, published by the week-4 runner on 2026-12-12 17:41 after `scripts/decide_final.py` passed both of its checks (Section 6.3). The previous final, `ens_w2b` (Section 5), is kept in `outputs/final_before_w4`. Week 5 (Section 7) did not change it: its ensemble, `ens_w5`, ties with `ens_w4` on Validation (+0.004, CI includes 0).
 
 | Member | Model | Recipe | Inference |
 |---|---|---|---|
@@ -598,7 +600,7 @@ The branch does not isolate which of these gives the In situ gain. Its Midnight-
 
 ## 11. Files and how to reproduce
 
-`results/` holds the small files behind this page. Predictions and weights are not in git. Weights are kept outside the repository. The checkpoints Test used (the members of `ens_w4` and the 3 control seeds) stay on the GPU machine, as do the Test predictions (`outputs/final/pred_test/`, `outputs/t1_sf2_r0_sd4X/pred_test_plain/`). One checkpoint per run is in a private Hugging Face repository. Weights fine-tuned from UNI2-h or Virchow2 must not be shared (CC-BY-NC-ND 4.0), so `ens_w4` cannot be published as weights. Week-5 checkpoints are on the GPU machine only.
+`results/` holds the small files behind this page. Predictions and weights are not in git. Weights are kept outside the repository. The checkpoints Test used (the members of `ens_w4` and `ens_w6` and the 3 control seeds) stay on the GPU machine, as do the Test predictions (`outputs/final/pred_test/` for `ens_w6` with the filter, `outputs/final_ens_w6_nofilter/pred_test/` for its 12/18 version, `outputs/final_ens_w4/pred_test/`, `outputs/t1_sf2_r0_sd4X/pred_test_plain/`) and the week-6 Test probabilities (`~/w6/test_outputs`). One checkpoint per run up to week 4 is in a private Hugging Face repository. Weights fine-tuned from UNI2-h or Virchow2 must not be shared (CC-BY-NC-ND 4.0), so neither `ens_w4` nor `ens_w6` can be published as weights. Week-5 and week-6 checkpoints are on the GPU machine only.
 
 | Path | Contents | Made by |
 |---|---|---|
@@ -607,7 +609,7 @@ The branch does not isolate which of these gives the In situ gain. Its Midnight-
 | `results/runner/decisions.md`, `decisions.json` | Every automatic decision with its numbers | `plan.py`, `plan_w2.py`, `plan_w3.py`, `plan_w4.py`, `plan_w5.py` |
 | `results/runner/benchmark.json` | Speed and memory per model family. The Midnight-12k and Prov-GigaPath entries were copied from H-optimus-0 (7.4 images/s), because `benchmark.py` builds no EMA and overstates the 1.1B models | `scripts/benchmark.py` |
 | `results/run_configs/*.yaml` | Merged config of each run (paths made relative to the repository) | the planners, via `configs/exp/` |
-| `results/ensembles/<name>/` | `ensemble.json` (members, bias, honest bias check, candidate scores) and `metrics_validation.json` for `ens_a`, `ens_b`, `ens_w2a`, `ens_w2b`, `ens_w3`, `ens_w4`, `ens_w5`, and `final` (= `ens_w4`) | `scripts/ensemble.py` |
+| `results/ensembles/<name>/` | `ensemble.json` (members, bias, honest bias check, candidate scores) and `metrics_validation.json` for `ens_a`, `ens_b`, `ens_w2a`, `ens_w2b`, `ens_w3`, `ens_w4`, `ens_w5`, `ens_w6` (since 12/19 with `insitu_filter`), `ens_w6_nofilter` (the 12/18 version) (written by hand, Section 14.4), and `final` (= `ens_w6` since 2026-12-18) | `scripts/ensemble.py` |
 | `results/evaluation/main_tol16.*` | Full metric panel of 31 sources (9 week-2 option groups × 3 seeds, `ens_w2a`, 3 control seeds), with Kendall τ (evaluation.md, Section 7) | `scripts/evaluate.py` |
 | `results/evaluation/control_cpu.json`, `tol4.*`, `tol48.*` | Control panel; boundary F1 at 4 and 48 px | `scripts/evaluate.py` |
 | `results/evaluation/w3_tol16.*`, `w3_vs_w2b.*` | Panel with the week-3 models; first w3-vs-w2b comparison (published versions, not like for like) | `scripts/evaluate.py` |
@@ -627,7 +629,13 @@ The branch does not isolate which of these gives the In situ gain. Its Midnight-
 | `results/test/test_error_analysis.{py,json}`, `test_vs_validation.txt`, `digest_test.py` | Section 1.1 confusion matrix, per-source pixels, and Validation-vs-Test digest (CPU only, from saved predictions) | `test_error_analysis.py`, `digest_test.py` |
 | `results/branches/compare_branches.{py,txt}` | Section 10.3: `ens_w4` against the `exp/segnext-fusion` ensembles, recomputed from both sides' confusion matrices and per-ROI scores (standard library only) | `git fetch origin exp/segnext-fusion`, then `python results/branches/compare_branches.py` |
 | `results/c1024_ens/compare.py`, `results.{md,json}`, `run.log` | Section 7.4: `c1024` and `roicrop512` runs added to `ens_w4` in fixed ways, with bootstrap CIs and the weight sweep on patient halves | `compare.py` (CPU only, from saved `tta` Validation probabilities) |
-| `results/roi_stitch/{validation,test}/summary.csv`, `check.json`, `docs/figures/roi_*_*.jpg` | Section 9.1: per-ROI scores of `ens_w4` and control seed 42, stitching checks, pooled scores, example figures | `scripts/stitch_rois.py` (CPU only, from saved patch PNGs) |
+| `results/roi_stitch/{validation,test}/summary.csv`, `check.json`, `docs/figures/roi_*_*.jpg` | Sections 9.1, 14.5 and 14.6: per-ROI scores of `ens_w6` (with the 12/19 In situ filter, and `ens_w6_nofilter` without it, on both splits), `ens_w4` and control seed 42, stitching checks, pooled scores, example figures | `scripts/stitch_rois.py` (CPU only, from saved patch PNGs) |
+| `results/abl2/` | The 2026-12-19 ablations (Section 14.6): `abl2_analysis.py` and `abl2_results.{md,json}`, the queue `run_abl2.sh`, 21 run configs in `configs/`, the decoder test `test_abl2.py`, the In situ filter check `check_filter.py`, and in `prior/` the A1–A4 and B1-branch data checks of other sessions | `results/abl2/run_abl2.sh`, `results/abl2/abl2_analysis.py` |
+| `results/w6/` | Week 6 (Section 14): analysis scripts, run scripts and logs, `ms_results.*` (14.2), `w6_results.*` (14.3), `fuse_results.*` (14.4), `test_results.*` and `eval_final_{validation,test}.*` (14.5), unit and alignment tests | the scripts in the folder, run in `~/w6` on the GPU machine |
+| `results/test/ens_w6_metrics_test.json` | Test metrics of the 12/18 `ens_w6` (no filter), written at prediction time | `scripts/ensemble.py apply --split test --final --root ~/w6/test_outputs` |
+| `results/test/ens_w6_filter_metrics_test.json`, `eval_filter_test_vs_{control,nofilter}.{md,json}`, `run_test_filter.{sh,log}` | Section 14.5: the 2026-12-19 Test run of `ens_w6` with the In situ filter, its full panel against the control and against the 12/18 version, and the script and log as run | `scripts/ensemble.py apply --split test --final --root ~/w6/test_outputs`, then `scripts/evaluate.py` |
+| `results/w6/eval_filter_val_vs_{control,nofilter}.{md,json}` | Section 14.5: the same two panels on Validation | `scripts/evaluate.py` |
+| `results/k1k2/` | Section 14.7: `ens_w6` combined with the v3 ensemble (K1–K2). `k_combo.py` (12/18 `ens_w6`, no filter) and `k_combo2.py` (with the filter), their reports `k_results.{md,json}` and `k_results_filter.{md,json}`, per-patch confusion matrices `k_cms*.npz`, logs, and `test_alignment.txt` (the Test check of `ens_w6` and v3 alone) | `k_combo.py val`, `k_combo.py check-test`, `k_combo2.py` (CPU only; v3 probabilities from the Release `v3-ensemble-probs`, kept in `~/k123/v3` on the GPU machine) |
 
 Section 10.2 copies its numbers from the READMEs of the `b` branches (`README.md`; on `exp/b3`, `README_B3.md` and `docs/b3_validation_seed42*`).
 
@@ -649,13 +657,281 @@ PLAN=w5 W5_MODELS=conch,midnight,gigapath,hopt1 W5_ORDER=cheap DEADLINE=none ALL
 - **Selection on Validation.** Recipe options, ensemble members, class biases and the final model were all chosen on Validation, so Validation scores of the chosen models are optimistic. Test (Section 1.1) is the confirmation: `ens_w4` scores 0.565 there, against 0.625 on Validation.
 - **Members picked on Validation.** Both `ens_w4` members are seed 43: UNI2-h's best seed (0.618; the other seeds score 0.582 and 0.575) and H-optimus-0's weakest (0.578; 0.603 and 0.596). Greedy selection picked the pair that combines best on Validation. Check B (Section 6.3) shows the pool stays ahead when selection is redone on other patients, but the published 0.625 still includes the luck of this choice.
 - **H-optimus-0, Midnight-12k and Prov-GigaPath train at batch 8 × 2.** They see the same 16 images per optimizer step, but the decoder's BatchNorm sees 8 at a time. The other encoders use batch 16. UNI2-h `c1024` (Section 7.2) trains at batch 4 × 2 after its out-of-memory retry, against batch 8 in its config file.
-- **Test is used up.** Test was run once on 2026-12-16 (Section 1.1). Any later model, including week 5's, can be compared on Validation only. Running it on Test as well would break the rule of Section 5.5.
-- **Seams at patch borders.** `tta` predicts each 512 px patch on its own, without its neighbours. Stitched ROIs therefore show straight edges where a region crosses a patch border (Section 9.1). `slide` and `tta_slide` predict overlapping windows over the whole ROI and have no seams, but they scored lower than `tta` for every foundation-model run (Section 7.2).
+- **Test was run three times.** On 2026-12-16 for `ens_w4` and the control (Section 1.1), on 2026-12-18 for `ens_w6` (Section 14.5), and on 2026-12-19 for `ens_w6` with the In situ filter (Section 14.5). The team changed the rule of evaluation.md Section 5.5 on 2026-12-18: models are still chosen on Validation only, and Test measures the chosen final model. `ens_w6` and its filter were each fixed on Validation before their Test run, but whoever reads the Test numbers should know that three final candidates were measured on it.
+- **Seams at patch borders.** `tta` predicts each 512 px patch on its own, without its neighbours. Stitched ROIs therefore show straight edges where a region crosses a patch border (Section 9.1). `slide` and `tta_slide` predict overlapping windows over the whole ROI and have no seams, but they scored lower than `tta` for every foundation-model run (Section 7.2). In `ens_w6` the In situ share is also decided per patch, so In situ areas, including its false positives, often end at patch borders (Section 14.5). Since 2026-12-19, the In situ filter of `ens_w6` removes most of these In situ areas (Section 14.6, A6).
 
 ## 13. Next steps (not run)
 
-Test is used up, so any of these can be compared on Validation only.
+Choose on Validation only. Section 14.6 lists the ablations still missing.
 
 - **H-optimus-1.** Its terms were accepted on 12/17, but Bioptimus reviews each request by hand, and access was still refused (HTTP 403) after the rerun. Once `python scripts/download_weights.py --fm-only --fm hopt1` works, move `outputs/ens_w5` and `outputs/decide_w5` aside first: the runner counts a command as done when its output file exists, so it would not rebuild them. Then the same `PLAN=w5` command (Section 11) adds its 3 runs and redoes the week-5 ensemble; finished runs are skipped. Judging by Midnight-12k (56 minutes per seed with prediction), that is about 3.5 GPU hours with the ensemble. H-optimus-1 has the architecture of H-optimus-0, one of the two best week-4 encoders.
-- **Keep the In situ gain of 1024 px crops without losing Normal gland.** `c1024` raised In situ IoU by 0.099 and lowered Normal gland by 0.081 (Section 7.2). Options: the same crops on H-optimus-0, or 1024 px crops only around tumour regions. Mixing the `c1024` runs into `ens_w4` after training does not do it (Section 7.4).
-- **From `exp/segnext-fusion`** (Section 10.3): its hierarchical loss with an In situ vs Invasive term, and TTA at two scales (1.0 and 0.75), on the week-4 encoders.
+- **Done in week 6: keep the In situ gain of 1024 px crops without losing Normal gland.** Mixing the `c1024` runs into `ens_w4` did not do it (Section 7.4); using them only for the In situ share inside the tumour did (Section 14.4).
+- **Done 2026-12-19: In situ false positives in ROIs without In situ** (Section 14.6, A6). Overlapping windows lose real In situ (0.627). Dropping In situ components smaller than 2000 px or with a mean In situ share below 0.8 raises per-ROI mIoU from 0.665 to 0.710 on Validation. Added to `ens_w6` on 2026-12-19 (`insitu_filter` in `ensemble.json`); it goes into the combination with v3 as part of `ens_w6` (Section 14.7). Test, run once for it: 0.595, per-ROI mIoU 0.709 (Section 14.5).
+- **K3: which v3 members matter** (Section 14.7). Needs the probabilities of each of the 7 v3 members, requested from Kevin (issue #2). With the In situ filter, use our In situ models' share for it: the combination's own share drops JB's real In situ.
+- **From `exp/segnext-fusion`** (Section 10.3): TTA at two scales (1.0 and 0.75) on the week-4 encoders. Its In situ vs Invasive loss term was adopted in week 6 (Section 14.3).
+
+## 14. Week 6 (2026-12-17 to 2026-12-18): In situ, and the final model `ens_w6`
+
+`ens_w4` labelled 53% of Validation In situ pixels as Invasive (Section 9), its largest error. Week 6 tried two fixes, a wider view at inference and a loss term for In situ vs Invasive, and then changed the final model. Every choice below was made on Validation. Scripts, logs and result files are in [`results/w6/`](../results/w6/).
+
+### 14.1 Code
+
+- `src/losses.py`: `subtype_loss`, a cross-entropy between Invasive and In situ on the pixels labelled one of the two, using those two logits only. `loss.subtype` sets its weight (default 0, off) and `loss.subtype_insitu_weight` the weight of In situ inside it (default 1). The defaults leave every earlier run unchanged.
+- `src/infer.py`, `scripts/predict.py`: modes `sNN` and `tta_sNN` (for example `tta_s75`). Each patch is predicted from a 512 / scale px window of the ROI centred on it, shrunk to 512 px, and only its own part of the output is kept. Like `slide`, they need `ALLOW_ROI_CONTEXT=1`.
+- `scripts/ensemble.py`: an optional `subtype` entry in `ensemble.json` (Section 14.4). Without it every ensemble is unchanged: `ens_w4` applied with the new code gives the same confusion matrix and byte-identical prediction files.
+- Tests: `results/w6/test_cpu.py` checks the loss against a hand-written 2-class cross-entropy (gradients reach only the two logits; configs without the new keys still build). `results/w6/test_align.py` checks that the wider views line up with the patch (best shift 0 px for `s75`).
+
+### 14.2 A wider view at inference (no retraining)
+
+The two `ens_w4` members predicted every Validation patch again from a 683 px (`tta_s75`) and a 1024 px (`tta_s50`) window (`results/w6/ms_results.md`).
+
+| Combination | mIoU | Δ vs `ens_w4` (95% CI) | In situ | Normal gland | TCGA In situ |
+|---|--:|--:|--:|--:|--:|
+| `ens_w4` | 0.6254 | | 0.227 | 0.764 | 0.010 |
+| UNI2-h at `tta_s75`, alone | 0.6261 | +0.0007 (−0.0144 to +0.0187) | 0.247 | 0.750 | 0.005 |
+| `ens_w4` + both members at `tta_s75` | 0.6263 | +0.0008 (−0.0056 to +0.0080) | 0.220 | 0.770 | 0.006 |
+| `ens_w4`, In situ share from the `tta_s50` views | 0.6279 | +0.0024 (−0.0075 to +0.0200) | 0.237 | 0.764 | 0.001 |
+
+With the weight chosen on half the patients and scored on the other half (20 halves), no variant gained on average (−0.0002 to −0.0015, ahead in at most 9 of 20). TCGA In situ stays near 0: a model that did not learn In situ there does not find it by seeing more tissue.
+
+### 14.3 Training with the In situ vs Invasive loss
+
+UNI2-h with the week-4 recipe plus `loss.subtype` 0.5 and In situ weighted ×2, seeds 42–44, against the same recipe without the loss and the same seeds (`results/w6/w6_results.md`). Stage 1 used 512 px patches (`w6_uni2h_e6_lr5e-05_subtype0.5w2_sd4X`, 25 minutes per seed). Stage 2 used 1024 px ROI crops as in Section 7.2 (`w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd4X`, batch 4 × 2, 58 minutes per seed). Predictions: `tta`, final.pt.
+
+| Setting (3-seed mean, `tta`) | mIoU (sd) | Other | Invasive | In situ | Normal gland | In situ→Invasive | TCGA In situ |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| UNI2-h 512 (week 4) | 0.5916 (0.0228) | 0.810 | 0.684 | 0.192 | 0.680 | 0.548 | 0.012 |
+| UNI2-h 512 + loss | 0.5980 (0.0174) | 0.809 | 0.685 | 0.215 | 0.683 | 0.521 | 0.037 |
+| UNI2-h 1024 (week 5, `c1024`) | 0.5973 (0.0046) | 0.818 | 0.678 | 0.290 | 0.604 | 0.391 | 0.130 |
+| UNI2-h 1024 + loss | 0.5989 (0.0109) | 0.816 | 0.674 | 0.325 | 0.580 | 0.332 | 0.192 |
+
+Differences of 3-seed means (patient bootstrap, 95% CI):
+
+- 512 px: mIoU +0.0064 (−0.0016 to +0.0133), below the 0.0134 threshold. In situ IoU +0.023 (+0.006 to +0.046) and In situ→Invasive −0.027 (−0.052 to −0.008): both CIs exclude 0.
+- 1024 px: mIoU +0.0016 (−0.0152 to +0.0208). In situ IoU +0.036 (−0.015 to +0.083), Normal gland −0.024 (−0.058 to +0.027), In situ→Invasive −0.058 (−0.111 to +0.000).
+
+The loss moves In situ the right way, but as a single model it does not pass the mIoU threshold, and at 1024 px the Normal gland loss cancels the In situ gain. Averaging the new runs into `ens_w4` did not help either: the best combination gained +0.003 (CI includes 0), and the combination chosen on patient halves lost 0.022 on the other half (ahead in 1 of 20).
+
+### 14.4 Subtype fusion and the choice of `ens_w6`
+
+The new runs are used only for the decision they improve (`results/w6/fuse_results.md`). `ens_w4` still decides Other, Normal gland and the tumour amount p1 + p2. Inside the tumour, the In situ share becomes r = (1 − a) · p2 / (p1 + p2) + a · q2 / (q1 + q2), where q is the mean of the 3 seeds of a new model set (no seed is picked). Other and Normal gland cannot change.
+
+| In situ share from (mean of 3 seeds) | a | mIoU | Δ vs `ens_w4` (95% CI) | In situ | Normal gland | In situ→Invasive | TCGA In situ |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| none (`ens_w4`) | 0 | 0.6254 | | 0.227 | 0.764 | 0.533 | 0.010 |
+| 1024 + loss | 0.5 | 0.6386 | +0.0132 (−0.0004 to +0.0343) | 0.277 | 0.765 | 0.470 | 0.056 |
+| **1024 + loss** | **1** | **0.6549** | +0.0295 (−0.0182 to +0.0801) | **0.344** | 0.765 | **0.345** | **0.198** |
+| 1024 without the loss (week 5) | 1 | 0.6429 | +0.0175 (−0.0220 to +0.0528) | 0.301 | 0.765 | 0.393 | 0.137 |
+| 512 + loss | 1 | 0.6246 | −0.0008 (−0.0063 to +0.0021) | 0.224 | 0.765 | 0.538 | 0.012 |
+
+- Both parts matter: without the loss the fusion gains less (0.6429), and the 512 px runs give nothing.
+- The choice: 13 options (3 sources × a in 0.25, 0.5, 0.75, 1, plus `ens_w4`). Picked on half the patients and scored on the other half (20 halves), the pick beat `ens_w4` by +0.011 ± 0.016, ahead in 17 of 20. Every pick used "1024 + loss", 14 of them with a = 1. The best option on all of Validation, "1024 + loss" with a = 1, became `ens_w6`.
+- [`results/ensembles/ens_w6/ensemble.json`](../results/ensembles/ens_w6/ensemble.json) holds it. `scripts/ensemble.py apply` reproduces the analysis exactly (the same confusion matrix on both splits).
+
+### 14.5 `ens_w6` on Validation and Test
+
+These are the numbers of the 12/18 version of `ens_w6`, before the In situ filter of 2026-12-19 (Section 14.6, A6). The filtered version, run on Test on 2026-12-19, follows below the figures. Test was run for `ens_w6` alone on 2026-12-18, after the choice above. The 5 members' `tta` Test probabilities are in `~/w6/test_outputs`; `ens_w4` rebuilt from them gives 0.5649, with the same confusion matrix as on 12/16. Full panel: `results/w6/eval_final_{validation,test}.md`.
+
+| Metric | `ens_w6` Validation | `ens_w4` Validation | `ens_w6` Test | `ens_w4` Test |
+|---|--:|--:|--:|--:|
+| **mIoU** (95% patient-bootstrap CI) | **0.655** (0.556–0.727) | 0.625 (0.528–0.698) | **0.589** (0.474–0.688) | 0.565 (0.453–0.675) |
+| IoU Other / Invasive / In situ / Normal gland | 0.816 / 0.694 / 0.344 / 0.765 | 0.816 / 0.693 / 0.227 / 0.764 | 0.831 / 0.699 / 0.366 / 0.462 | 0.831 / 0.697 / 0.271 / 0.462 |
+| In situ IoU by source: TCGA / RUMC / JB | 0.198 / 0.602 / 0.686 | 0.010 / 0.598 / 0.468 | 0.417 / 0.163 / 0.193 | 0.336 / 0.000 / 0.000 |
+| In situ→Invasive rate (lower is better) | 0.345 | 0.533 | 0.295 | 0.476 |
+| In situ regions found / predicted In situ regions | 6 of 9 / 43 | 3 of 9 / 21 | 15 of 28 / 56 | 12 of 28 / 28 |
+| In situ lesion F1 | 0.319 | 0.392 | 0.441 | 0.490 |
+| Per-ROI / per-patient mIoU | 0.665 / 0.641 | 0.689 / 0.682 | 0.690 / 0.653 | 0.698 / 0.655 |
+| Worst-10% ROI mIoU | 0.374 | 0.334 | 0.293 | 0.281 |
+| Boundary F1 (16 px) | 0.559 | 0.546 | 0.496 | 0.516 |
+| mIoU by source: TCGA / RUMC / JB | 0.562 / 0.732 / 0.794 | 0.515 / 0.731 / 0.736 | 0.503 / 0.605 / 0.576 | 0.482 / 0.565 / 0.532 |
+| Δ mIoU vs `ens_w4` (paired patient bootstrap) | +0.030 (−0.018 to +0.080) | | +0.025 (−0.037 to +0.052) | |
+| **Δ mIoU vs the control** (paired patient bootstrap) | **+0.191 (+0.103 to +0.262)** | +0.161 (+0.069 to +0.228) | **+0.104 (+0.012 to +0.180)** | +0.079 (−0.012 to +0.166) |
+
+- **Against the control on Test**, `ens_w6` is the first final model whose mIoU gain has a CI that excludes 0, P(Δ ≤ 0) = 0.014. In situ IoU +0.220 (+0.065 to +0.337), In situ→Invasive −0.287 (−0.372 to −0.050), per-ROI mIoU +0.058 (+0.013 to +0.099), per-patient mIoU +0.054 (+0.001 to +0.100), boundary F1 +0.130 (+0.045 to +0.200).
+- **Against `ens_w4`**, the gain has a CI that includes 0 on both splits: In situ comes from few patients (9 regions in Validation, 11 Test patients).
+- **The cost: In situ false positives.** Per-ROI and per-patient mIoU and In situ lesion F1 drop slightly. The whole drop comes from ROIs without In situ in the ground truth, where the new members call a few patches In situ: 6 of 39 such ROIs on Validation (roi_0114, 0168, 0221, 0245, 0260, 0285; each about −0.3 ROI mIoU, because In situ then enters the ROI's mean with IoU 0) and 2 of 38 on Test (roi_0244, 0272). The gains are on ROIs with In situ: roi_0194 (TCGA, In situ 0.001 → 0.527), roi_0216 (TCGA, 0.053 → 0.529) and roi_0153 (JB, 0.469 → 0.691) on Validation; roi_0236 (TCGA, 0.436 → 0.711) and roi_0075 (RUMC, 0.000 → 0.224) on Test. The In situ share is decided per 512 px patch, so these areas have square edges.
+- Inference runs 5 models with 8-way TTA (the 2 members and the 3 In situ models).
+
+![ens_w6 on a TCGA ROI where ens_w4 found no In situ](figures/roi_val_0194_insitu_w6.jpg)
+
+![ens_w6 false positive: square In situ areas in an Invasive-only TCGA ROI](figures/roi_val_0260_insitu_fp_w6.jpg)
+
+#### Test of the filtered version (2026-12-19)
+
+The In situ filter (Section 14.6, A6) was added on Validation, and K1–K2 (Section 14.7) found no gain from adding the v3 ensemble, so `ens_w6` with the filter was the pick on Validation. Test was then run once for it (`scripts/ensemble.py apply --split test --final --root ~/w6/test_outputs`, script [`results/test/run_test_filter.sh`](../results/test/run_test_filter.sh)). On Test the filter dropped 66 of 93 In situ components (544,680 px). Full panels: `results/test/eval_filter_test_vs_{control,nofilter}.md`, and the same on Validation in `results/w6/eval_filter_val_vs_{control,nofilter}.md`. Stitched Test ROIs: `outputs/final/rois_test/` on the GPU machine, with the 12/18 version, `ens_w4` and control seed 42 side by side (43 of 43 ROIs pass the stitching check).
+
+| Metric | `ens_w6` Validation | `ens_w6` Test | 12/18 version (no filter) Validation | 12/18 version Test |
+|---|--:|--:|--:|--:|
+| **mIoU** (95% patient-bootstrap CI) | **0.665** (0.562–0.740) | **0.595** (0.474–0.703) | 0.655 (0.556–0.727) | 0.589 (0.474–0.688) |
+| IoU Other / Invasive / In situ / Normal gland | 0.816 / 0.703 / 0.376 / 0.765 | 0.830 / 0.706 / 0.384 / 0.460 | 0.816 / 0.694 / 0.344 / 0.765 | 0.831 / 0.699 / 0.366 / 0.462 |
+| In situ IoU by source: TCGA / RUMC / JB | 0.215 / 0.603 / 0.721 | 0.438 / 0.173 / 0.000 | 0.198 / 0.602 / 0.686 | 0.417 / 0.163 / 0.193 |
+| In situ→Invasive rate (lower is better) | 0.362 | 0.308 | 0.345 | 0.295 |
+| In situ regions found / predicted In situ regions | 6 of 9 / 20 | 15 of 28 / 27 | 6 of 9 / 43 | 15 of 28 / 56 |
+| In situ / Normal gland lesion F1 | 0.500 / 0.693 | 0.545 / 0.641 | 0.319 / 0.693 | 0.441 / 0.690 |
+| Per-ROI / per-patient mIoU | 0.710 / 0.698 | 0.709 / 0.670 | 0.665 / 0.641 | 0.690 / 0.653 |
+| Worst-10% ROI mIoU | 0.375 | 0.311 | 0.374 | 0.293 |
+| Boundary F1 (16 px) | 0.574 | 0.509 | 0.559 | 0.496 |
+| mIoU by source: TCGA / RUMC / JB | 0.568 / 0.732 / 0.804 | 0.510 / 0.607 / 0.531 | 0.562 / 0.732 / 0.794 | 0.503 / 0.605 / 0.576 |
+| Δ mIoU vs the 12/18 version (paired patient bootstrap) | +0.010 (−0.007 to +0.046) | +0.005 (−0.003 to +0.027) | | |
+| **Δ mIoU vs the control** (paired patient bootstrap) | **+0.201 (+0.113 to +0.275)** | **+0.109 (+0.015 to +0.188)** | +0.191 (+0.103 to +0.262) | +0.104 (+0.012 to +0.180) |
+
+- **Against the 12/18 version on Test**: mIoU +0.005 (−0.003 to +0.027), per-ROI mIoU +0.019 (+0.002 to +0.040), per-patient mIoU +0.018 (−0.001 to +0.042), In situ IoU +0.017 (−0.015 to +0.100), In situ→Invasive +0.013 (+0.000 to +0.041). The same direction as on Validation (+0.010; per-ROI +0.046), smaller.
+- **Against the control on Test**: +0.109 (+0.015 to +0.188), P(Δ ≤ 0) = 0.015; In situ IoU +0.237 (+0.068 to +0.393), per-ROI mIoU +0.077 (+0.034 to +0.118), per-patient mIoU +0.071 (+0.021 to +0.115), boundary F1 +0.143 (+0.039 to +0.217).
+- **What it costs on Test.** Every JB In situ area of the 12/18 version is removed (JB In situ 0.193 → 0.000), and Normal gland lesion F1 falls from 0.690 to 0.641. This is reported as measured; the filter is not re-tuned on Test.
+
+### 14.6 Ablations of `ens_w6` (2026-12-19)
+
+Each part of `ens_w6` was tested on Validation by changing one thing at a time; Test was not used. Scripts, run configs, the queue and full tables are in [`results/abl2/`](../results/abl2/): `abl2_analysis.py` writes `abl2_results.{md,json}`, `run_abl2.sh` ran the 21 trainings and the predictions, and `test_abl2.py` checks the new decoder option. A1–A4 and the B1-branch data checks on UNI2-h (Section 13) were run by other sessions; their scripts and results are copied into `results/abl2/prior/`.
+
+| ID | Question | Answer |
+|---|---|---|
+| E1 | Is the encoder gain pathology pretraining, or only a big model? | Pathology pretraining: H-optimus-0 0.592 against the same ViT-g/14 with natural-image weights 0.538 (+0.054) |
+| E2 | Does the decoder matter? | No: UPerNet 0.592, UPerNet without pyramid pooling 0.602, SegFormer-style MLP head 0.592 |
+| E3 | Does Phikon-v2 + UPerNet with a near-baseline recipe beat the control with 3 seeds (it was 1 seed)? | Yes: 0.516 against the control's 0.464; every seed beats every control seed |
+| A5 (E4) | What do the In situ models need? | The 1024 px view. The loss adds +0.012, but only together with it |
+| A1 | Does each part of `ens_w6` help? | Yes. Without H-optimus-0: −0.014 (CI excludes 0); without the fusion: −0.030 |
+| A2 | Seed luck? | The published seed pair is the best of 9; the mean of all 9 pairs is 0.641 (`ens_w6`) |
+| A3 | Two encoders, or just two models? | Mostly two models: +0.002 over a same-encoder pair, +0.015 on Normal gland |
+| A4 | Does TTA help? | +0.011 on `ens_w4`, nothing on `ens_w6` |
+| SW | Was the loss weight a lucky pick? | No: (0.5, In situ ×2) is the best of 4 settings, and of the 12-run average |
+| A6 | Can the square In situ false positives be fixed? | Yes, with a filter on low-share In situ components: per-ROI mIoU +0.046 (CI excludes 0). Added to `ens_w6` on 2026-12-19; on Test, run once afterwards, per-ROI +0.019 (Section 14.5) |
+
+**What this means for the path from the baselines to `ens_w6`.** The step from B3 (0.464) to a pathology foundation model is the encoder: a large ViT plus the recipe gives about +0.07 even with natural-image weights (DINOv2 0.538, against B3 with its own recipe, so approximate), and pathology pretraining about +0.05 more (E1). UPerNet itself adds nothing (E2), so the move to Phikon-v2 + UPerNet (M7 + M4) should be credited to the encoder (M7), not to UPerNet (M4). The In situ step needs the 1024 px view, and the loss only helps on top of it (A5).
+
+#### Ablations of the ensemble (CPU)
+
+These come from saved Validation probabilities (CPU only), plus plain-mode predictions of the 5 models for A4. Every option uses a paired patient bootstrap with 2000 resamples. The script reproduces `ens_w6` (0.6549), `ens_w4` (0.6254) and each single model's saved metrics exactly.
+
+**A1. Leave one part out**
+
+| Removed | mIoU | Δ vs `ens_w6` (95% CI) | What changes |
+|---|--:|--:|---|
+| The In situ fusion (= `ens_w4`) | 0.625 | −0.030 (−0.080 to +0.018) | In situ 0.344 → 0.227; TCGA In situ 0.198 → 0.010 |
+| H-optimus-0 | 0.641 | **−0.014 (−0.027 to −0.004)** | Normal gland 0.765 → 0.727 |
+| UNI2-h | 0.628 | −0.027 (−0.113 to +0.014) | JB In situ and Normal gland drop |
+| The 3-seed mean of the In situ models (one seed only) | 0.645–0.657 | −0.010 to +0.002 | The mean is the safe choice |
+| The fusion rule (In situ models averaged in as members) | 0.616 | −0.039 (−0.094 to +0.012) | Normal gland 0.692 |
+| Both base members (In situ models alone) | 0.608 | **−0.047 (−0.095 to −0.020)** | Normal gland 0.594 |
+
+**A2. Seed luck.** Over all 9 (UNI2-h seed, H-optimus-0 seed) pairs:
+
+| | Mean of 9 pairs | Published pair (43, 43) | Optimism | Every seed averaged (no choice) |
+|---|--:|--:|--:|--:|
+| `ens_w4` | 0.604 ± 0.014 | 0.625, rank 1 of 9 | +0.021 (CI excludes 0) | 0.606 |
+| `ens_w6` | 0.641 ± 0.009 | 0.655, rank 1 of 9 | +0.014 (CI excludes 0) | 0.647 |
+
+The fusion gain does not depend on the seed pair: it is positive for **9 of 9** pairs (+0.025 to +0.044, mean +0.037).
+
+**A3. Two encoders or just two models** (plain averaging, no fusion). Any two-model average beats a single model by +0.010 to +0.012 (CIs exclude 0). A cross-encoder pair (UNI2-h + H-optimus-0) beats a same-encoder seed pair by only +0.002 (−0.001 to +0.005) in mIoU. It is clearly better on Normal gland, +0.015 (+0.003 to +0.031), and slightly worse on In situ (−0.009).
+
+**A4. TTA.** Single models: plain vs TTA −0.005 to +0.002 (within noise). `ens_w4`: TTA adds +0.011 (+0.003 to +0.021), mostly In situ. `ens_w6`: all-plain 0.654 vs 0.655. Once the fusion decides In situ, TTA adds almost nothing.
+
+**A5 (E4). The two parts of the In situ models.** The In situ share comes from the mean of 3 seeds, a = 1. The new cell is 512 px without the loss.
+
+| In situ share from | No extra loss | In situ vs Invasive loss (0.5, In situ ×2) |
+|---|--:|--:|
+| 512 px patches | 0.622 | 0.625 |
+| 1024 px ROI crops | 0.643 | **0.655** (= `ens_w6`) |
+| None (`ens_w4`) | 0.625 | |
+
+The 1024 px view does most of the work. The loss adds +0.012, but only together with the 1024 px view. At 512 px neither part helps: the share from 512 px runs without the loss is even slightly below `ens_w4` (−0.003).
+
+**A6. The square In situ false positives.** There were two ideas. The first predicts the In situ models with overlapping 1024 px windows instead of one 512 px patch at a time. The second drops some In situ components of each stitched ROI and relabels their pixels to the best class other than In situ. A component is dropped if it is smaller than A px, or if its mean In situ share from the In situ models is below t. The grid has 48 options: 2 prediction modes × A in {0, 2k, 5k, 10k, 20k, 50k} × t in {0, 0.6, 0.7, 0.8}.
+
+| Option | Pooled mIoU | Δ vs `ens_w6` (95% CI) | Per-ROI mIoU | Δ per-ROI (95% CI) | In situ lesion F1 | Real In situ regions found / In situ regions predicted |
+|---|--:|--:|--:|--:|--:|--:|
+| `ens_w6` | 0.655 | | 0.665 | | 0.319 | 6 of 9 / 43 |
+| In situ models with overlapping windows | 0.627 | −0.028 (−0.068 to +0.010) | 0.682 | +0.017 (−0.016 to +0.057) | 0.295 | 2 of 9 / 25 |
+| **Filter: A = 2000 px, t = 0.8** | **0.665** | +0.010 (−0.007 to +0.046) | **0.710** | **+0.046 (+0.018 to +0.080)** | **0.500** | 6 of 9 / 20 |
+| Filter: A = 50000 px, t = 0.8 | 0.665 | +0.010 (−0.009 to +0.046) | 0.711 | +0.046 (+0.016 to +0.083) | 0.550 | 5 of 9 / 11 |
+
+- **Split-half check** (chosen on half the patients, scored on the other half, 20 splits). On per-ROI mIoU the pick gains **+0.037 ± 0.014 and is ahead in 20 of 20**. On pooled mIoU it gains only +0.003 ± 0.008 (ahead in 14 of 20): the false positives are few pixels but cost whole ROIs.
+- **Which ROIs change.** With A = 2000, t = 0.8, 7 ROIs without In situ go from about 0.58 to about 0.90 ROI mIoU: roi_0114, 0117, 0168, 0221, 0245, 0260 and 0285. Five of them are among the 6 false-positive ROIs listed in Section 14.5. The cost falls on roi_0216 (TCGA, real In situ): In situ IoU drops from 0.529 to 0.407.
+- **Overlapping windows** remove the square edges but lose real In situ. This matches every earlier `tta` vs `slide` comparison on foundation models.
+- **Added to `ens_w6` on 2026-12-19.** The loss-weight sweep (SW below) left the In situ source of `ens_w6` as it is, so the filter with A = 2000 px and t = 0.8 was added: the best pooled mIoU on Validation, and almost the best per-ROI mIoU (0.710 vs 0.711; A = 50000 loses one of the 9 real In situ regions). It is the optional `insitu_filter` entry of `scripts/ensemble.py` (`results/ensembles/ens_w6/ensemble.json`; the version without it is kept as `ens_w6_nofilter`, and in `outputs/final_ens_w6_nofilter` on the GPU machine). `results/abl2/check_filter.py` checks it: without the filter `ensemble.py apply` gives the old confusion matrix and byte-identical PNGs; with it, exactly the IoUs above, computed separately by `abl2_analysis.py`. Stitched Validation ROIs give pooled mIoU 0.6652 and per-ROI mIoU 0.7104. After K1–K2 left the filtered `ens_w6` as the Validation pick (Section 14.7), Test was run once for it on 2026-12-19 (Section 14.5): 0.595 against 0.589 for the 12/18 version (+0.005, −0.003 to +0.027), per-ROI mIoU 0.690 → 0.709 (+0.019, +0.002 to +0.040).
+
+![ens_w6 with the In situ filter on roi_0260: the square In situ areas of the 12/18 version are gone (ROI mIoU 0.576 → 0.923)](figures/roi_val_0260_insitu_filter_w6.jpg)
+
+#### Encoder and decoder (E1, E2; GPU)
+
+All runs use the week-4 recipe (6 epochs, encoder LR 5e-5, EMA, batch 8 × 2), `tta`, final.pt, 3 seeds. Differences are between 3-seed means, with a patient bootstrap; the threshold for "better" is 0.0134.
+
+**E1. Pathology pretraining or just a big model?** H-optimus-0 against DINOv2 ViT-g/14 reg4 trained on natural images (LVD-142M). They have the same timm architecture (1.1B parameters), the same layers 9/19/29/39, UPerNet and recipe.
+
+| Encoder | mIoU (sd) | Invasive | In situ | Normal gland | RUMC In situ |
+|---|--:|--:|--:|--:|--:|
+| H-optimus-0 (pathology) | **0.592** (0.013) | 0.693 | 0.176 | 0.684 | 0.556 |
+| DINOv2 ViT-g/14 (natural images) | 0.538 (0.009) | 0.661 | 0.101 | 0.581 | 0.274 |
+
+Pathology pretraining adds **+0.054 (−0.021 to +0.113)**, four times the threshold. Every H-optimus-0 seed (0.578–0.603) beats every DINOv2 seed (0.527–0.544). The CI includes 0 because Normal gland varies a lot between patients: +0.103 (−0.15 to +0.26). In situ gains +0.075. A rough split of the step from B3 (0.464) to H-optimus-0 (0.592): about +0.07 from a large ViT encoder plus the recipe, and about +0.05 from pathology pretraining. B3 uses its own recipe, so the first part is only approximate.
+
+**E2. Does the decoder matter?** UNI2-h with only `model.decoder` changed (`upernet`, `upernet_noppm`, `mlp`; new option in `src/pfm.py`, default unchanged).
+
+| Decoder | mIoU (sd) | In situ | Normal gland | In situ→Invasive |
+|---|--:|--:|--:|--:|
+| UPerNet (PPM + FPN, as in `ens_w6`) | 0.592 (0.023) | 0.192 | 0.680 | 0.548 |
+| UPerNet without pyramid pooling | 0.602 (0.006) | 0.212 | 0.701 | 0.512 |
+| SegFormer-style MLP head | 0.592 (0.013) | 0.183 | 0.694 | 0.530 |
+
+- **Pyramid pooling** (the PSP / DeepLabV3+ idea), UPerNet − no PPM: −0.010 (−0.024 to +0.003). It does not help. Without it, fewer In situ pixels are labelled Invasive (−0.036, CI excludes 0), and seeds vary less.
+- **FPN top-down path** (the U-Net skip idea), no PPM − MLP: +0.010 (−0.003 to +0.025), below the threshold.
+- **UPerNet vs SegFormer's MLP head**: −0.0002. They are the same.
+
+With a strong pathology encoder, the decoder does not matter. The report should credit the encoder, not UPerNet.
+
+#### Loss weights and Phikon-v2 seeds (SW, E3; GPU)
+
+**SW. Was the loss weight a lucky pick?** UNI2-h on 1024 px crops with the In situ vs Invasive loss, 3 seeds per setting, `tta`, final.pt. The last column uses each setting's 3 seeds as the In situ source of the fusion, with the best a in {0.25, 0.5, 0.75, 1}.
+
+| Loss weight, In situ weight inside it | Single model mIoU (sd) | In situ | Normal gland | In situ→Invasive | As In situ source of the fusion |
+|---|--:|--:|--:|--:|--:|
+| **0.5, ×2 (`ens_w6`)** | 0.599 (0.011) | **0.325** | 0.580 | **0.332** | **0.655** (a = 1) |
+| 0.25, ×2 | 0.600 (0.007) | 0.316 | 0.590 | 0.366 | 0.654 (a = 0.75) |
+| 1, ×2 | 0.600 (0.008) | 0.301 | 0.605 | 0.391 | 0.654 (a = 1) |
+| 0.5, ×1 | 0.599 (0.002) | 0.288 | 0.611 | 0.406 | 0.646 (a = 1) |
+| All 12 runs averaged | | | | | 0.655 (a = 0.75) |
+
+- As single models, all four settings tie in mIoU. They differ on In situ: the `ens_w6` setting labels the fewest In situ pixels as Invasive. Without the extra In situ weight (×1), that rate rises by +0.074 (+0.010 to +0.136).
+- In the fusion, no setting beats the `ens_w6` setting, and neither does the average of all 12 runs. The split-half check (21 options, including `ens_w4`) picks the `ens_w6` setting in 13 of 20 halves. So (0.5, ×2) was not a lucky pick, and the In situ source of `ens_w6` stays.
+- With the A6 filter added, the 12-run average is no better either (per-ROI mIoU 0.703 vs 0.710).
+
+**E3. Phikon-v2 + UPerNet against the control, 3 seeds.** Phikon-v2 + UPerNet with the near-baseline recipe (`t1_pfm_r0`: 10 epochs, LR 2e-5, batch 8, no EMA, 200 warm-up steps), against the control (SegFormer MiT-B2, B3 recipe, `t1_sf2_r0`). Both use the best Validation epoch, plain, scored from the per-patch confusion matrices saved in training.
+
+| Model | Seeds 42 / 43 / 44 | Mean (sd) | Invasive | In situ | Normal gland |
+|---|---|--:|--:|--:|--:|
+| Phikon-v2 + UPerNet | 0.522 / 0.514 / 0.513 | **0.516** (0.005) | 0.667 | 0.086 | 0.511 |
+| SegFormer MiT-B2 (control) | 0.471 / 0.466 / 0.456 | 0.464 (0.008) | 0.643 | 0.102 | 0.318 |
+
+- **+0.052 (−0.051 to +0.142).** Every Phikon-v2 seed beats every control seed. Almost all of the gain is Normal gland: +0.193 (−0.22 to +0.52; the CI is wide because Normal gland varies a lot between patients). Invasive gains +0.023 (+0.006 to +0.040). In situ does not improve (−0.017).
+- Reproducibility: seed 42, retrained with today's code, gives 0.5245 (original 0.5219).
+- The earlier evidence was one seed (0.498, stable mIoU).
+- `t1_sf2_long` (SegFormer with the tuned recipe), seeds 43–44: not run.
+
+### 14.7 Combining `ens_w6` with the `exp/segnext-fusion` v3 ensemble (K1–K2, 2026-12-19)
+
+Kevin shared the per-patch probabilities of `N_final_v3_ensemble` (the equal average of 7 members) for Validation and Test (GitHub Release `v3-ensemble-probs`, issue #2; SHA-256 checked). Put into our patch order, they reproduce v3's 0.6284 on Validation and 0.5955 on Test exactly. Every choice below was made on Validation. No option uses the source of a patch. Test was used only to check the alignment: `ens_w6` (12/18) and v3, each alone, gave their known Test scores. Scripts and results are in [`results/k1k2/`](../results/k1k2/): `k_combo.py` scores the combinations with the 12/18 `ens_w6` (no filter), and `k_combo2.py` with the filtered `ens_w6`.
+
+Probabilities are mixed as (1 − w) · `ens_w6` + w · v3 and rounded to 1/255, as in `scripts/ensemble.py`. K1 asks how to combine: w = 0.5 (nothing fitted), one weight w (grid 0 to 1 in steps of 0.05), or one weight per class. A fitted option counts only if it also wins when its weights are chosen on half the patients and scored on the other half (20 halves of 14 and 15 patients). K2 leaves one part out inside the combination. With the filter, each In situ component needs an In situ share. Two readings were tried: the combination's own share inside the tumour, p2 / (p1 + p2), which for `ens_w6` alone is exactly its fused share, and the share of our three In situ models.
+
+| Option (Validation) | mIoU | In situ | Normal gland | Per-ROI mIoU | JB In situ | Δ mIoU vs `ens_w6` (95% CI) |
+|---|--:|--:|--:|--:|--:|--:|
+| `ens_w6` (filtered) | **0.6652** | 0.376 | 0.765 | 0.710 | 0.721 | |
+| v3 | 0.6284 | 0.368 | 0.629 | 0.669 | 0.146 | −0.037 (−0.137 to +0.049) |
+| w = 0.5, filter on the combination's share | 0.6266 | 0.239 | 0.750 | 0.701 | 0.000 | −0.039 (−0.104 to +0.009) |
+| w = 0.5, filter on our In situ models' share | 0.6632 | 0.373 | 0.754 | 0.703 | 0.710 | −0.002 (−0.023 to +0.015) |
+| w = 0.2 (best single weight on all of Validation), filter on the combination's share | 0.6673 | 0.378 | 0.768 | 0.714 | 0.712 | +0.002 (−0.003 to +0.009) |
+| One weight per class (0.5, 0.8, 0.4, 0), filter on the combination's share | 0.6320 | 0.242 | 0.769 | 0.707 | 0.000 | −0.033 (−0.098 to +0.012) |
+
+| Split-half check (fit on 14 patients, score on the other 15) | With the filter (on the combination's share) | Without the filter |
+|---|--:|--:|
+| One weight − `ens_w6` | −0.005 ± 0.022 (ahead 10/20) | −0.003 ± 0.026 (11/20) |
+| One weight per class − `ens_w6` | −0.038 ± 0.038 (2/20) | −0.005 ± 0.024 (11/20, 1/16 of the pixels) |
+| Picking among `ens_w6`, v3, w = 0.5 and the fitted weight − `ens_w6` | −0.019 ± 0.042 (9/20) | −0.003 ± 0.026 (11/20) |
+| w = 0.5 − `ens_w6` (nothing fitted) | −0.026 ± 0.020 (2/20) | +0.007 ± 0.010 (16/20) |
+
+- **With the filter, v3 adds nothing on Validation.** The best single weight (w = 0.2) gains +0.002, and chosen on half the patients it loses 0.005 on the other half. By the K1 rule, the pick is the filtered `ens_w6` alone; that is what Test measured (Section 14.5).
+- **Without the filter**, the plain average was ahead: 0.6599 against 0.6549 (+0.005, −0.013 to +0.023), with In situ +0.019 and Normal gland −0.010. The best single weight, w = 0.4, reached 0.6618, and one weight per class 0.6673 (+0.012, +0.002 to +0.026), but both lost on held-out patients (table above). The filter alone gains +0.010. Both act on In situ, and their gains do not add up.
+- **The filter's threshold does not carry over to a combination.** With the combination's own share, every w ≥ 0.3 removes JB's real In situ (0.72 → 0.00; pooled In situ 0.24). Averaging with v3, whose JB In situ is 0.146, pulls the share of large JB In situ areas below 0.8. With our In situ models' share, those areas stay.
+- **K2: our In situ fusion is still needed inside the combination.** At w = 0.2 with the filter: without the fusion (`ens_w4` + v3, no filter) −0.047 (−0.102 to −0.001), In situ −0.175; In situ share from v3 instead of our In situ models −0.050 (−0.123 to +0.003), JB In situ 0.000; share from our In situ models only −0.001; filter on our In situ models' share −0.001. Without the filter at w = 0.5, dropping the fusion costs −0.040 (−0.093 to +0.005) and In situ −0.154.
+- **K3**, which v3 members matter, needs the probabilities of each of the 7 members. They were requested from Kevin (issue #2) and have not arrived yet. **K4** ran on Kevin's side (issue #4, Validation, one seed each): for v3, scales 1.0 + 0.75 against 1.0 only +0.006 (−0.016 to +0.034), In situ +0.043; for its Kaiko ViT-B/8 member, the hierarchical loss +0.015 (−0.020 to +0.047), In situ +0.047; keeping only the In situ vs Invasive term of that loss costs Normal gland −0.115.
+- **Caveat.** The filter was chosen on Validation for `ens_w6`, not for the combinations, so this comparison slightly favours `ens_w6`. Re-tuning the filter for each combination would add another choice made on the same 29 patients, so it was not done.
