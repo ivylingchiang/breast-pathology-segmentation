@@ -1,0 +1,49 @@
+{
+ "seed_used": {
+  "B1 U-Net": "outputs/t1_unet_r0_sd44/pred_validation_plain",
+  "B2 DeepLabV3+": "outputs/t1_dlv3_r0_sd43/pred_validation_plain",
+  "B3 SegFormer": "~/evalcheck/pred_cpu/t1_sf2_r0_sd43/pred_validation_plain"
+ },
+ "rois": [
+  {
+   "roi_id": "roi_0216",
+   "source": "TCGA",
+   "patient_id": "patient_0120",
+   "size": [
+    2070,
+    1160
+   ],
+   "class_pixels": {
+    "Other": 1723071,
+    "Invasive": 78160,
+    "In situ": 599969,
+    "Normal gland": 0
+   },
+   "roi_mIoU": {
+    "B1 U-Net": 0.257,
+    "B2 DeepLabV3+": 0.468,
+    "B3 SegFormer": 0.488
+   }
+  },
+  {
+   "roi_id": "roi_0173",
+   "source": "RUMC",
+   "patient_id": "patient_0191",
+   "size": [
+    1103,
+    1090
+   ],
+   "class_pixels": {
+    "Other": 1096261,
+    "Invasive": 0,
+    "In situ": 0,
+    "Normal gland": 106005
+   },
+   "roi_mIoU": {
+    "B1 U-Net": 0.457,
+    "B2 DeepLabV3+": 0.244,
+    "B3 SegFormer": 0.478
+   }
+  }
+ ]
+}

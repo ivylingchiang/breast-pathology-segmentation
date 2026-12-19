@@ -1,0 +1,5 @@
+_base_: configs/b2_deeplabv3plus_r34.yaml
+name: t1_dlv3_r0_sd42
+stage: 1
+priority: P0
+seed: 42

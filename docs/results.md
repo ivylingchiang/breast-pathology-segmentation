@@ -413,6 +413,8 @@ Paired patient bootstrap against the mean of the 3 control seeds:
 
 Every version beats the control on Validation. For `ens_w2b` and `ens_w3`, per-ROI and per-patient mIoU gains are +0.08 to +0.11; for `ens_w4` they are +0.137 and +0.147. All their CIs exclude 0.
 
+The control is the best of the three README baselines. On 2026-12-17, B1 (U-Net R34) and B2 (DeepLabV3+ R34) were retrained with the same recipe and seeds 42–44: B1 0.412, B2 0.446, B3 (the control) 0.464, 3-seed means, `best.pt`, `plain`. B3 − B1 is +0.052 (+0.026 to +0.082); B3 − B2 is +0.018 (−0.003 to +0.049). Details: [`results/baselines/`](../results/baselines/).
+
 ## 9. Where `ens_w4` still fails
 
 Confusion matrix on Validation (rows: true class; columns: predicted class; % of each row):
@@ -612,6 +614,7 @@ The branch does not isolate which of these gives the In situ gain. Its Midnight-
 | `results/ensembles/<name>/` | `ensemble.json` (members, bias, honest bias check, candidate scores) and `metrics_validation.json` for `ens_a`, `ens_b`, `ens_w2a`, `ens_w2b`, `ens_w3`, `ens_w4`, `ens_w5`, `ens_w6` (since 12/19 with `insitu_filter`), `ens_w6_nofilter` (the 12/18 version) (written by hand, Section 14.4), and `final` (= `ens_w6` since 2026-12-18) | `scripts/ensemble.py` |
 | `results/evaluation/main_tol16.*` | Full metric panel of 31 sources (9 week-2 option groups × 3 seeds, `ens_w2a`, 3 control seeds), with Kendall τ (evaluation.md, Section 7) | `scripts/evaluate.py` |
 | `results/evaluation/control_cpu.json`, `tol4.*`, `tol48.*` | Control panel; boundary F1 at 4 and 48 px | `scripts/evaluate.py` |
+| `results/baselines/` | The three README baselines with 3 seeds each (Section 8): B1 and B2 retrained on 2026-12-17 with the control's recipe, B3 = the control. Configs, `evaluate.py` panel, 3-seed digest with paired bootstrap, example figure, logs | `run_baselines.sh`, `run_score.sh` |
 | `results/evaluation/w3_tol16.*`, `w3_vs_w2b.*` | Panel with the week-3 models; first w3-vs-w2b comparison (published versions, not like for like) | `scripts/evaluate.py` |
 | `results/final_model/w3_vs_w2b_{nobias,bias}.*`, `vs_control.*` | Section 5 like-for-like comparison and Section 8 | `run_compare.sh` |
 | `results/final_model/nested_select.*` | Section 5 re-selection on patient halves | `nested_select.py` |

@@ -1,0 +1,12 @@
+[t1_dlv3_r0_sd43] device=cuda amp=None params=22.4M train=3583 val=764 commit=None
+[t1_dlv3_r0_sd43] epoch 01/10 loss 0.5912 (18s) | val mIoU 0.3026  mDice 0.3723  acc 0.7768  IoU[0:0.745  1:0.466  2:0.000  3:0.000] *best*
+[t1_dlv3_r0_sd43] epoch 02/10 loss 0.4471 (16s) | val mIoU 0.3457  mDice 0.4233  acc 0.7974  IoU[0:0.756  1:0.574  2:0.015  3:0.038] *best*
+[t1_dlv3_r0_sd43] epoch 03/10 loss 0.3996 (16s) | val mIoU 0.3363  mDice 0.4364  acc 0.7325  IoU[0:0.732  1:0.478  2:0.073  3:0.063]
+[t1_dlv3_r0_sd43] epoch 04/10 loss 0.3761 (16s) | val mIoU 0.3968  mDice 0.5198  acc 0.7600  IoU[0:0.743  1:0.521  2:0.086  3:0.237] *best*
+[t1_dlv3_r0_sd43] epoch 05/10 loss 0.3485 (16s) | val mIoU 0.4159  mDice 0.5282  acc 0.8112  IoU[0:0.766  1:0.617  2:0.080  3:0.200] *best*
+[t1_dlv3_r0_sd43] epoch 06/10 loss 0.3133 (16s) | val mIoU 0.4320  mDice 0.5435  acc 0.8149  IoU[0:0.776  1:0.603  2:0.038  3:0.311] *best*
+[t1_dlv3_r0_sd43] epoch 07/10 loss 0.2896 (16s) | val mIoU 0.4100  mDice 0.5218  acc 0.8078  IoU[0:0.781  1:0.590  2:0.088  3:0.181]
+[t1_dlv3_r0_sd43] epoch 08/10 loss 0.2739 (16s) | val mIoU 0.4049  mDice 0.5247  acc 0.7752  IoU[0:0.770  1:0.531  2:0.084  3:0.235]
+[t1_dlv3_r0_sd43] epoch 09/10 loss 0.2564 (16s) | val mIoU 0.4500  mDice 0.5755  acc 0.8094  IoU[0:0.775  1:0.600  2:0.113  3:0.311] *best*
+[t1_dlv3_r0_sd43] epoch 10/10 loss 0.2450 (16s) | val mIoU 0.4238  mDice 0.5475  acc 0.7850  IoU[0:0.768  1:0.553  2:0.093  3:0.281]
+[t1_dlv3_r0_sd43] done in 2.9 min. Best Validation mIoU 0.4500 at epoch 9; stable mIoU 0.4369
