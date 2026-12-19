@@ -1,0 +1,17 @@
+# B1 best recipe (uc2) for Issue #5: u0 + class-aware sampler (In situ 6, Normal gland 12)
+# + HED and colour augmentation (ud4) + CE + Dice 1.0 (ul1).
+_base_: configs/b1_unet_r34.yaml
+name: uc2_sd43
+seed: 43
+train:
+  epochs: 30
+data:
+  sampler: class_aware
+  sampler_weights:
+    insitu: 6.0
+    normal: 12.0
+  aug:
+    hed: true
+    color: true
+loss:
+  dice: 1.0
