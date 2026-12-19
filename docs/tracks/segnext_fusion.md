@@ -1,8 +1,8 @@
 # SegNeXt fusion v3 (RTX 5070 Ti release)
 
-> Moved from the top-level README of branch `exp/segnext-fusion` (git author: kevin) when it was merged into `main` on 2026-12-18; that README had replaced the project README. The text is unchanged; only the title and relative link paths were adjusted. The full release, code and records are in [experiments/segnext_fusion_v3_20261214/](../../experiments/segnext_fusion_v3_20261214/).
+> Moved from the top-level README of branch `exp/segnext-fusion` (git author: kevin) when it was merged into `main` on 2026-12-18, and updated from it on 2026-12-19 (commit d854319); that README had replaced the project README. The text is unchanged; only the title and relative link paths were adjusted. The full release, code and records are in [experiments/segnext_fusion_v3_20261214/](../../experiments/segnext_fusion_v3_20261214/).
 
-## RTX 5070 Ti experiment release — `v3` (`2026-12-18T10:44:24+08:00`)
+## RTX 5070 Ti experiment release — `v3` (`2026-12-19T14:33:26+08:00`)
 
 Full release snapshot & tables: [experiments/segnext_fusion_v3_20261214/README.md](../../experiments/segnext_fusion_v3_20261214/README.md).
 Dataset images (`Tiger/`), probability caches (`*.npy`), and large checkpoints (`*.pt`) stay local outside Git.
@@ -97,6 +97,24 @@ Color legend: **Gray** = Other | **Red** = Invasive tumor | **Blue** = In-situ c
 ![Test roi_0251 Cystic Pseudolumen FP](../../experiments/segnext_fusion_v3_20261214/results/records/N_final_v3_ensemble/evaluation/test/previews/roi_0251.png)
 - **`roi_0244` (JB Test, `mIoU 40.82%`)**: Lower smooth boundary of a circumscribed invasive nest voted DCIS.
 ![Test roi_0244 Circumscribed Nest Boundary](../../experiments/segnext_fusion_v3_20261214/results/records/N_final_v3_ensemble/evaluation/test/previews/roi_0244.png)
+
+## Issue #4 Ablation K4 (Validation — Source of v3 In situ Gain)
+
+Full per-patient & per-patch 4×4 confusion matrices and paired patient bootstrap CIs (`B=2,000`): [`experiments/segnext_fusion_v3_20261214/results/ablation_k4/`](../../experiments/segnext_fusion_v3_20261214/results/ablation_k4/k4_ablation_summary.json).
+
+| Ablation Entry (Validation) | mIoU | Other | Invasive | DCIS | Normal | IS→Inv | TCGA mIoU (IS) | RUMC mIoU (IS) | JB mIoU (IS) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`v3` as-is (`1.0+0.75` for 5, `1.0` for 2)** | **62.84%** | 81.4% | 70.2% | **36.8%** | 62.9% | 26.7% | **58.0% (38.5%)** | 62.1% (39.4%) | 64.4% (14.6%) |
+| **`v3` Scale `1.0` only (all 7 members)** | 62.22% | 81.4% | 69.6% | 32.5% | **65.4%** | 31.4% | 56.9% (30.5%) | **63.6% (42.1%)** | 64.4% (14.5%) |
+| **`N10` Full 3-Level Hier (`hier=0.25`, `1.0+0.75`)** | **59.64%** | 79.0% | 68.6% | **38.2%** | 52.8% | 18.5% | **54.2% (36.7%)** | 58.3% (31.2%) | 79.8% (70.0%) |
+| **`N10` No Hier (`hier=0.0`, `1.0+0.75`)** | 58.14% | 79.1% | 66.6% | 33.5% | **53.3%** | **13.1%** | 52.3% (29.2%) | 59.5% (33.9%) | **81.5% (78.2%)** |
+| **`N10` DCIS-only Hier (`dcis_only`, `1.0+0.75`)** | 56.84% | 80.6% | 68.7% | 36.2% | 41.8% | 23.6% | 47.2% (33.3%) | 55.4% (30.4%) | 75.4% (75.6%) |
+| `N10` Full 3-Level Hier (`1.0` only) | 58.44% | 77.7% | 66.6% | 34.5% | 55.0% | 22.5% | 53.1% (32.0%) | 60.3% (34.3%) | 71.3% (54.7%) |
+| `N10` No Hier (`1.0` only) | 56.22% | 78.1% | 64.5% | 29.9% | 52.4% | 16.7% | 50.9% (25.1%) | 61.5% (37.1%) | 72.9% (65.3%) |
+| `N10` DCIS-only Hier (`1.0` only) | 55.13% | 80.2% | 68.0% | 30.2% | 42.1% | 30.6% | 44.8% (24.4%) | 55.7% (29.0%) | 75.6% (75.4%) |
+
+- **Key K4 Findings**: (1) Two-scale inference (`1.0+0.75`) adds `+0.62%` mIoU / `+4.27%` DCIS IoU (`+8.0%` TCGA DCIS) on `v3` while trading `-2.48%` Normal; even at scale `1.0` alone `v3` holds `32.54%` DCIS. (2) Full 3-level hierarchical loss adds `+1.50%` mIoU / `+4.66%` DCIS (`+7.5%` TCGA DCIS) at `1.0+0.75` (`+2.23%` mIoU / `+4.59%` DCIS at `1.0`) over matched `N10` without hierarchy. (3) Using ONLY the DCIS-vs-Invasive term (`dcis_only`) lifts DCIS (`+2.70%` at `ms`) but drops Normal Gland by `-11.48%` (`53.3% -> 41.8%`), showing why the upper two hierarchy levels (Epithelial/Other & Benign/Neoplastic) are essential in a single end-to-end model.
+- **Issue #2 FP16 Probabilities**: Exact `N_final_v3_ensemble` Validation (`0.6284`) & Test (`0.5955`) FP16 `(N, 4, 512, 512)` probability arrays and ordered `patch_id` JSON manifests are published in GitHub Release tag **`v3-ensemble-probs`**.
 
 ## Validation Summary
 

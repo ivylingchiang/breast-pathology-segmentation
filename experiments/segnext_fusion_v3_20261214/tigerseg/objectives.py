@@ -38,22 +38,25 @@ def lovasz_softmax_loss(logits, target):
     return torch.stack(losses).mean()
 
 
-def _hierarchical_pathology_loss(logits, target, valid, dcis_pos_weight=2.0):
+def _hierarchical_pathology_loss(logits, target, valid, dcis_pos_weight=2.0, hier_mode="all"):
     """Enforce clinical tissue hierarchy: Epithelial vs Stroma, Benign vs Neoplastic, DCIS vs Invasive."""
+    if hier_mode not in {"all", "dcis_only"}:
+        raise ValueError(f"Unknown hier_mode: {hier_mode}")
     if valid.sum() == 0:
         return logits.sum() * 0.0
     terms = []
-    # 1. Epithelial ({1, 2, 3}) vs Other ({0})
-    epi_logit = torch.logsumexp(logits[:, 1:], dim=1) - logits[:, 0]
-    epi_tgt = (target > 0).float()
-    terms.append(F.binary_cross_entropy_with_logits(epi_logit[valid], epi_tgt[valid]))
+    if hier_mode == "all":
+        # 1. Epithelial ({1, 2, 3}) vs Other ({0})
+        epi_logit = torch.logsumexp(logits[:, 1:], dim=1) - logits[:, 0]
+        epi_tgt = (target > 0).float()
+        terms.append(F.binary_cross_entropy_with_logits(epi_logit[valid], epi_tgt[valid]))
 
-    # 2. Benign Gland ({3}) vs Neoplastic ({1, 2}) restricted to epithelial pixels
-    epi_mask = valid & (target > 0)
-    if epi_mask.any():
-        ben_logit = logits[:, 3] - torch.logsumexp(logits[:, 1:3], dim=1)
-        ben_tgt = (target == 3).float()
-        terms.append(F.binary_cross_entropy_with_logits(ben_logit[epi_mask], ben_tgt[epi_mask]))
+        # 2. Benign Gland ({3}) vs Neoplastic ({1, 2}) restricted to epithelial pixels
+        epi_mask = valid & (target > 0)
+        if epi_mask.any():
+            ben_logit = logits[:, 3] - torch.logsumexp(logits[:, 1:3], dim=1)
+            ben_tgt = (target == 3).float()
+            terms.append(F.binary_cross_entropy_with_logits(ben_logit[epi_mask], ben_tgt[epi_mask]))
 
     # 3. Conditional DCIS ({2}) vs Invasive ({1}) restricted to neoplastic pixels (focal + gentle pos weight)
     mal_mask = valid & ((target == 1) | (target == 2))
@@ -65,6 +68,8 @@ def _hierarchical_pathology_loss(logits, target, valid, dcis_pos_weight=2.0):
         pw = torch.where(dcis_tgt > 0.5, float(dcis_pos_weight), 1.0)
         terms.append((((1.0 - pt) ** 1.5) * pw * bce).sum() / pw.sum().clamp_min(1.0))
 
+    if not terms:
+        return logits.sum() * 0.0
     return torch.stack(terms).mean()
 
 
@@ -91,7 +96,7 @@ def _boundary_contour_loss(probs, one_hot, valid):
 
 def segmentation_loss(logits, target, kind="ce", dice_weight=0.5, label_smoothing=0.0, aux_weight=0.4,
                       lovasz_weight=0.3, focal_gamma=2.0, class_weights=None,
-                      hier_weight=0.0, boundary_weight=0.0, dcis_pos_weight=2.0):
+                      hier_weight=0.0, boundary_weight=0.0, dcis_pos_weight=2.0, hier_mode="all"):
     if isinstance(logits, dict):
         if "deep_supervision" in logits:
             outputs = logits["deep_supervision"]
@@ -108,14 +113,17 @@ def segmentation_loss(logits, target, kind="ce", dice_weight=0.5, label_smoothin
                 loss = loss + weight / total * segmentation_loss(
                     output, labels, kind, dice_weight, label_smoothing, aux_weight,
                     lovasz_weight, focal_gamma, class_weights,
-                    hier_weight=hier_weight, boundary_weight=boundary_weight, dcis_pos_weight=dcis_pos_weight)
+                    hier_weight=hier_weight, boundary_weight=boundary_weight, dcis_pos_weight=dcis_pos_weight,
+                    hier_mode=hier_mode)
             return loss
         return (segmentation_loss(logits["main"], target, kind, dice_weight, label_smoothing, aux_weight,
                                   lovasz_weight, focal_gamma, class_weights,
-                                  hier_weight=hier_weight, boundary_weight=boundary_weight, dcis_pos_weight=dcis_pos_weight)
+                                  hier_weight=hier_weight, boundary_weight=boundary_weight, dcis_pos_weight=dcis_pos_weight,
+                                  hier_mode=hier_mode)
                 + aux_weight * segmentation_loss(logits["aux"], target, kind, dice_weight, label_smoothing, aux_weight,
                                                  lovasz_weight, focal_gamma, class_weights,
-                                                 hier_weight=hier_weight, boundary_weight=boundary_weight, dcis_pos_weight=dcis_pos_weight))
+                                                 hier_weight=hier_weight, boundary_weight=boundary_weight, dcis_pos_weight=dcis_pos_weight,
+                                                 hier_mode=hier_mode))
     # Compute probabilities/reductions in FP32 even when model forward uses AMP.
     logits = logits.float()
     valid = target != 255
@@ -177,12 +185,12 @@ def segmentation_loss(logits, target, kind="ce", dice_weight=0.5, label_smoothin
                     base_loss = base_loss + float(boundary_weight) * _boundary_contour_loss(probabilities, one_hot, valid_4d)
         if hier_weight > 0:
             base_loss = base_loss + float(hier_weight) * _hierarchical_pathology_loss(
-                logits, target, valid, dcis_pos_weight=dcis_pos_weight
+                logits, target, valid, dcis_pos_weight=dcis_pos_weight, hier_mode=hier_mode
             )
         return base_loss
     if hier_weight > 0:
         base_loss = base_loss + float(hier_weight) * _hierarchical_pathology_loss(
-            logits, target, valid, dcis_pos_weight=dcis_pos_weight
+            logits, target, valid, dcis_pos_weight=dcis_pos_weight, hier_mode=hier_mode
         )
     if boundary_weight > 0:
         safe_target = target.masked_fill(~valid, 0)

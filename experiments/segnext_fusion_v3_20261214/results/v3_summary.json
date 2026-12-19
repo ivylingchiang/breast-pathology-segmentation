@@ -2477,6 +2477,310 @@
     }
   },
   {
+    "run": "N10_ablation_no_hier",
+    "family": "ablation_k4",
+    "eval": "validation_tta_slide",
+    "split": "validation",
+    "mode": "tta_slide",
+    "miou": 0.5621525606552374,
+    "macro_dice": 0.7022222842181506,
+    "pixel_accuracy": 0.8248048444302465,
+    "iou_other": 0.7811248651512953,
+    "iou_invasive": 0.6446861247137584,
+    "iou_in_situ": 0.2988989849496858,
+    "iou_normal": 0.5239002678062105,
+    "dcis_precision": 0.38340188758212385,
+    "dcis_recall": 0.5755784284213804,
+    "normal_precision": 0.6298420602105389,
+    "normal_recall": 0.7569675354742409,
+    "confusion_matrix": [
+      [
+        74342253,
+        15335802,
+        1089677,
+        198373
+      ],
+      [
+        3128954,
+        41069678,
+        3197213,
+        64987
+      ],
+      [
+        940367,
+        774323,
+        2673114,
+        256418
+      ],
+      [
+        137902,
+        133963,
+        12090,
+        884428
+      ]
+    ],
+    "by_source": {
+      "JB": {
+        "miou": 0.7288922678919791,
+        "macro_dice": 0.8407606722835727,
+        "per_class_iou": {
+          "other": 0.8636240224987904,
+          "invasive_tumor": 0.71491482749192,
+          "in_situ_carcinoma": 0.6532909302412848,
+          "normal_glands": 0.683739291335921
+        }
+      },
+      "RUMC": {
+        "miou": 0.6148628087032174,
+        "macro_dice": 0.7373644298248229,
+        "per_class_iou": {
+          "other": 0.8898227665102616,
+          "invasive_tumor": 0.7801585461400788,
+          "in_situ_carcinoma": 0.37118110200965765,
+          "normal_glands": 0.41828882015287155
+        }
+      },
+      "TCGA": {
+        "miou": 0.508874829690539,
+        "macro_dice": 0.6520568311935884,
+        "per_class_iou": {
+          "other": 0.7471314919685982,
+          "invasive_tumor": 0.6307763351442077,
+          "in_situ_carcinoma": 0.2508823951264069,
+          "normal_glands": 0.406709096522943
+        }
+      }
+    }
+  },
+  {
+    "run": "N10_ablation_no_hier",
+    "family": "ablation_k4",
+    "eval": "validation_tta_slide_ms",
+    "split": "validation",
+    "mode": "tta_slide",
+    "miou": 0.581421072374568,
+    "macro_dice": 0.720155402983169,
+    "pixel_accuracy": 0.836920523499721,
+    "iou_other": 0.7914884005046858,
+    "iou_invasive": 0.6657580388889159,
+    "iou_in_situ": 0.33519380082550415,
+    "iou_normal": 0.5332440492791658,
+    "dcis_precision": 0.4351191546581567,
+    "dcis_recall": 0.5934268430751157,
+    "normal_precision": 0.5921626879719031,
+    "normal_recall": 0.8427519058390955,
+    "confusion_matrix": [
+      [
+        75483166,
+        14211653,
+        1028510,
+        242776
+      ],
+      [
+        3349124,
+        41493204,
+        2538971,
+        79533
+      ],
+      [
+        923447,
+        608920,
+        2756006,
+        355849
+      ],
+      [
+        129956,
+        43346,
+        10424,
+        984657
+      ]
+    ],
+    "by_source": {
+      "JB": {
+        "miou": 0.8153085831755013,
+        "macro_dice": 0.8976081966283357,
+        "per_class_iou": {
+          "other": 0.8914818113933335,
+          "invasive_tumor": 0.7846623588690423,
+          "in_situ_carcinoma": 0.7824408210410847,
+          "normal_glands": 0.8026493413985444
+        }
+      },
+      "RUMC": {
+        "miou": 0.5950026163077881,
+        "macro_dice": 0.7157928225203416,
+        "per_class_iou": {
+          "other": 0.8910118799152392,
+          "invasive_tumor": 0.7847871763900115,
+          "in_situ_carcinoma": 0.3393449639296435,
+          "normal_glands": 0.36486644499625825
+        }
+      },
+      "TCGA": {
+        "miou": 0.5232805900297778,
+        "macro_dice": 0.6667707383921805,
+        "per_class_iou": {
+          "other": 0.7573531343043496,
+          "invasive_tumor": 0.6494748409550452,
+          "in_situ_carcinoma": 0.2924161811085406,
+          "normal_glands": 0.39387820375117555
+        }
+      }
+    }
+  },
+  {
+    "run": "N10_ablation_dcis_only_hier",
+    "family": "ablation_k4",
+    "eval": "validation_tta_slide",
+    "split": "validation",
+    "mode": "tta_slide",
+    "miou": 0.5513315067176099,
+    "macro_dice": 0.6890849114158709,
+    "pixel_accuracy": 0.8473235446074836,
+    "iou_other": 0.8023994774750846,
+    "iou_invasive": 0.6798935696141178,
+    "iou_in_situ": 0.3022559453724774,
+    "iou_normal": 0.42077703440876,
+    "dcis_precision": 0.5980860334288868,
+    "dcis_recall": 0.3792973290251844,
+    "normal_precision": 0.454861330875035,
+    "normal_recall": 0.8488363832750049,
+    "confusion_matrix": [
+      [
+        78526670,
+        11330761,
+        775422,
+        333252
+      ],
+      [
+        5695849,
+        40937583,
+        408334,
+        419066
+      ],
+      [
+        1026236,
+        1420159,
+        1761541,
+        436286
+      ],
+      [
+        176617,
+        0,
+        0,
+        991766
+      ]
+    ],
+    "by_source": {
+      "JB": {
+        "miou": 0.7563305304316287,
+        "macro_dice": 0.8597235572508994,
+        "per_class_iou": {
+          "other": 0.863448074119085,
+          "invasive_tumor": 0.6940126896736941,
+          "in_situ_carcinoma": 0.7537225088883994,
+          "normal_glands": 0.7141388490453361
+        }
+      },
+      "RUMC": {
+        "miou": 0.5572644584555101,
+        "macro_dice": 0.6793750867444966,
+        "per_class_iou": {
+          "other": 0.8839390459064751,
+          "invasive_tumor": 0.7406413256489958,
+          "in_situ_carcinoma": 0.2902818630222131,
+          "normal_glands": 0.3141955992443564
+        }
+      },
+      "TCGA": {
+        "miou": 0.4483875226283006,
+        "macro_dice": 0.5625640618749622,
+        "per_class_iou": {
+          "other": 0.7770494685104472,
+          "invasive_tumor": 0.6751727105611819,
+          "in_situ_carcinoma": 0.2441345663547393,
+          "normal_glands": 0.09719334508683405
+        }
+      }
+    }
+  },
+  {
+    "run": "N10_ablation_dcis_only_hier",
+    "family": "ablation_k4",
+    "eval": "validation_tta_slide_ms",
+    "split": "validation",
+    "mode": "tta_slide",
+    "miou": 0.5684305420625162,
+    "macro_dice": 0.7072193107416449,
+    "pixel_accuracy": 0.8521697954365385,
+    "iou_other": 0.8060311996378503,
+    "iou_invasive": 0.6870817983907782,
+    "iou_in_situ": 0.3622041562481389,
+    "iou_normal": 0.4184050139732974,
+    "dcis_precision": 0.6462117556042093,
+    "dcis_recall": 0.4517949400351663,
+    "normal_precision": 0.4579076670279837,
+    "normal_recall": 0.8290620455792321,
+    "confusion_matrix": [
+      [
+        79049224,
+        10824571,
+        761459,
+        330851
+      ],
+      [
+        5889040,
+        40800459,
+        387284,
+        384049
+      ],
+      [
+        1017298,
+        1096841,
+        2098236,
+        431847
+      ],
+      [
+        199721,
+        0,
+        0,
+        968662
+      ]
+    ],
+    "by_source": {
+      "JB": {
+        "miou": 0.7542450552130252,
+        "macro_dice": 0.8582596180436803,
+        "per_class_iou": {
+          "other": 0.8633106121796534,
+          "invasive_tumor": 0.6886966648705157,
+          "in_situ_carcinoma": 0.7563333609317747,
+          "normal_glands": 0.7086395828701568
+        }
+      },
+      "RUMC": {
+        "miou": 0.5544487908634799,
+        "macro_dice": 0.6764402278385256,
+        "per_class_iou": {
+          "other": 0.8819857463018886,
+          "invasive_tumor": 0.7402606175391729,
+          "in_situ_carcinoma": 0.3043374361239555,
+          "normal_glands": 0.29121136348890253
+        }
+      },
+      "TCGA": {
+        "miou": 0.4718149597388534,
+        "macro_dice": 0.5879884900009487,
+        "per_class_iou": {
+          "other": 0.7823617406187366,
+          "invasive_tumor": 0.6837610373167431,
+          "in_situ_carcinoma": 0.33254400361135894,
+          "normal_glands": 0.08859305740857487
+        }
+      }
+    }
+  },
+  {
     "run": "N11_dual_scale_kaiko_vitb8_roicrop_hier",
     "family": "new_v3",
     "eval": "validation_tta_slide",

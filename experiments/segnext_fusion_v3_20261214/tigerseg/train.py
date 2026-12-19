@@ -88,6 +88,7 @@ def configured_loss(logits, target, config):
         hier_weight=config.get("hier_weight", 0.0),
         boundary_weight=config.get("boundary_weight", 0.0),
         dcis_pos_weight=config.get("dcis_pos_weight", 2.0),
+        hier_mode=config.get("hier_mode", "all"),
     )
 
 
