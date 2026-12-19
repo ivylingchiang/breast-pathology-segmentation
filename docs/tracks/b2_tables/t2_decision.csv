@@ -1,0 +1,9 @@
+Config,Change,Seeds,Stable mIoU,Δ,Counts?,IoU Other,IoU Invasive,IoU In situ,IoU Normal gland
+b2_base,none,3,0.417 ± 0.011,,,0.773,0.554,0.086,0.255
+b2_m1_samp,M1 class-aware sampling,3,0.435 ± 0.016,+0.018,Yes,0.762,0.551,0.082,0.345
+b2_m3_hed (recommended),M3 HED + colour augmentation,3,0.450 ± 0.021,+0.033,Yes,0.777,0.579,0.111,0.335
+b2_m2_dice,M2 CE + Dice,3,0.428 ± 0.005,+0.011,No,0.771,0.557,0.096,0.289
+b2_m13_samp_hed,M1 + M3,3,0.459 ± 0.007,+0.042,Yes,0.767,0.563,0.099,0.406
+b2_m13_dice,M1 + M3 + M2 CE + Dice,3,0.461 ± 0.006,+0.044,Yes,0.769,0.574,0.105,0.396
+b2_m2_lovasz,M2 CE + Lovász,1,0.412,+0.006 (screen),No,0.773,0.538,0.078,0.257
+b2_m2_wce,M2 weighted CE,1,0.416,+0.010 (screen),No,0.747,0.546,0.086,0.283

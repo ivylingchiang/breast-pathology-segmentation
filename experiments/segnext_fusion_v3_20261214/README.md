@@ -1,6 +1,6 @@
 # Breast Cancer Pathology Segmentation v3 — Midnight-518, Kaiko ViT-B/8, Hierarchical/Boundary Losses & Equal-7 Ensemble
 
-Updated: `2026-12-18T10:44:24+08:00` (RTX 5070 Ti 16GB, Conda Python 3.12 / PyTorch 2.9.1+cu128).
+Updated: `2026-12-19T14:33:26+08:00` (RTX 5070 Ti 16GB, Conda Python 3.12 / PyTorch 2.9.1+cu128).
 
 ## 1. Key Methodology Upgrades in v3 (Over v1 `56.20%` and v2 `61.13%` Val / `58.99%` Test)
 1. **Open-Weight TCGA/H&E Pathology Foundation Models (`kaiko-ai/midnight`, `Kaiko ViT-B/8`) + `ConvNeXt-Large CLIP`**: added `kaiko-ai/midnight` (`ViT-g/14` @ `518px`, `dim=1536`, SwiGLU, top 10/40 blocks unfrozen — **`N8`**), `Kaiko ViT-B/8` (`1/8` dense `64×64` token pyramid — **`N10`** single-scale best Val `59.64%` and **`N11`** dual-scale `44.86%` Test DCIS IoU), and `ConvNeXt-Large CLIP` (`N12`).
