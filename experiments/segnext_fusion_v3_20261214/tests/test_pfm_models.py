@@ -148,3 +148,36 @@ def test_hierarchical_llrd_layer_id():
     assert TimmPathologyUPerNet.layer_id(dummy, "encoder.stages_0.blocks.1.weight") == 1
     assert TimmPathologyUPerNet.layer_id(dummy, "encoder.stages_3.blocks.2.gamma") == 4
     assert TimmPathologyUPerNet.layer_id(dummy, "decoder.psp.weight") is None
+
+
+def test_hierarchical_loss_modes():
+    from tigerseg.objectives import segmentation_loss
+
+    torch.manual_seed(0)
+    logits = torch.randn(2, 4, 16, 16, requires_grad=True)
+    target = torch.randint(0, 4, (2, 16, 16))
+    target[0, :4, :4] = 255
+    loss_all = segmentation_loss(
+        logits, target, kind="ce_dice_lovasz", dice_weight=0.35, lovasz_weight=0.30,
+        hier_weight=0.25, boundary_weight=0.15, dcis_pos_weight=2.0, hier_mode="all",
+    )
+    loss_dcis = segmentation_loss(
+        logits, target, kind="ce_dice_lovasz", dice_weight=0.35, lovasz_weight=0.30,
+        hier_weight=0.25, boundary_weight=0.15, dcis_pos_weight=2.0, hier_mode="dcis_only",
+    )
+    loss_none = segmentation_loss(
+        logits, target, kind="ce_dice_lovasz", dice_weight=0.35, lovasz_weight=0.30,
+        hier_weight=0.0, boundary_weight=0.15, dcis_pos_weight=2.0,
+    )
+    assert torch.isfinite(loss_all) and torch.isfinite(loss_dcis) and torch.isfinite(loss_none)
+    assert float(loss_dcis.detach()) > float(loss_none.detach())
+    # When no neoplastic pixels exist, dcis_only gracefully contributes 0
+    tgt_no_mal = torch.zeros(1, 16, 16, dtype=torch.long)
+    tgt_no_mal[0, :8, :8] = 3
+    loss_dcis_empty = segmentation_loss(
+        logits[:1], tgt_no_mal, kind="ce", hier_weight=0.25, hier_mode="dcis_only",
+    )
+    loss_ce_only = segmentation_loss(logits[:1], tgt_no_mal, kind="ce", hier_weight=0.0)
+    assert torch.allclose(loss_dcis_empty, loss_ce_only)
+    with pytest.raises(ValueError, match="hier_mode"):
+        segmentation_loss(logits, target, kind="ce", hier_weight=0.25, hier_mode="bad_mode")
