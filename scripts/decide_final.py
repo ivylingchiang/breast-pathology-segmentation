@@ -45,6 +45,9 @@ N_BOOT = 2000
 
 def nobias_cms(spec, masks, root, weights_root, chunk=64):
     """Per-patch confusion matrices of the ensemble without its class bias."""
+    if spec.get("insitu_filter"):
+        sys.exit(f"{spec.get('name', 'ensemble')} has an insitu_filter, which this comparison does not apply; "
+                 "compare with scripts/ensemble.py apply instead")
     probs = E.ensemble_probs(spec, "validation", root, weights_root)
     zero = np.zeros(len(spec["bias"]), dtype=np.float32)
     pred = np.zeros((probs.shape[0],) + probs.shape[2:], dtype=np.uint8)

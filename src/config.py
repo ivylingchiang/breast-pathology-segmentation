@@ -33,6 +33,7 @@ DEFAULTS = {
         "drop_path": 0.0,            # stochastic depth rate of the ViT blocks
         "freeze_blocks": 0,          # freeze the patch embedding and the first N ViT blocks
         "input_norm": "none",        # none: ViT gets the ImageNet-normalised input | model: its own mean/std
+        "decoder": "upernet",        # upernet | upernet_noppm (no pyramid pooling) | mlp (SegFormer-style head)
     },
     "data": {
         "source": "patches",         # patches | roi_crop

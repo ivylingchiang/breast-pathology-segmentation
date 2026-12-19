@@ -22,7 +22,16 @@ pyramid (ViTDet / BEiT style):
     layer d -> max pool           -> 1/32
 An optional CNN branch on the raw image adds local detail at 1/4 and 1/8
 (the "CNN adapter" that PFM-DenseBench found to work best). The pyramid goes
-into smp's UPerNetDecoder, which resizes each level by size, so 37 x 37 tokens work too.
+into the decoder (model.decoder), which resizes each level by size, so 37 x 37 tokens work too:
+    upernet         smp's UPerNetDecoder: pyramid pooling (PSP) on the 1/32 level, FPN top-down
+                    pathway with 3x3 convs, fusion at 1/4. The default; every run before 2026-12-19.
+    upernet_noppm   the same, with the PSP module replaced by one 3x3 conv block of the same width
+                    (no pooled global context). Ablation.
+    mlp             SegFormer's all-MLP head: each level projected by a 1x1 conv, upsampled to 1/4,
+                    concatenated, fused by a 1x1 conv (BatchNorm, ReLU). No pyramid pooling, no
+                    top-down pathway, no 3x3 conv. Ablation.
+Every decoder starts with the per-level LayerNorm2d of smp's UPerNetDecoder and outputs
+decoder_channels maps at 1/4, so the segmentation head is the same.
 
 Input normalisation (model.input_norm). The data pipeline normalises with the ImageNet mean/std.
     none    the ViT gets that input as it is (Phikon-v2's own mean/std are the ImageNet ones)
@@ -43,7 +52,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from segmentation_models_pytorch.base import SegmentationHead
-from segmentation_models_pytorch.decoders.upernet.decoder import UPerNetDecoder
+from segmentation_models_pytorch.base import modules as smp_modules
+from segmentation_models_pytorch.decoders.upernet.decoder import LayerNorm2d, UPerNetDecoder
 
 from .data import IMAGENET_MEAN, IMAGENET_STD
 
@@ -274,10 +284,37 @@ class _ConchViT(_TimmViT):
             self.vit.set_grad_checkpointing(True)
 
 
+class _MLPDecoder(nn.Module):
+    """SegFormer-style all-MLP head on the [1/4, 1/8, 1/16, 1/32] pyramid (model.decoder = mlp).
+    Takes the same input list as smp's UPerNetDecoder ([x, x] + pyramid) and returns `channels`
+    maps at 1/4."""
+
+    def __init__(self, in_channels, channels):
+        super().__init__()
+        self.feature_norms = nn.ModuleList([LayerNorm2d(c, eps=1e-6) for c in in_channels])
+        self.proj = nn.ModuleList([nn.Conv2d(c, channels, 1) for c in in_channels])
+        self.fuse = nn.Sequential(nn.Conv2d(len(in_channels) * channels, channels, 1, bias=False),
+                                  nn.BatchNorm2d(channels), nn.ReLU(inplace=True))
+
+    def forward(self, features):
+        feats = features[2:]
+        size = feats[0].shape[2:]
+        outs = []
+        for norm, proj, f in zip(self.feature_norms, self.proj, feats):
+            o = proj(norm(f))
+            outs.append(o if o.shape[2:] == size else F.interpolate(o, size=size, mode="bilinear",
+                                                                   align_corners=False))
+        return self.fuse(torch.cat(outs[::-1], dim=1))
+
+
+DECODERS = ("upernet", "upernet_noppm", "mlp")
+
+
 class PFMSegmenter(nn.Module):
     def __init__(self, backbone="hf:owkin/phikon-v2", layers=(5, 11, 17, 23), num_classes=4,
                  pretrained=True, adapter=False, grad_checkpointing=False, pyramid_dim=256,
-                 decoder_channels=256, drop_path=0.0, freeze_blocks=0, input_norm="none"):
+                 decoder_channels=256, drop_path=0.0, freeze_blocks=0, input_norm="none",
+                 decoder="upernet"):
         super().__init__()
         kind, name = backbone.split(":", 1)
         cls = {"hf": _HFViT, "timm": _TimmViT, "conch": _ConchViT}[kind]
@@ -323,8 +360,16 @@ class PFMSegmenter(nn.Module):
                 "p4": nn.Conv2d(64, p, 1),
                 "p8": nn.Conv2d(128, p, 1),
             })
-        self.decoder = UPerNetDecoder(encoder_channels=[3, 0, p, p, p, p], encoder_depth=5,
-                                      decoder_channels=decoder_channels)
+        if decoder not in DECODERS:
+            raise ValueError(f"model.decoder must be one of {DECODERS}, got {decoder!r}")
+        if decoder == "mlp":
+            self.decoder = _MLPDecoder([p] * 4, decoder_channels)
+        else:
+            self.decoder = UPerNetDecoder(encoder_channels=[3, 0, p, p, p, p], encoder_depth=5,
+                                          decoder_channels=decoder_channels)
+            if decoder == "upernet_noppm":
+                self.decoder.psp = smp_modules.Conv2dReLU(p, decoder_channels, kernel_size=3, padding=1,
+                                                          use_norm="batchnorm")
         self.segmentation_head = SegmentationHead(decoder_channels, num_classes, kernel_size=1, upsampling=4)
 
     def forward(self, x):

@@ -41,6 +41,8 @@ def main():
     if final.exists():
         print(f"{final} exists, skipped")
         return
+    if spec.get("subtype"):
+        sys.exit("ensembles with subtype fusion are not supported here (see scripts/ensemble.py)")
     device = pick_device()
     acc = None
     for m in spec["members"]:

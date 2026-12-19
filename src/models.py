@@ -82,7 +82,8 @@ def build_model(cfg, pretrained=True):
             backbone=m["backbone"], layers=m["layers"], num_classes=NUM_CLASSES,
             pretrained=pretrained and m.get("pretrained", True), adapter=m["adapter"],
             grad_checkpointing=m["grad_checkpointing"], drop_path=m.get("drop_path", 0.0),
-            freeze_blocks=m.get("freeze_blocks", 0), input_norm=m.get("input_norm", "none")))
+            freeze_blocks=m.get("freeze_blocks", 0), input_norm=m.get("input_norm", "none"),
+            decoder=m.get("decoder", "upernet")))
     model = smp.create_model(
         arch=m["arch"],
         encoder_name=m["encoder"],
