@@ -1,0 +1,5 @@
+_base_: configs/b1_unet_r34.yaml
+name: t1_unet_r0_sd44
+stage: 1
+priority: P0
+seed: 44

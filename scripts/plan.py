@@ -19,6 +19,7 @@ Print the plan:
 import argparse
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -32,8 +33,19 @@ MODELS = {
     "cnx": "configs/base/cnx.yaml",
     "pfm": "configs/base/pfm.yaml",
     "sf2": "configs/base/sf2.yaml",
+    # Week 4 (scripts/plan_w4.py): other pathology foundation models on the PFM segmenter.
+    "hibou": "configs/base/pfm_hibou.yaml",
+    "hopt0": "configs/base/pfm_hopt0.yaml",
+    "uni2h": "configs/base/pfm_uni2h.yaml",
+    "vir2": "configs/base/pfm_vir2.yaml",
+    # Week 5 (scripts/plan_w5.py): more pathology foundation models.
+    "conch": "configs/base/pfm_conch.yaml",
+    "midnight": "configs/base/pfm_midnight.yaml",
+    "gigapath": "configs/base/pfm_gigapath.yaml",
+    "hopt1": "configs/base/pfm_hopt1.yaml",
 }
-DEFAULT_LR = {"cnx": 1e-4, "pfm": 2e-5, "sf2": 1e-4}
+DEFAULT_LR = {"cnx": 1e-4, "pfm": 2e-5, "sf2": 1e-4, "hibou": 2e-5, "hopt0": 2e-5, "uni2h": 2e-5, "vir2": 2e-5,
+              "conch": 2e-5, "midnight": 2e-5, "gigapath": 2e-5, "hopt1": 2e-5}
 LR_SWEEP = {"cnx": ([5e-5, 1e-4, 2e-4], 20), "pfm": ([1e-5, 2e-5, 5e-5], 15)}
 DEFAULT_SIGMA = 0.015
 SEEDS = (42, 43, 44)
@@ -63,7 +75,7 @@ def compose(model, comps, extra=None):
     raw = {"_base_": MODELS[model], "data": {"aug": {}}, "loss": {}, "train": {}, "model": {}}
     if "roicrop" in comps:
         raw["data"]["source"] = "roi_crop"
-        raw["data"]["roi_crop_mix"] = RARE_MIX if "samp" in comps else {"uniform": 1.0}
+        raw["data"]["roi_crop_mix"] = dict(RARE_MIX) if "samp" in comps else {"uniform": 1.0}
     elif "samp" in comps:
         raw["data"]["sampler"] = "class_aware"
     if "lovasz" in comps:
@@ -202,12 +214,12 @@ class Ctx:
         got = {r: self.stable(r) for r in runs if self.stable(r) is not None}
         return max(got, key=got.get) if got else None
 
-    def candidates(self, top=10, min_stage=3):
-        """Finished train runs from stage >= min_stage, best stable mIoU first."""
+    def candidates(self, top=10, min_stage=3, max_stage=9):
+        """Finished train runs from stages min_stage..max_stage (week 1), best stable mIoU first."""
         rows = []
         for p in self.out_root.glob("*/summary.json"):
             s = json.loads(p.read_text())
-            if (s.get("stage") or 0) >= min_stage and s.get("stable_mIoU") is not None:
+            if min_stage <= (s.get("stage") or 0) <= max_stage and s.get("stable_mIoU") is not None:
                 rows.append((s["stable_mIoU"], s["name"]))
         return [n for _, n in sorted(rows, reverse=True)[:top]]
 
@@ -223,9 +235,9 @@ def train_run(name, stage, priority, model, comps, ctx, seed=42, extra=None):
             "family": family_of(model, comps, crop)}
 
 
-def predict_cmd(run, mode, stage, priority, ctx, family, phase=0):
+def predict_cmd(run, mode, stage, priority, ctx, family, phase=0, ckpt="best"):
     marker = ctx.out_root / run / f"probs_validation_{mode}.npy"
-    argv = [sys.executable, "scripts/predict.py", "--weights", str(ctx.weights_root / run / "best.pt"),
+    argv = [sys.executable, "scripts/predict.py", "--weights", str(ctx.weights_root / run / f"{ckpt}.pt"),
             "--split", "validation", "--mode", mode, "--save-probs", "--out-root", str(ctx.out_root)]
     if ctx.smoke:
         argv += ["--limit", "16"]
@@ -263,6 +275,22 @@ def _family_from_summary(ctx, run):
 
 
 def stage_runs(stage, ctx):
+    if stage >= 40:  # week 5
+        import plan_w5
+
+        return plan_w5.stage_runs(stage, ctx)
+    if stage >= 30:  # week 4
+        import plan_w4
+
+        return plan_w4.stage_runs(stage, ctx)
+    if stage >= 20:  # week 3
+        import plan_w3
+
+        return plan_w3.stage_runs(stage, ctx)
+    if stage >= 10:  # week 2
+        import plan_w2
+
+        return plan_w2.stage_runs(stage, ctx)
     runs = []
     if stage == 1:
         for s in SEEDS:
@@ -293,18 +321,18 @@ def stage_runs(stage, ctx):
             auto = ctx.auto_comps(m)
             if auto is not None and set(auto) != set(full):
                 runs.append(train_run(f"t3_{m}_auto_sd42", 3, "P0", m, auto, ctx))
-            prio = "P0" if m == "cnx" else "P1"
+            prio = "P0" if m == "cnx" else "P2"
             for c in full:
                 runs.append(train_run(f"t3_{m}_full-{c}_sd42", 3, prio, m, [x for x in full if x != c], ctx))
         runs.append(train_run("t3_sf2_full_sd42", 3, "P0", "sf2", ctx.fixed_comps("sf2"), ctx))
         for c in ctx.fixed_comps("cnx"):
-            runs.append(train_run(f"t3_cnx_full-{c}_sd43", 3, "P1", "cnx",
+            runs.append(train_run(f"t3_cnx_full-{c}_sd43", 3, "P2", "cnx",
                                   [x for x in ctx.fixed_comps("cnx") if x != c], ctx, seed=43))
     elif stage == 4:
         if not ctx.allow_context:
             ctx.log("context", "ALLOW_ROI_CONTEXT is off; stage 4 skipped")
             return []
-        for m, prio in (("cnx", "P1"), ("pfm", "P2")):
+        for m, prio in (("cnx", "P1"), ("pfm", "P1")):
             comps = sorted(set(ctx.final_comps(m)) | {"roicrop"})
             extra = {"data": {"crop": 1024, "epoch_len": 1792}, "train": {"batch_size": 8}}
             r = train_run(f"t4_{m}_ctx1024_sd42", 4, prio, m, comps, ctx, extra=extra)
@@ -370,6 +398,31 @@ def stage_runs(stage, ctx):
 
 
 STAGES = list(range(1, 10))
+# Which plan the runner follows: w1 = stages 1-9 above, w2 = scripts/plan_w2.py (stages 10-17),
+# w3 = scripts/plan_w3.py (stages 20-22), w4 = scripts/plan_w4.py (stages 30-35),
+# w5 = scripts/plan_w5.py (stages 40-48).
+PLAN = os.environ.get("PLAN", "w1")
+
+
+def stage_order():
+    """(stages run for P0, P1 and P2, stages run at the end)."""
+    if PLAN == "w5":
+        import plan_w5
+
+        return plan_w5.MAIN_STAGES, plan_w5.END_STAGES
+    if PLAN == "w4":
+        import plan_w4
+
+        return plan_w4.MAIN_STAGES, plan_w4.END_STAGES
+    if PLAN == "w3":
+        import plan_w3
+
+        return plan_w3.MAIN_STAGES, plan_w3.END_STAGES
+    if PLAN == "w2":
+        import plan_w2
+
+        return plan_w2.MAIN_STAGES, plan_w2.END_STAGES
+    return list(range(1, 9)), [9]
 
 
 def main():

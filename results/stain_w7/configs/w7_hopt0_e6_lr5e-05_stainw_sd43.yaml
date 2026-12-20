@@ -1,0 +1,16 @@
+# Wide stain augmentation (v3 width) on the ens_w6 base recipe. Control: w_hopt0_e6_lr5e-05_base_sd43.
+_base_: configs/base/pfm_hopt0.yaml
+name: w7_hopt0_e6_lr5e-05_stainw_sd43
+stage: 71
+seed: 43
+data:
+  aug:
+    hed: true
+    color: true
+    hed_sigma: 0.35
+    hed_beta_sigma: 0.05
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true

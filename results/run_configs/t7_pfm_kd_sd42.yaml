@@ -1,0 +1,19 @@
+_base_: configs/base/pfm.yaml
+data:
+  aug: {}
+  sampler: class_aware
+loss: {}
+train:
+  ema: 0.999
+  epochs: 45
+  lr: 5.0e-05
+model: {}
+kd:
+  soft_labels: outputs/t7_softlabels/train_probs.npy
+  alpha: 0.5
+  T: 2.0
+  on_ignored_tissue: true
+name: t7_pfm_kd_sd42
+stage: 7
+priority: P2
+seed: 42

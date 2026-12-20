@@ -1,0 +1,13 @@
+_base_: configs/base/cnx.yaml
+data:
+  aug: {}
+loss: {}
+train:
+  ema: 0.999
+  lr: 0.0001
+  epochs: 20
+model: {}
+name: t1_cnx_lr0.0001
+stage: 1
+priority: P0
+seed: 42

@@ -1,0 +1,13 @@
+# Week-4 UNI2-h D recipe (w_uni2h_e6_lr5e-05_base) + the In situ vs Invasive loss term (src/losses.py subtype_loss).
+_base_: configs/base/pfm_uni2h.yaml
+name: w6_uni2h_e6_lr5e-05_subtype0.5w2_sd44
+stage: 60
+seed: 44
+loss:
+  subtype: 0.5
+  subtype_insitu_weight: 2.0
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true

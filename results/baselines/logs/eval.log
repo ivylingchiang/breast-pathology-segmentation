@@ -1,0 +1,11 @@
+scored outputs/t1_unet_r0_sd42/pred_validation_plain
+scored outputs/t1_unet_r0_sd43/pred_validation_plain
+scored outputs/t1_unet_r0_sd44/pred_validation_plain
+scored outputs/t1_dlv3_r0_sd42/pred_validation_plain
+scored outputs/t1_dlv3_r0_sd43/pred_validation_plain
+scored outputs/t1_dlv3_r0_sd44/pred_validation_plain
+scored ~/evalcheck/pred_cpu/t1_sf2_r0_sd42/pred_validation_plain
+scored ~/evalcheck/pred_cpu/t1_sf2_r0_sd43/pred_validation_plain
+scored ~/evalcheck/pred_cpu/t1_sf2_r0_sd44/pred_validation_plain
+
+wrote results/eval_baselines_validation.json

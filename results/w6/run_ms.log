@@ -1,0 +1,13 @@
+== 22:37:30 w_uni2h_e6_lr5e-05_base_sd43 tta_s75
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[w_uni2h_e6_lr5e-05_base_sd43] validation/tta_s75: mIoU 0.6261  mDice 0.7423  acc 0.8589  IoU[0:0.818  1:0.689  2:0.247  3:0.750]  (mIoU 95% CI 0.523-0.707)
+== 22:39:13 w_uni2h_e6_lr5e-05_base_sd43 tta_s50
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[w_uni2h_e6_lr5e-05_base_sd43] validation/tta_s50: mIoU 0.6066  mDice 0.7299  acc 0.8514  IoU[0:0.812  1:0.660  2:0.253  3:0.703]  (mIoU 95% CI 0.495-0.689)
+== 22:40:57 w_hopt0_e6_lr5e-05_base_sd43 tta_s75
+PFM input_norm=model: hf-hub:bioptimus/H-optimus-0 mean (0.7072229981422424, 0.578728973865509, 0.7036169767379761) std (0.21188299357891083, 0.23011699318885803, 0.17751699686050415)
+[w_hopt0_e6_lr5e-05_base_sd43] validation/tta_s75: mIoU 0.5825  mDice 0.6982  acc 0.8585  IoU[0:0.822  1:0.693  2:0.166  3:0.650]  (mIoU 95% CI 0.459-0.664)
+== 22:43:41 w_hopt0_e6_lr5e-05_base_sd43 tta_s50
+PFM input_norm=model: hf-hub:bioptimus/H-optimus-0 mean (0.7072229981422424, 0.578728973865509, 0.7036169767379761) std (0.21188299357891083, 0.23011699318885803, 0.17751699686050415)
+[w_hopt0_e6_lr5e-05_base_sd43] validation/tta_s50: mIoU 0.5376  mDice 0.6520  acc 0.8458  IoU[0:0.811  1:0.655  2:0.102  3:0.583]  (mIoU 95% CI 0.443-0.610)
+== 22:46:26 all done

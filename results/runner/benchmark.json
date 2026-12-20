@@ -1,0 +1,130 @@
+{
+  "device": "NVIDIA GeForce RTX 5090",
+  "sf2_r0": {
+    "batch_size": 8,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 120.29655368111713,
+    "infer_img_s": 351.54562208022566,
+    "peak_mem_gb": 7.58
+  },
+  "sf2": {
+    "batch_size": 16,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 196.8721528265391,
+    "infer_img_s": 583.4711163432061,
+    "peak_mem_gb": 12.28
+  },
+  "cnx": {
+    "batch_size": 16,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 144.20258926567493,
+    "infer_img_s": 430.31798286393615,
+    "peak_mem_gb": 13.45
+  },
+  "cnx_b": {
+    "batch_size": 16,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 113.35261706081198,
+    "infer_img_s": 343.68950346499275,
+    "peak_mem_gb": 16.73
+  },
+  "pfm": {
+    "batch_size": 16,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 38.054124871017244,
+    "infer_img_s": 149.80456323451185,
+    "peak_mem_gb": 12.32
+  },
+  "pfm_adapter": {
+    "batch_size": 16,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 37.346118005379694,
+    "infer_img_s": 147.0809095675987,
+    "peak_mem_gb": 12.41
+  },
+  "cnx_1024": {
+    "batch_size": 8,
+    "crop": 1024,
+    "oom": false,
+    "train_img_s": 35.753032559518275,
+    "infer_img_s": 101.77499444178709,
+    "peak_mem_gb": 26.0
+  },
+  "pfm_adapter_1024": {
+    "batch_size": 8,
+    "crop": 1024,
+    "oom": false,
+    "train_img_s": 7.855799863373961,
+    "infer_img_s": 31.092169991753554,
+    "peak_mem_gb": 20.42
+  },
+  "loader": {
+    "patches": 308.54546084289063,
+    "roi_crop": 298.2865633725961
+  },
+  "hibou": {
+    "batch_size": 16,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 26.784208400393936,
+    "infer_img_s": 108.45085647487703,
+    "peak_mem_gb": 15.1
+  },
+  "hopt0": {
+    "batch_size": 8,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 7.4,
+    "infer_img_s": 42.61808110476878,
+    "peak_mem_gb": 28.5,
+    "note": "12/12 probe: batch 8 x grad_accum 2, EMA in CPU memory (train.ema_device); infer from the batch-16 benchmark"
+  },
+  "uni2h": {
+    "batch_size": 16,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 15.989421214134879,
+    "infer_img_s": 66.67100219309684,
+    "peak_mem_gb": 21.75
+  },
+  "vir2": {
+    "batch_size": 16,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 15.42919039338572,
+    "infer_img_s": 65.12744611755339,
+    "peak_mem_gb": 21.23
+  },
+  "midnight": {
+    "batch_size": 8,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 7.4,
+    "infer_img_s": 42.61808110476878,
+    "peak_mem_gb": 28.5,
+    "note": "w5 starter: copied from hopt0 (ViT-g, same memory settings); benchmark.py builds no EMA"
+  },
+  "conch": {
+    "batch_size": 16,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 104.0040436886369,
+    "infer_img_s": 354.19582964428076,
+    "peak_mem_gb": 8.21
+  },
+  "gigapath": {
+    "batch_size": 8,
+    "crop": 512,
+    "oom": false,
+    "train_img_s": 7.4,
+    "infer_img_s": 42.61808110476878,
+    "peak_mem_gb": 28.5,
+    "note": "w5b 12/17: copied from hopt0 (ViT-g, same memory settings); benchmark.py builds no EMA"
+  }
+}

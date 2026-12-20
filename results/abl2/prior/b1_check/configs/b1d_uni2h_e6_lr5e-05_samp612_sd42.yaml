@@ -1,0 +1,16 @@
+# b1 data-side change on UNI2-h: ud2 (class-aware sampler, In situ x6, Normal gland x12).
+# Control: w_uni2h_e6_lr5e-05_base_sd42 (same recipe without this change).
+_base_: configs/base/pfm_uni2h.yaml
+name: b1d_uni2h_e6_lr5e-05_samp612_sd42
+stage: 70
+seed: 42
+data:
+  sampler: class_aware
+  sampler_weights:
+    insitu: 6.0
+    normal: 12.0
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true

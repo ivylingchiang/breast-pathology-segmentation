@@ -1,0 +1,3 @@
+U slide512ms alone             mIoU 0.6286  IoU 0.818 0.692 0.241 0.763  IS by source {np.str_('JB'): 0.601, np.str_('RUMC'): 0.595, np.str_('TCGA'): 0.021}  dmIoU +0.0032 (-0.0099 to +0.0153)  dIS +0.013 (-0.013 to +0.051)  dNor -0.001 (-0.030 to +0.017)
+U slide512ms + H tta           mIoU 0.6153  IoU 0.820 0.694 0.174 0.773  IS by source {np.str_('JB'): 0.086, np.str_('RUMC'): 0.542, np.str_('TCGA'): 0.013}  dmIoU -0.0101 (-0.0376 to +0.0082)  dIS -0.054 (-0.152 to +0.006)  dNor +0.008 (-0.007 to +0.037)
+U tta + U slide512ms + H tta   mIoU 0.6291  IoU 0.818 0.694 0.234 0.770  IS by source {np.str_('JB'): 0.574, np.str_('RUMC'): 0.597, np.str_('TCGA'): 0.01}  dmIoU +0.0037 (-0.0017 to +0.0124)  dIS +0.007 (-0.005 to +0.035)  dNor +0.005 (-0.004 to +0.015)

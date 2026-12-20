@@ -1,0 +1,16 @@
+{
+ "U": {
+  "tta_vs_saved_mean": 0.0,
+  "tta_vs_saved_max": 0,
+  "slide_vs_predict_slide_mean": 0.0,
+  "slide_vs_predict_slide_max": 0,
+  "ok": true
+ },
+ "H": {
+  "tta_vs_saved_mean": 0.0,
+  "tta_vs_saved_max": 0,
+  "slide_vs_predict_slide_mean": 0.0,
+  "slide_vs_predict_slide_max": 0,
+  "ok": true
+ }
+}

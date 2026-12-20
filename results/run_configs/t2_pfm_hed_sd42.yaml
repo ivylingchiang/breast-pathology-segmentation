@@ -1,0 +1,14 @@
+_base_: configs/base/pfm.yaml
+data:
+  aug:
+    hed: true
+    color: true
+loss: {}
+train:
+  ema: 0.999
+  lr: 5.0e-05
+model: {}
+name: t2_pfm_hed_sd42
+stage: 2
+priority: P0
+seed: 42

@@ -1,0 +1,17 @@
+_base_: configs/base/pfm_uni2h.yaml
+data:
+  aug: {}
+loss: {}
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true
+model:
+  adapter: true
+  freeze_blocks: 10000
+  grad_checkpointing: false
+name: w_uni2h_e6_lr5e-05_adapter_frz_sd43
+stage: 43
+priority: P0
+seed: 43

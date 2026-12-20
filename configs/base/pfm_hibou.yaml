@@ -1,0 +1,9 @@
+# Hibou-L (HistAI): ViT-L/14 with register tokens, self-supervised (DINOv2) on pathology, 0.3B params.
+# Apache-2.0; gated on Hugging Face (accept the terms first). Loaded into transformers'
+# Dinov2WithRegistersModel, so the repo's custom code does not run (src/pfm.py).
+# Same size as Phikon-v2: the most direct swap. 24 blocks: Phikon-v2's layers and layer decay.
+_base_: configs/base/pfm.yaml
+model:
+  backbone: hf:histai/hibou-L
+  layers: [5, 11, 17, 23]
+  input_norm: model

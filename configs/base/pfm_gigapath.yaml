@@ -1,0 +1,14 @@
+# Prov-GigaPath tile encoder (Providence / Microsoft): ViT-g, self-supervised (DINOv2) on pathology
+# tiles, 1.1B params. Apache-2.0 (research use); gated. Card: timm, 224 px, ImageNet
+# mean/std (input_norm: model checks the repo's pretrained_cfg).
+# 40 blocks: layers, layer decay and memory settings as H-optimus-0 (configs/base/pfm_hopt0.yaml).
+_base_: configs/base/pfm.yaml
+model:
+  backbone: timm:hf-hub:prov-gigapath/prov-gigapath
+  layers: [9, 19, 29, 39]
+  input_norm: model
+train:
+  layer_decay: 0.907
+  ema_device: cpu
+  batch_size: 8
+  grad_accum: 2

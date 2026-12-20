@@ -1,0 +1,24 @@
+_base_: configs/base/pfm.yaml
+data:
+  aug:
+    hed: true
+    color: true
+  source: roi_crop
+  roi_crop_mix:
+    uniform: 0.5
+    insitu: 0.25
+    normal: 0.25
+loss:
+  lovasz: 1.0
+  label_smoothing: 0.05
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true
+model:
+  adapter: true
+name: w_pfm_e6_lr5e-05_adapter+hed+lovasz+ls+roicrop+samp_sd43
+stage: 11
+priority: P0
+seed: 43

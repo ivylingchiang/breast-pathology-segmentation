@@ -1,0 +1,44 @@
+== 2026-12-20 16:12:23 apply validation
+[ensemble] In situ filter {'min_area': 2000, 'min_share': 0.8}: {'components': 76, 'dropped': 59, 'pixels_relabelled': 800871}
+[ensemble] validation: mIoU 0.6722  mDice 0.7892  acc 0.8665  IoU[0:0.820  1:0.706  2:0.377  3:0.785]
+validation 0.6722281649895201 want 0.6722281649895201 {'min_area': 2000, 'min_share': 0.8, 'components': 76, 'dropped': 59, 'pixels_relabelled': 800871} {'components': 76, 'dropped': 59, 'pixels_relabelled': 800871}
+== 2026-12-20 16:12:42 check (first 2 Validation ROIs re-predicted)
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[     20s] w_uni2h_e6_lr5e-05_base_sd43: ROI 1/2 roi_0010 2048x2560
+[     28s] w_uni2h_e6_lr5e-05_base_sd43: ROI 2/2 roi_0013 1536x1536
+[     28s] U43 slide512ms vs ~/slide_ens: {'patches': 29, 'max_abs_diff': 0, 'mean_abs_diff': 0.0}
+PFM input_norm=model: hf-hub:bioptimus/H-optimus-0 mean (0.7072229981422424, 0.578728973865509, 0.7036169767379761) std (0.21188299357891083, 0.23011699318885803, 0.17751699686050415)
+[     59s] w_hopt0_e6_lr5e-05_base_sd43: ROI 1/2 roi_0010 2048x2560
+[     71s] w_hopt0_e6_lr5e-05_base_sd43: ROI 2/2 roi_0013 1536x1536
+[     71s] H43 slide512ms vs ~/slide_ens: {'patches': 29, 'max_abs_diff': 0, 'mean_abs_diff': 0.0}
+[     71s] CHECK OK
+== 2026-12-20 16:13:54 predict test
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[     13s] w_uni2h_e6_lr5e-05_base_sd43: ROI 1/43 roi_0002 2048x1536
+[     69s] w_uni2h_e6_lr5e-05_base_sd43: ROI 6/43 roi_0048 2048x2560
+[    119s] w_uni2h_e6_lr5e-05_base_sd43: ROI 11/43 roi_0075 1536x1536
+[    199s] w_uni2h_e6_lr5e-05_base_sd43: ROI 16/43 roi_0099 1536x1536
+[    326s] w_uni2h_e6_lr5e-05_base_sd43: ROI 21/43 roi_0129 4608x4608
+[    374s] w_uni2h_e6_lr5e-05_base_sd43: ROI 26/43 roi_0179 2048x3072
+[    462s] w_uni2h_e6_lr5e-05_base_sd43: ROI 31/43 roi_0205 1536x1536
+[    544s] w_uni2h_e6_lr5e-05_base_sd43: ROI 36/43 roi_0251 2560x4608
+[    628s] w_uni2h_e6_lr5e-05_base_sd43: ROI 41/43 roi_0272 5120x3072
+[    656s] saved test/w_uni2h_e6_lr5e-05_base_sd43_slide512ms.npy (766, 4, 512, 512)
+PFM input_norm=model: hf-hub:bioptimus/H-optimus-0 mean (0.7072229981422424, 0.578728973865509, 0.7036169767379761) std (0.21188299357891083, 0.23011699318885803, 0.17751699686050415)
+[    676s] w_hopt0_e6_lr5e-05_base_sd43: ROI 1/43 roi_0002 2048x1536
+[    765s] w_hopt0_e6_lr5e-05_base_sd43: ROI 6/43 roi_0048 2048x2560
+[    843s] w_hopt0_e6_lr5e-05_base_sd43: ROI 11/43 roi_0075 1536x1536
+[    967s] w_hopt0_e6_lr5e-05_base_sd43: ROI 16/43 roi_0099 1536x1536
+[   1166s] w_hopt0_e6_lr5e-05_base_sd43: ROI 21/43 roi_0129 4608x4608
+[   1242s] w_hopt0_e6_lr5e-05_base_sd43: ROI 26/43 roi_0179 2048x3072
+[   1380s] w_hopt0_e6_lr5e-05_base_sd43: ROI 31/43 roi_0205 1536x1536
+[   1509s] w_hopt0_e6_lr5e-05_base_sd43: ROI 36/43 roi_0251 2560x4608
+[   1640s] w_hopt0_e6_lr5e-05_base_sd43: ROI 41/43 roi_0272 5120x3072
+[   1683s] saved test/w_hopt0_e6_lr5e-05_base_sd43_slide512ms.npy (766, 4, 512, 512)
+[   1684s] TEST DONE
+== 2026-12-20 16:41:59 apply test
+[ensemble] In situ filter {'min_area': 2000, 'min_share': 0.8}: {'components': 103, 'dropped': 73, 'pixels_relabelled': 533966}
+[ensemble] test: mIoU 0.6012  mDice 0.7352  acc 0.8703  IoU[0:0.832  1:0.710  2:0.381  3:0.481]
+== 2026-12-20 16:42:18 evaluate
+== 2026-12-20 16:43:28 stitch
+== 2026-12-20 16:43:39 all done

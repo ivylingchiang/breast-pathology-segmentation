@@ -9,6 +9,10 @@ Modes:
     slide   run on the full ROI with overlapping windows (stride = crop / 2,
             Gaussian-weighted), then cut each patch out. Uses neighbouring
             patches' *images* (never labels); needs ALLOW_ROI_CONTEXT=1.
+    sNN     wider view at scale NN/100 (s75, s50): each patch is predicted from a
+            window of 512 / scale native pixels centred on it, shrunk to 512 px
+            (cells at that scale), and its own part of the output is cut back out.
+            Same ROI-context rule as slide. Combines with tta (tta_s75).
 """
 import os
 from pathlib import Path
@@ -22,7 +26,7 @@ from .config import from_dict
 from .data import (IGNORE_INDEX, NUM_CLASSES, PATCH, PatchDataset, crop_with_pad, load_manifest, normalize,
                    read_ids, roi_paths)
 from .metrics import batch_confusion, metrics_from_cm
-from .models import build_model
+from .models import build_model, with_scale
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,7 +40,8 @@ def load_checkpoint(path, device):
     cfg = from_dict(ckpt["config"])
     model = build_model(cfg, pretrained=False)
     model.load_state_dict({k: v.float() if v.is_floating_point() else v for k, v in ckpt["model"].items()})
-    return model.to(device).eval(), cfg
+    # data.scale != 1: the model takes native-resolution input and resizes it itself.
+    return with_scale(model, cfg).to(device).eval(), cfg
 
 
 def autocast_for(device):
@@ -139,6 +144,59 @@ def predict_slide(model, data_root, split, device, crop=1024, tta=False, batch_s
     yield 0, out
 
 
+def view_scale(mode):
+    """The wider-view scale of a mode such as "tta_s75" (0.75), or None."""
+    for tok in mode.split("_"):
+        if len(tok) > 1 and tok[0] == "s" and tok[1:].isdigit():
+            return int(tok[1:]) / 100.0
+    return None
+
+
+@torch.no_grad()
+def predict_context(model, data_root, split, device, scale, tta=False, batch_size=8, limit=None):
+    """Wider-view inference (mode sNN). Yields (start_index, uint8 probs) in patch-id order.
+
+    Each patch is predicted from a native window of PATCH / scale px centred on it, cut from the
+    ROI image with white padding past its edge (as the course patches are padded), shrunk to PATCH
+    px with area interpolation (as RoiCropDataset does at data.scale), and the patch's own part of
+    the upsampled output is kept. Uses neighbouring patches' images, never labels.
+    """
+    import cv2
+    import torch.nn.functional as F
+
+    if not roi_context_allowed():
+        raise RuntimeError("wider-view inference uses neighbouring patches; set ALLOW_ROI_CONTEXT=1 if the TAs allow it")
+    if not 0 < scale < 1:
+        raise ValueError(f"view scale must be in (0, 1), got {scale}")
+    autocast = autocast_for(device)
+    ids = read_ids(data_root, split)
+    man = load_manifest(str(data_root)).set_index("patch_id").loc[ids]
+    win = int(round(PATCH / scale))
+    off = (win - PATCH) // 2
+    n = len(ids) if limit is None else min(limit, len(ids))
+    img, img_rid = None, None
+    start, batch = 0, []
+
+    def run(images):
+        p = forward_probs(model, torch.stack(images).to(device), autocast, tta)
+        p = F.interpolate(p, size=(win, win), mode="bilinear", align_corners=False)
+        return to_uint8(p[:, :, off:off + PATCH, off:off + PATCH]).cpu()
+
+    for i in range(n):
+        r = man.iloc[i]
+        if r["roi_id"] != img_rid:
+            img_rid = r["roi_id"]
+            img = np.load(roi_paths(data_root, split, img_rid)[0], mmap_mode="r")
+        crop = crop_with_pad(img, int(r["y"]) - off, int(r["x"]) - off, win, 255)
+        crop = cv2.resize(np.ascontiguousarray(crop), (PATCH, PATCH), interpolation=cv2.INTER_AREA)
+        batch.append(normalize(crop))
+        if len(batch) == batch_size:
+            yield start, run(batch)
+            start, batch = i + 1, []
+    if batch:
+        yield start, run(batch)
+
+
 def predict_split(model, cfg, split, device, mode="plain", batch_size=8, limit=None):
     """Full uint8 prob array (N, C, H, W) for a split.
 
@@ -150,8 +208,13 @@ def predict_split(model, cfg, split, device, mode="plain", batch_size=8, limit=N
     out = torch.zeros((n, NUM_CLASSES, PATCH, PATCH), dtype=torch.uint8)
     tta = "tta" in mode
     if "slide" in mode:
-        gen = predict_slide(model, data_root, split, device, crop=max(cfg["data"]["crop"], 1024), tta=tta,
+        # Windows of at least 1024 model pixels; at data.scale s they cover 1024 / s native pixels.
+        crop = int(round(max(cfg["data"]["crop"], 1024) / cfg["data"].get("scale", 1.0)))
+        gen = predict_slide(model, data_root, split, device, crop=crop, tta=tta,
                             batch_size=max(1, batch_size // 2), max_rois=2 if limit else None)
+    elif view_scale(mode) is not None:
+        gen = predict_context(model, data_root, split, device, view_scale(mode), tta=tta,
+                              batch_size=batch_size, limit=limit)
     else:
         gen = predict_patches(model, data_root, split, device, tta=tta, batch_size=batch_size)
     for start, p in gen:

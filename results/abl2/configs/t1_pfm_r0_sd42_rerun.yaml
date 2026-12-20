@@ -1,0 +1,16 @@
+_base_: configs/base/pfm.yaml
+data:
+  aug: {}
+loss: {}
+train:
+  ema: null
+  lr: 2.0e-05
+  epochs: 10
+  batch_size: 8
+  warmup_epochs: null
+  warmup_steps: 200
+model: {}
+name: t1_pfm_r0_sd42_rerun
+stage: 73
+priority: P0
+seed: 42

@@ -1,0 +1,12 @@
+{
+ "U43": {
+  "patches": 29,
+  "max_abs_diff": 0,
+  "mean_abs_diff": 0.0
+ },
+ "H43": {
+  "patches": 29,
+  "max_abs_diff": 0,
+  "mean_abs_diff": 0.0
+ }
+}

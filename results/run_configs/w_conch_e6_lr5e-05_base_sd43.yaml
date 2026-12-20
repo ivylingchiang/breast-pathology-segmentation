@@ -1,0 +1,14 @@
+_base_: configs/base/pfm_conch.yaml
+data:
+  aug: {}
+loss: {}
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true
+model: {}
+name: w_conch_e6_lr5e-05_base_sd43
+stage: 41
+priority: P0
+seed: 43

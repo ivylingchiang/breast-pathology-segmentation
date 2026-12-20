@@ -11,9 +11,10 @@ Outputs (outputs/<name>/, or outputs/_smoke/<name>/ with --smoke):
     best_metrics.json  Validation metrics of the best epoch (by mIoU)
     patch_cm_best.npz  per-patch confusion matrices at the best epoch
     summary.json       written last; its presence marks the run as finished
-Weights: weights/<name>/best.pt (EMA weights if EMA is on, fp16). While the
-run is in progress, weights/<name>/last.pt holds the full training state, and
-restarting the same command resumes from it.
+Weights: weights/<name>/best.pt (EMA weights if EMA is on, fp16). With
+train.save_final, weights/<name>/final.pt holds the last epoch's weights in the
+same format. While the run is in progress, weights/<name>/last.pt holds the
+full training state, and restarting the same command resumes from it.
 
 Exit codes: 0 ok, 3 out of memory, 4 loss NaN/inf for 20 steps in a row, 1 other.
 
@@ -45,7 +46,7 @@ from src.data import (IGNORE_INDEX, PatchDataset, RoiCropDataset, class_aware_we
                       class_freq)
 from src.losses import build_loss  # noqa: E402
 from src.metrics import batch_confusion, format_metrics, metrics_from_cm  # noqa: E402
-from src.models import build_model, param_groups  # noqa: E402
+from src.models import build_model, param_groups, with_scale  # noqa: E402
 
 EXIT_OOM, EXIT_NAN = 3, 4
 
@@ -101,23 +102,51 @@ def git_commit():
 
 
 class EMA:
-    """Exponential moving average of weights, with the usual early-step warm-up."""
+    """Exponential moving average of weights, with the usual early-step warm-up.
 
-    def __init__(self, model, decay):
+    device="cpu" keeps the average in CPU memory (train.ema_device): the same update, for a model
+    whose weights, gradients, AdamW state and a GPU copy of the average do not fit together
+    (H-optimus-0, 1.1B params). Each update copies the weights through pinned buffers; evaluation
+    moves the average to the GPU and back (to_eval / from_eval)."""
+
+    def __init__(self, model, decay, device=None):
         self.module = copy.deepcopy(model).eval()
+        if device is not None:
+            self.module.to(device)
         for p in self.module.parameters():
             p.requires_grad_(False)
         self.decay = decay
         self.updates = 0
+        self.device = torch.device(device) if device is not None else None
+        self._bufs = None
 
     @torch.no_grad()
     def update(self, model):
         self.updates += 1
         d = min(self.decay, (1 + self.updates) / (10 + self.updates))
-        for e, p in zip(self.module.parameters(), model.parameters()):
-            e.lerp_(p.detach(), 1 - d)
+        params = [p.detach() for p in model.parameters()]
+        ema_params = list(self.module.parameters())
+        if params and params[0].device != ema_params[0].device:
+            if self._bufs is None:
+                self._bufs = [torch.empty_like(e, pin_memory=params[0].is_cuda) for e in ema_params]
+            for b, p in zip(self._bufs, params):
+                b.copy_(p, non_blocking=True)
+            if params[0].is_cuda:
+                torch.cuda.synchronize(params[0].device)
+            params = self._bufs
+        for e, p in zip(ema_params, params):
+            e.lerp_(p, 1 - d)
         for e, b in zip(self.module.buffers(), model.buffers()):
             e.copy_(b)
+
+    def to_eval(self, device):
+        if self.device is not None:
+            self.module.to(device)
+        return self.module
+
+    def from_eval(self):
+        if self.device is not None:
+            self.module.to(self.device)
 
 
 @torch.no_grad()
@@ -157,9 +186,11 @@ def build_train_set(cfg, data_root):
         if kd:
             raise ValueError("kd works with data.source=patches only")
         return RoiCropDataset(data_root, "train", crop=d["crop"], mix=d["roi_crop_mix"],
-                              epoch_len=d["epoch_len"], aug_cfg=d["aug"])
+                              epoch_len=d["epoch_len"], aug_cfg=d["aug"], scale=d["scale"])
+    if d["scale"] < 1:
+        raise ValueError("data.scale < 1 needs data.source=roi_crop (a 512 px patch has no wider view)")
     soft = (ROOT / kd["soft_labels"]) if kd else None
-    return PatchDataset(data_root, "train", augment=True, aug_cfg=d["aug"], soft_labels=soft)
+    return PatchDataset(data_root, "train", augment=True, aug_cfg=d["aug"], soft_labels=soft, scale=d["scale"])
 
 
 def main():
@@ -242,7 +273,7 @@ def main():
     groups = param_groups(model, cfg)
     optimizer = torch.optim.AdamW(groups, lr=t["lr"], weight_decay=t["weight_decay"])
     scaler = torch.amp.GradScaler("cuda") if amp_dtype == torch.float16 else None
-    ema = EMA(model, t["ema"]) if t.get("ema") else None
+    ema = EMA(model, t["ema"], t.get("ema_device")) if t.get("ema") else None
 
     accum = max(1, t["grad_accum"])
     batches = min(len(train_loader), args.max_train_batches or len(train_loader))
@@ -338,9 +369,10 @@ def main():
 
         tag = ""
         if epoch % eval_every == 0 or epoch == t["epochs"]:
-            eval_model = ema.module if ema is not None else model
+            eval_model = ema.to_eval(device) if ema is not None else model
             t1 = time.time()
-            metrics, cms, ids = evaluate(eval_model, val_loader, device, autocast, channels_last,
+            # Validation patches stay at 512 native px; with data.scale != 1 the model input is resized.
+            metrics, cms, ids = evaluate(with_scale(eval_model, cfg), val_loader, device, autocast, channels_last,
                                          args.max_val_batches)
             row["eval_sec"] = round(time.time() - t1, 1)
             row.update({k: v for k, v in metrics.items() if k != "confusion_matrix"})
@@ -352,6 +384,8 @@ def main():
                     {"epoch": epoch, "split": "validation", **metrics}, indent=2))
                 np.savez_compressed(out_dir / "patch_cm_best.npz", cm=cms, ids=np.array(ids))
                 tag = " *best*"
+            if ema is not None:
+                ema.from_eval()
             print(f"[{name}] epoch {epoch:02d}/{t['epochs']} loss {row.get('train_loss', float('nan')):.4f} "
                   f"({train_time:.0f}s) | val {format_metrics(metrics)}{tag}", flush=True)
         else:
@@ -375,6 +409,12 @@ def main():
             "state": state, "config": cfg,
         }, last_path)
 
+    if t.get("save_final"):
+        # Last epoch's weights; also right after a resume that found every epoch done.
+        final_model = ema.module if ema is not None else model
+        atomic_save({"model": half_state_dict(final_model), "config": cfg, "epoch": state["epoch"],
+                     "ema": ema is not None}, w_dir / "final.pt")
+
     evals = [r for r in state["history"] if "mIoU" in r]
     k = max(1, math.ceil(0.2 * len(evals)))
     tail = evals[-k:]
@@ -384,6 +424,7 @@ def main():
         "last_mIoU": evals[-1]["mIoU"] if evals else None,
         "stable_mIoU": float(np.mean([r["mIoU"] for r in tail])) if tail else None,
         **{f"stable_IoU_{c}": float(np.mean([r[f"IoU_{c}"] for r in tail])) for c in range(4) if tail},
+        "final_weights": bool(t.get("save_final")),
         "epochs": t["epochs"], "sec_per_epoch": float(np.mean([r["train_sec"] for r in state["history"]])),
         "train_minutes": round((time.time() - start) / 60, 1),
         "peak_mem_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if device.type == "cuda" else None,

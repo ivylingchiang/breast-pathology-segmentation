@@ -1,0 +1,7 @@
+v3 maps built | 6s
+v3 alone from stitched ROIs: 0.628398 | 8s
+filtered ens_w6 from PNGs: 0.665153 | 9s
+detail v3 alone | 12s
+detail v3 + filter A=2000, t=0.8 | 17s
+detail v3 + filter A=10000, t=0.6 | 22s
+wrote filter_v3.{md,json} | 25s

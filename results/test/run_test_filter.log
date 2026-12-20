@@ -1,0 +1,7 @@
+== 18:56:10 apply test
+[ensemble] In situ filter {'min_area': 2000, 'min_share': 0.8}: {'components': 93, 'dropped': 66, 'pixels_relabelled': 544680}
+[ensemble] test: mIoU 0.5948  mDice 0.7298  acc 0.8685  IoU[0:0.830  1:0.706  2:0.384  3:0.460]
+== 18:56:30 evaluate test vs control
+== 18:57:01 evaluate test vs ens_w6 without the filter
+== 18:57:12 stitch test
+== 18:57:18 all done

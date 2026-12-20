@@ -1,0 +1,16 @@
+_base_: configs/base/pfm.yaml
+data:
+  aug: {}
+loss:
+  lovasz: 1.0
+train:
+  ema: 0.999
+  epochs: 10
+  lr: 5.0e-06
+  warmup_epochs: 0.5
+model: {}
+init_from: weights/t5_pfm_final_sd42/best.pt
+name: t7_pfm_ft_sd42
+stage: 7
+priority: P1
+seed: 42

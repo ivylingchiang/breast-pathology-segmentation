@@ -1,0 +1,15 @@
+_base_: configs/base/pfm.yaml
+data:
+  aug: {}
+loss: {}
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true
+model:
+  freeze_blocks: 12
+name: w_pfm_e6_lr5e-05_base_frz12_sd44
+stage: 16
+priority: P2
+seed: 44

@@ -1,0 +1,10 @@
+# Virchow2 (Paige): ViT-H/14 (width 1280, 32 blocks), 4 register tokens, SwiGLU, trained at 0.25-2 um/px.
+# CC-BY-NC-ND 4.0 (non-commercial research; fine-tuned weights may not be shared); gated.
+# 32 blocks: layers at Phikon-v2's relative depths; layer decay 0.85^(24/32) = 0.885.
+_base_: configs/base/pfm.yaml
+model:
+  backbone: timm:hf-hub:paige-ai/Virchow2
+  layers: [7, 15, 23, 31]
+  input_norm: model
+train:
+  layer_decay: 0.885

@@ -1,0 +1,77 @@
+== 2026-12-19 22:07:26 start
+== 2026-12-19 22:07:26 waiting for slide_ens / a free GPU
+== 2026-12-19 23:11:27 train w7_uni2h_e6_lr5e-05_stainw_sd43 (154 GB free)
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[w7_uni2h_e6_lr5e-05_stainw_sd43] device=cuda amp=torch.bfloat16 params=691.3M train=3583 val=764 commit=02c8b0b
+[w7_uni2h_e6_lr5e-05_stainw_sd43] epoch 01/6 loss 0.3606 (231s) | val mIoU 0.5888  mDice 0.7178  acc 0.8503  IoU[0:0.803  1:0.686  2:0.258  3:0.608] *best*
+[w7_uni2h_e6_lr5e-05_stainw_sd43] epoch 02/6 loss 0.2091 (226s) | val mIoU 0.5781  mDice 0.6988  acc 0.8489  IoU[0:0.805  1:0.679  2:0.184  3:0.644]
+[w7_uni2h_e6_lr5e-05_stainw_sd43] epoch 03/6 loss 0.1705 (226s) | val mIoU 0.6016  mDice 0.7245  acc 0.8518  IoU[0:0.807  1:0.683  2:0.238  3:0.678] *best*
+[w7_uni2h_e6_lr5e-05_stainw_sd43] epoch 04/6 loss 0.1456 (226s) | val mIoU 0.5966  mDice 0.7190  acc 0.8520  IoU[0:0.807  1:0.685  2:0.226  3:0.669]
+[w7_uni2h_e6_lr5e-05_stainw_sd43] epoch 05/6 loss 0.1313 (226s) | val mIoU 0.5978  mDice 0.7190  acc 0.8532  IoU[0:0.810  1:0.685  2:0.221  3:0.675]
+[w7_uni2h_e6_lr5e-05_stainw_sd43] epoch 06/6 loss 0.1233 (226s) | val mIoU 0.6066  mDice 0.7287  acc 0.8544  IoU[0:0.811  1:0.687  2:0.243  3:0.685] *best*
+[w7_uni2h_e6_lr5e-05_stainw_sd43] done in 24.7 min. Best Validation mIoU 0.6066 at epoch 6; stable mIoU 0.6022
+== 2026-12-19 23:37:16 predict w7_uni2h_e6_lr5e-05_stainw_sd43 tta
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[w7_uni2h_e6_lr5e-05_stainw_sd43] validation/tta: mIoU 0.6164  mDice 0.7371  acc 0.8566  IoU[0:0.813  1:0.691  2:0.255  3:0.707]  (mIoU 95% CI 0.517-0.694)
+== 2026-12-19 23:39:59 train w7_hopt0_e6_lr5e-05_stainw_sd43 (151 GB free)
+PFM input_norm=model: hf-hub:bioptimus/H-optimus-0 mean (0.7072229981422424, 0.578728973865509, 0.7036169767379761) std (0.21188299357891083, 0.23011699318885803, 0.17751699686050415)
+[w7_hopt0_e6_lr5e-05_stainw_sd43] device=cuda amp=torch.bfloat16 params=1144.7M train=3583 val=764 commit=02c8b0b
+[w7_hopt0_e6_lr5e-05_stainw_sd43] epoch 01/6 loss 0.3886 (459s) | val mIoU 0.5530  mDice 0.6767  acc 0.8500  IoU[0:0.810  1:0.682  2:0.171  3:0.550] *best*
+[w7_hopt0_e6_lr5e-05_stainw_sd43] epoch 02/6 loss 0.2224 (458s) | val mIoU 0.5578  mDice 0.6748  acc 0.8466  IoU[0:0.818  1:0.664  2:0.138  3:0.612] *best*
+[w7_hopt0_e6_lr5e-05_stainw_sd43] epoch 03/6 loss 0.1842 (458s) | val mIoU 0.5995  mDice 0.7123  acc 0.8516  IoU[0:0.810  1:0.683  2:0.176  3:0.729] *best*
+[w7_hopt0_e6_lr5e-05_stainw_sd43] epoch 04/6 loss 0.1454 (458s) | val mIoU 0.6122  mDice 0.7230  acc 0.8520  IoU[0:0.809  1:0.683  2:0.188  3:0.769] *best*
+[w7_hopt0_e6_lr5e-05_stainw_sd43] epoch 05/6 loss 0.1312 (458s) | val mIoU 0.6073  mDice 0.7203  acc 0.8535  IoU[0:0.810  1:0.686  2:0.191  3:0.741]
+[w7_hopt0_e6_lr5e-05_stainw_sd43] epoch 06/6 loss 0.1202 (455s) | val mIoU 0.6045  mDice 0.7177  acc 0.8566  IoU[0:0.816  1:0.690  2:0.187  3:0.725]
+[w7_hopt0_e6_lr5e-05_stainw_sd43] done in 49.3 min. Best Validation mIoU 0.6122 at epoch 4; stable mIoU 0.6059
+== 2026-12-20 00:30:32 predict w7_hopt0_e6_lr5e-05_stainw_sd43 tta
+PFM input_norm=model: hf-hub:bioptimus/H-optimus-0 mean (0.7072229981422424, 0.578728973865509, 0.7036169767379761) std (0.21188299357891083, 0.23011699318885803, 0.17751699686050415)
+[w7_hopt0_e6_lr5e-05_stainw_sd43] validation/tta: mIoU 0.5991  mDice 0.7134  acc 0.8571  IoU[0:0.817  1:0.692  2:0.183  3:0.703]  (mIoU 95% CI 0.514-0.668)
+== 2026-12-20 00:34:10 train w7_uni2h_e6_lr5e-05_stainw_sd42 (146 GB free)
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[w7_uni2h_e6_lr5e-05_stainw_sd42] device=cuda amp=torch.bfloat16 params=691.3M train=3583 val=764 commit=02c8b0b
+[w7_uni2h_e6_lr5e-05_stainw_sd42] epoch 01/6 loss 0.3633 (231s) | val mIoU 0.5536  mDice 0.6735  acc 0.8465  IoU[0:0.803  1:0.680  2:0.147  3:0.585] *best*
+[w7_uni2h_e6_lr5e-05_stainw_sd42] epoch 02/6 loss 0.2221 (226s) | val mIoU 0.5447  mDice 0.6634  acc 0.8448  IoU[0:0.802  1:0.681  2:0.130  3:0.566]
+[w7_uni2h_e6_lr5e-05_stainw_sd42] epoch 03/6 loss 0.1743 (226s) | val mIoU 0.5865  mDice 0.7061  acc 0.8524  IoU[0:0.811  1:0.686  2:0.192  3:0.658] *best*
+[w7_uni2h_e6_lr5e-05_stainw_sd42] epoch 04/6 loss 0.1485 (226s) | val mIoU 0.5938  mDice 0.7129  acc 0.8537  IoU[0:0.811  1:0.688  2:0.201  3:0.674] *best*
+[w7_uni2h_e6_lr5e-05_stainw_sd42] epoch 05/6 loss 0.1318 (226s) | val mIoU 0.5921  mDice 0.7081  acc 0.8533  IoU[0:0.812  1:0.686  2:0.181  3:0.689]
+[w7_uni2h_e6_lr5e-05_stainw_sd42] epoch 06/6 loss 0.1245 (226s) | val mIoU 0.5967  mDice 0.7127  acc 0.8528  IoU[0:0.811  1:0.686  2:0.188  3:0.702] *best*
+[w7_uni2h_e6_lr5e-05_stainw_sd42] done in 24.7 min. Best Validation mIoU 0.5967 at epoch 6; stable mIoU 0.5944
+== 2026-12-20 00:59:59 predict w7_uni2h_e6_lr5e-05_stainw_sd42 tta
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[w7_uni2h_e6_lr5e-05_stainw_sd42] validation/tta: mIoU 0.5944  mDice 0.7101  acc 0.8534  IoU[0:0.812  1:0.686  2:0.183  3:0.696]  (mIoU 95% CI 0.492-0.658)
+== 2026-12-20 01:02:42 train w7_uni2h_e6_lr5e-05_stainw_sd44 (142 GB free)
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[w7_uni2h_e6_lr5e-05_stainw_sd44] device=cuda amp=torch.bfloat16 params=691.3M train=3583 val=764 commit=02c8b0b
+[w7_uni2h_e6_lr5e-05_stainw_sd44] epoch 01/6 loss 0.3581 (231s) | val mIoU 0.5159  mDice 0.6369  acc 0.8486  IoU[0:0.810  1:0.676  2:0.126  3:0.452] *best*
+[w7_uni2h_e6_lr5e-05_stainw_sd44] epoch 02/6 loss 0.2151 (226s) | val mIoU 0.5888  mDice 0.7138  acc 0.8473  IoU[0:0.800  1:0.678  2:0.227  3:0.649] *best*
+[w7_uni2h_e6_lr5e-05_stainw_sd44] epoch 03/6 loss 0.1660 (226s) | val mIoU 0.5876  mDice 0.7074  acc 0.8488  IoU[0:0.804  1:0.679  2:0.194  3:0.674]
+[w7_uni2h_e6_lr5e-05_stainw_sd44] epoch 04/6 loss 0.1432 (226s) | val mIoU 0.5759  mDice 0.6912  acc 0.8504  IoU[0:0.809  1:0.682  2:0.152  3:0.662]
+[w7_uni2h_e6_lr5e-05_stainw_sd44] epoch 05/6 loss 0.1295 (226s) | val mIoU 0.5779  mDice 0.6937  acc 0.8490  IoU[0:0.806  1:0.681  2:0.157  3:0.667]
+[w7_uni2h_e6_lr5e-05_stainw_sd44] epoch 06/6 loss 0.1222 (226s) | val mIoU 0.5795  mDice 0.6959  acc 0.8485  IoU[0:0.805  1:0.681  2:0.162  3:0.670]
+[w7_uni2h_e6_lr5e-05_stainw_sd44] done in 24.6 min. Best Validation mIoU 0.5888 at epoch 2; stable mIoU 0.5787
+== 2026-12-20 01:28:23 predict w7_uni2h_e6_lr5e-05_stainw_sd44 tta
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[w7_uni2h_e6_lr5e-05_stainw_sd44] validation/tta: mIoU 0.5799  mDice 0.6954  acc 0.8497  IoU[0:0.807  1:0.683  2:0.158  3:0.671]  (mIoU 95% CI 0.481-0.642)
+== 2026-12-20 01:30:06 score
+[     0s] w_uni2h_e6_lr5e-05_base_sd42: 0.5818
+[     0s] w_uni2h_e6_lr5e-05_base_sd43: 0.6177
+[     0s] w_uni2h_e6_lr5e-05_base_sd44: 0.5753
+[     4s] w7_uni2h_e6_lr5e-05_stainw_sd42: 0.5944
+[     7s] w7_uni2h_e6_lr5e-05_stainw_sd43: 0.6164
+[    10s] w7_uni2h_e6_lr5e-05_stainw_sd44: 0.5799
+[    10s] b1d_uni2h_e6_lr5e-05_hed_sd42: 0.6088
+[    10s] b1d_uni2h_e6_lr5e-05_hed_sd43: 0.6148
+[    10s] b1d_uni2h_e6_lr5e-05_hed_sd44: 0.6021
+[    13s] w_hopt0_e6_lr5e-05_base_sd43: 0.5781
+[    16s] w7_hopt0_e6_lr5e-05_stainw_sd43: 0.5991
+[    33s] single models done
+[    47s] ens_w6: 0.6652 {'components': 86, 'dropped': 65, 'pixels_relabelled': 813294}
+[    60s] U43 -> wide U43: 0.6622 {'components': 111, 'dropped': 89, 'pixels_relabelled': 807618}
+[    73s] H43 -> wide H43: 0.6619 {'components': 89, 'dropped': 67, 'pixels_relabelled': 808425}
+[    86s] both wide (sd43): 0.6616 {'components': 84, 'dropped': 63, 'pixels_relabelled': 796825}
+[   100s] U -> mean(wide U42-44): 0.6574 {'components': 85, 'dropped': 61, 'pixels_relabelled': 811333}
+[   115s] U -> mean(base U42-44) [control]: 0.6609 {'components': 85, 'dropped': 63, 'pixels_relabelled': 815166}
+[   129s] mean(wide U42-44) + wide H43: 0.6616 {'components': 90, 'dropped': 66, 'pixels_relabelled': 800398}
+[   143s] mean(base U42-44) + H43 -> wide H43 [control]: 0.6619 {'components': 92, 'dropped': 71, 'pixels_relabelled': 808587}
+[   147s] done
+== 2026-12-20 01:32:34 all done (exit 0)

@@ -1,0 +1,16 @@
+# Midnight-12k (kaiko.ai): DINOv2 ViT-g/14 (from facebook/dinov2-giant), self-supervised on the
+# 12k public TCGA slides, 1.1B params. MIT license, not gated. Card: 224 px, mean/std 0.5.
+# TCGA is also one of our three sources; this is unlabeled self-supervised pretraining (like
+# Phikon-v2's, whose data includes TCGA), not our labels.
+# 40 blocks: layers and layer decay as H-optimus-0 (configs/base/pfm_hopt0.yaml); the same memory
+# settings as H-optimus-0 (EMA in CPU memory, 2 x 8 images per step).
+_base_: configs/base/pfm.yaml
+model:
+  backbone: hf:kaiko-ai/midnight
+  layers: [9, 19, 29, 39]
+  input_norm: model
+train:
+  layer_decay: 0.907
+  ema_device: cpu
+  batch_size: 8
+  grad_accum: 2

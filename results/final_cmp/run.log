@@ -1,0 +1,10 @@
+== 22:45:36 v3 PNGs
+validation: 764 PNGs, 56038474 px set to 255 (255 in ours), class px [85182528, 53939809, 3619102, 1498103]
+test: 766 PNGs, 56580988 px set to 255 (255 in ours), class px [89368546, 49576126, 3577717, 1698927]
+== 22:45:43 validation: both vs control
+== 22:45:56 validation: ens_w6 vs v3
+== 22:46:07 test: both vs control
+== 22:46:36 test: ens_w6 vs v3
+== 22:46:47 stitch validation
+== 22:46:54 stitch test
+== 22:47:01 all done

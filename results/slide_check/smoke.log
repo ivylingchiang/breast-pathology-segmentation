@@ -1,0 +1,12 @@
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[     22s] w_uni2h_e6_lr5e-05_base_sd43: ROI 1/2 roi_0010 2048x2560
+[     30s] w_uni2h_e6_lr5e-05_base_sd43: ROI 2/2 roi_0013 1536x1536
+[     31s] U tta vs saved probs, first 8 patches: max |diff| 0, mean 0.0000
+[     45s] U slide512 vs predict_slide(crop=512), 29 patches: max |diff| 0, mean 0.0000
+PFM input_norm=model: hf-hub:bioptimus/H-optimus-0 mean (0.7072229981422424, 0.578728973865509, 0.7036169767379761) std (0.21188299357891083, 0.23011699318885803, 0.17751699686050415)
+[     81s] w_hopt0_e6_lr5e-05_base_sd43: ROI 1/2 roi_0010 2048x2560
+[     93s] w_hopt0_e6_lr5e-05_base_sd43: ROI 2/2 roi_0013 1536x1536
+[     95s] H tta vs saved probs, first 8 patches: max |diff| 0, mean 0.0000
+[    117s] H slide512 vs predict_slide(crop=512), 29 patches: max |diff| 0, mean 0.0000
+[    117s] SMOKE OK
+[    117s] DONE

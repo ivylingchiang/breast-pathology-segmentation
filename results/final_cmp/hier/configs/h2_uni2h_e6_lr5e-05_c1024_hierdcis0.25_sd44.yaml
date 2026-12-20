@@ -1,0 +1,23 @@
+# Week-5 UNI2-h c1024 recipe (1024 px ROI crops), as the In situ source of ens_w6, with Kevin's three-level
+# hierarchical loss (exp/segnext-fusion N10 setting: weight 0.25, term 3 only (In situ vs Invasive), the K4 control, In situ weight 2) instead of our subtype loss.
+_base_: configs/base/pfm_uni2h.yaml
+name: h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd44
+stage: 62
+seed: 44
+data:
+  source: roi_crop
+  roi_crop_mix:
+    uniform: 1.0
+  crop: 1024
+  epoch_len: 1792
+loss:
+  hier: 0.25
+  hier_mode: dcis_only
+  hier_dcis_pos_weight: 2.0
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 6
+  save_final: true
+  batch_size: 4
+  grad_accum: 2

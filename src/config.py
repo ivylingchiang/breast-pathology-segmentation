@@ -30,10 +30,16 @@ DEFAULTS = {
         "layers": [5, 11, 17, 23],
         "adapter": False,
         "grad_checkpointing": False,
+        "drop_path": 0.0,            # stochastic depth rate of the ViT blocks
+        "freeze_blocks": 0,          # freeze the patch embedding and the first N ViT blocks
+        "input_norm": "none",        # none: ViT gets the ImageNet-normalised input | model: its own mean/std
+        "decoder": "upernet",        # upernet | upernet_noppm (no pyramid pooling) | mlp (SegFormer-style head)
     },
     "data": {
         "source": "patches",         # patches | roi_crop
         "crop": 512,
+        "scale": 1.0,                # model input resolution / native (0.5: half resolution, twice the field
+                                     # of view per pixel); crop is in model pixels. Inference resizes to match.
         "epoch_len": None,           # roi_crop: samples per epoch (default = #train patches)
         "roi_crop_mix": {"uniform": 0.5, "insitu": 0.25, "normal": 0.25},
         "sampler": "uniform",        # uniform | class_aware
@@ -51,6 +57,8 @@ DEFAULTS = {
         "dice": 0.0,
         "focal": 0.0,
         "focal_gamma": 2.0,
+        "subtype": 0.0,              # weight of the In situ vs Invasive term (losses.subtype_loss)
+        "subtype_insitu_weight": 1.0,
     },
     "train": {
         "epochs": 10,
@@ -66,7 +74,9 @@ DEFAULTS = {
         "grad_clip": None,
         "amp": "off",                # off | bf16 | fp16 (CUDA only)
         "ema": None,                 # e.g. 0.999
+        "ema_device": None,          # "cpu": keep the EMA weights in CPU memory (see train.py EMA)
         "eval_every": 1,
+        "save_final": False,         # also keep the last epoch's weights as weights/<name>/final.pt
         "num_workers": 6,
         "channels_last": False,
     },

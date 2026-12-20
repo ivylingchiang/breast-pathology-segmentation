@@ -2,6 +2,7 @@
 
 Usage:
     python scripts/benchmark.py [--quick] [--no-pretrained] [--families cnx pfm ...]
+    python scripts/benchmark.py --families hibou hopt0      # week-4 backbones (scripts/plan_w4.py)
 
 Writes outputs/benchmark.json:
     {family: {"batch_size", "train_img_s", "infer_img_s", "peak_mem_gb", "oom"}, "loader": {...}}
@@ -38,7 +39,18 @@ FAMILIES = {
     "pfm_adapter": ("pfm", ["ema", "adapter"], {}),
     "cnx_1024": ("cnx", ["ema"], {"data": {"crop": 1024}, "train": {"batch_size": 8}}),
     "pfm_adapter_1024": ("pfm", ["ema", "adapter"], {"data": {"crop": 1024}, "train": {"batch_size": 8}}),
+    # Week 4 backbones (gated: run scripts/download_weights.py --fm first); not in the default list.
+    "hibou": ("hibou", ["ema"], {}),
+    "hopt0": ("hopt0", ["ema"], {}),
+    "uni2h": ("uni2h", ["ema"], {}),
+    "vir2": ("vir2", ["ema"], {}),
+    # Week 5 backbones (scripts/plan_w5.py); CONCH, Prov-GigaPath and H-optimus-1 are gated.
+    "conch": ("conch", ["ema"], {}),
+    "midnight": ("midnight", ["ema"], {}),
+    "gigapath": ("gigapath", ["ema"], {}),
+    "hopt1": ("hopt1", ["ema"], {}),
 }
+WEEK4 = ("hibou", "hopt0", "uni2h", "vir2", "conch", "midnight", "gigapath", "hopt1")  # not in the default list
 
 
 def bench_family(name, spec, device, steps, pretrained):
@@ -145,7 +157,8 @@ def empty(device):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--families", nargs="+", default=list(FAMILIES))
+    parser.add_argument("--families", nargs="+", default=[f for f in FAMILIES if f not in WEEK4],
+                        choices=list(FAMILIES))
     parser.add_argument("--quick", action="store_true", help="fewer steps")
     parser.add_argument("--no-pretrained", action="store_true", help="skip weight downloads")
     parser.add_argument("--num-workers", type=int, default=8)

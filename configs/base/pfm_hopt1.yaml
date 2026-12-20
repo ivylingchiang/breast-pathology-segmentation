@@ -1,0 +1,14 @@
+# H-optimus-1 (Bioptimus): ViT-g/14, self-supervised on over 1M slides, 1.1B params. The same
+# architecture and mean/std as H-optimus-0. CC-BY-NC-ND 4.0 (non-commercial research; derivatives
+# may not be shared); gated with manual approval.
+# Layers, layer decay and memory settings as H-optimus-0 (configs/base/pfm_hopt0.yaml).
+_base_: configs/base/pfm.yaml
+model:
+  backbone: timm:hf-hub:bioptimus/H-optimus-1
+  layers: [9, 19, 29, 39]
+  input_norm: model
+train:
+  layer_decay: 0.907
+  ema_device: cpu
+  batch_size: 8
+  grad_accum: 2

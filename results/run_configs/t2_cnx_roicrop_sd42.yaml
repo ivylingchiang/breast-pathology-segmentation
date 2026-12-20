@@ -1,0 +1,15 @@
+_base_: configs/base/cnx.yaml
+data:
+  aug: {}
+  source: roi_crop
+  roi_crop_mix:
+    uniform: 1.0
+loss: {}
+train:
+  ema: 0.999
+  lr: 5.0e-05
+model: {}
+name: t2_cnx_roicrop_sd42
+stage: 2
+priority: P0
+seed: 42

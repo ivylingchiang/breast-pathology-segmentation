@@ -1,0 +1,265 @@
+{
+  "split": "validation",
+  "patch_ids_file": "N_final_v3_ensemble_validation_patch_ids.json",
+  "n_patches": 764,
+  "class_order": [
+    "other",
+    "invasive_tumor",
+    "in_situ_carcinoma",
+    "normal_glands"
+  ],
+  "members": [
+    {
+      "member": "N11_dual_scale_kaiko_vitb8_roicrop_hier_ms",
+      "split": "validation",
+      "scales": [
+        1.0,
+        0.75
+      ],
+      "stride": 256,
+      "file": "N11_dual_scale_kaiko_vitb8_roicrop_hier_ms_validation_probs_fp16.npy",
+      "size_bytes": 1602224256,
+      "sha256": "b65d9c9013207351d3bd33e96b9a2117ea67a511a9ec7d41f1407a56a145ebe8",
+      "shape": [
+        764,
+        4,
+        512,
+        512
+      ],
+      "dtype": "float16",
+      "class_order": [
+        "other",
+        "invasive_tumor",
+        "in_situ_carcinoma",
+        "normal_glands"
+      ],
+      "verified_miou": 0.5776067145984267,
+      "verified_macro_dice": 0.7127981174678351,
+      "per_class_iou": {
+        "other": 0.8155454300666221,
+        "invasive_tumor": 0.6698493053470419,
+        "in_situ_carcinoma": 0.3012810848785907,
+        "normal_glands": 0.5237510381014522
+      },
+      "insitu_to_invasive_rate": 0.23231490656562068,
+      "seconds": 1251.6
+    },
+    {
+      "member": "N8_midnight_518_roicrop_hier_ms",
+      "split": "validation",
+      "scales": [
+        1.0,
+        0.75
+      ],
+      "stride": 256,
+      "file": "N8_midnight_518_roicrop_hier_ms_validation_probs_fp16.npy",
+      "size_bytes": 1602224256,
+      "sha256": "98a79268cfbdcf6e94f79ec0e7d39d47884acc1195c7a5a147648dc19a53b624",
+      "shape": [
+        764,
+        4,
+        512,
+        512
+      ],
+      "dtype": "float16",
+      "class_order": [
+        "other",
+        "invasive_tumor",
+        "in_situ_carcinoma",
+        "normal_glands"
+      ],
+      "verified_miou": 0.5749218746810919,
+      "verified_macro_dice": 0.7129829587731635,
+      "per_class_iou": {
+        "other": 0.8061446140178005,
+        "invasive_tumor": 0.6983874364796894,
+        "in_situ_carcinoma": 0.370754452586327,
+        "normal_glands": 0.4244009956405508
+      },
+      "insitu_to_invasive_rate": 0.2571332722682077,
+      "seconds": 1602.4
+    },
+    {
+      "member": "N1_phikon_v2_adapter_ms",
+      "split": "validation",
+      "scales": [
+        1.0,
+        0.75
+      ],
+      "stride": 256,
+      "file": "N1_phikon_v2_adapter_ms_validation_probs_fp16.npy",
+      "size_bytes": 1602224256,
+      "sha256": "410bf80960240ed31cd590c32638b1c0d3d1294f8908d5ebb9a09faa50bcdc00",
+      "shape": [
+        764,
+        4,
+        512,
+        512
+      ],
+      "dtype": "float16",
+      "class_order": [
+        "other",
+        "invasive_tumor",
+        "in_situ_carcinoma",
+        "normal_glands"
+      ],
+      "verified_miou": 0.585739142335708,
+      "verified_macro_dice": 0.7124024115248165,
+      "per_class_iou": {
+        "other": 0.8140935888312401,
+        "invasive_tumor": 0.6924541061763364,
+        "in_situ_carcinoma": 0.23907158236110637,
+        "normal_glands": 0.5973372919741492
+      },
+      "insitu_to_invasive_rate": 0.4609084148001538,
+      "seconds": 466.4
+    },
+    {
+      "member": "N5_dual_scale_phikon_v2_roicrop_ms",
+      "split": "validation",
+      "scales": [
+        1.0,
+        0.75
+      ],
+      "stride": 256,
+      "file": "N5_dual_scale_phikon_v2_roicrop_ms_validation_probs_fp16.npy",
+      "size_bytes": 1602224256,
+      "sha256": "4f0e77ac3135f0fc23cc25e802c9be9261f8e0737a6f63d1a3b912e3aac0cb08",
+      "shape": [
+        764,
+        4,
+        512,
+        512
+      ],
+      "dtype": "float16",
+      "class_order": [
+        "other",
+        "invasive_tumor",
+        "in_situ_carcinoma",
+        "normal_glands"
+      ],
+      "verified_miou": 0.5417511305517493,
+      "verified_macro_dice": 0.6802567731308843,
+      "per_class_iou": {
+        "other": 0.8109885048768203,
+        "invasive_tumor": 0.6433046750627167,
+        "in_situ_carcinoma": 0.2837919622343625,
+        "normal_glands": 0.42891938003309754
+      },
+      "insitu_to_invasive_rate": 0.16497144193365434,
+      "seconds": 852.4
+    },
+    {
+      "member": "N4_segnext_roicrop_lovasz",
+      "split": "validation",
+      "scales": [
+        1.0
+      ],
+      "stride": 256,
+      "file": "N4_segnext_roicrop_lovasz_validation_probs_fp16.npy",
+      "size_bytes": 1602224256,
+      "sha256": "bc61c1395e5206ffacb2bbe89368b604a87e55817ae760b855ee5433cc4fa57b",
+      "shape": [
+        764,
+        4,
+        512,
+        512
+      ],
+      "dtype": "float16",
+      "class_order": [
+        "other",
+        "invasive_tumor",
+        "in_situ_carcinoma",
+        "normal_glands"
+      ],
+      "verified_miou": 0.554310685158401,
+      "verified_macro_dice": 0.6715174428918073,
+      "per_class_iou": {
+        "other": 0.7871430089594741,
+        "invasive_tumor": 0.6065402388928955,
+        "in_situ_carcinoma": 0.13108621045601496,
+        "normal_glands": 0.6924732823252198
+      },
+      "insitu_to_invasive_rate": 0.46160067283605305,
+      "seconds": 111.5
+    },
+    {
+      "member": "N6_dual_scale_convnext_base_roicrop",
+      "split": "validation",
+      "scales": [
+        1.0
+      ],
+      "stride": 256,
+      "file": "N6_dual_scale_convnext_base_roicrop_validation_probs_fp16.npy",
+      "size_bytes": 1602224256,
+      "sha256": "69f264169833af38221a049ce9c38e4106076acd073c80aada22f4f6e15d18e6",
+      "shape": [
+        764,
+        4,
+        512,
+        512
+      ],
+      "dtype": "float16",
+      "class_order": [
+        "other",
+        "invasive_tumor",
+        "in_situ_carcinoma",
+        "normal_glands"
+      ],
+      "verified_miou": 0.4956600721492211,
+      "verified_macro_dice": 0.6350327808177071,
+      "per_class_iou": {
+        "other": 0.7729121498560495,
+        "invasive_tumor": 0.621618006025294,
+        "in_situ_carcinoma": 0.2308710242125106,
+        "normal_glands": 0.35723910850303014
+      },
+      "insitu_to_invasive_rate": 0.31102669079987993,
+      "seconds": 281.9
+    },
+    {
+      "member": "N12_convnext_large_clip_roicrop_hier_ms",
+      "split": "validation",
+      "scales": [
+        1.0,
+        0.75
+      ],
+      "stride": 256,
+      "file": "N12_convnext_large_clip_roicrop_hier_ms_validation_probs_fp16.npy",
+      "size_bytes": 1602224256,
+      "sha256": "da9a6cc32df5ddd2f4260e238c1b3b32c7d0987ac1eaeb35d75cd9d5729a1303",
+      "shape": [
+        764,
+        4,
+        512,
+        512
+      ],
+      "dtype": "float16",
+      "class_order": [
+        "other",
+        "invasive_tumor",
+        "in_situ_carcinoma",
+        "normal_glands"
+      ],
+      "verified_miou": 0.5258149015927522,
+      "verified_macro_dice": 0.6543469885587352,
+      "per_class_iou": {
+        "other": 0.7990006035923454,
+        "invasive_tumor": 0.579076026290245,
+        "in_situ_carcinoma": 0.15648603444140438,
+        "normal_glands": 0.5686969420470144
+      },
+      "insitu_to_invasive_rate": 0.31344087341216675,
+      "seconds": 324.6
+    }
+  ],
+  "reproduced_ensemble_miou": 0.6283882648529011,
+  "reproduced_ensemble_macro_dice": 0.7582646983378296,
+  "reproduced_ensemble_per_class_iou": {
+    "other": 0.8141945949861923,
+    "invasive_tumor": 0.7022492443321596,
+    "in_situ_carcinoma": 0.3681445209806464,
+    "normal_glands": 0.6289646991126062
+  },
+  "max_abs_diff_vs_v3_ensemble_probs_fp16": 0.0
+}

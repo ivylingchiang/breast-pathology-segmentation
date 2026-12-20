@@ -1,0 +1,15 @@
+_base_: configs/base/cnx.yaml
+data:
+  aug: {}
+loss:
+  lovasz: 1.0
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 15
+  save_final: true
+model: {}
+name: w_cnx_e15_lr5e-05_lovasz_sd43
+stage: 10
+priority: P0
+seed: 43

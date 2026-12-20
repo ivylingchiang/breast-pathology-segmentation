@@ -1,0 +1,13 @@
+_base_: configs/base/cnx.yaml
+data:
+  aug: {}
+loss:
+  label_smoothing: 0.05
+train:
+  ema: 0.999
+  lr: 5.0e-05
+model: {}
+name: t2_cnx_ls_sd42
+stage: 2
+priority: P0
+seed: 42

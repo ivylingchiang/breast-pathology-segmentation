@@ -1,0 +1,15 @@
+_base_: configs/base/cnx.yaml
+data:
+  aug: {}
+loss:
+  dice: 1.0
+train:
+  ema: 0.999
+  lr: 5.0e-05
+  epochs: 15
+  save_final: true
+model: {}
+name: w_cnx_e15_lr5e-05_dice_sd44
+stage: 15
+priority: P1
+seed: 44

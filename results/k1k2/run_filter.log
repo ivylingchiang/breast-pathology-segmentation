@@ -1,0 +1,58 @@
+[     1s] validation: v3 loaded and re-ordered (764 patches)
+[     4s] validation: ens_w6 parts loaded
+[    29s] ens_w6 alone (filtered): 0.6652 {'components': 86, 'dropped': 65, 'pixels_relabelled': 813294}
+[    34s] v3 alone: 0.6284 
+[    45s] weight v3 0.00 (filtered): 0.6652 {'components': 86, 'dropped': 65, 'pixels_relabelled': 813294}
+[    56s] weight v3 0.05 (filtered): 0.6655 {'components': 87, 'dropped': 66, 'pixels_relabelled': 787432}
+[    67s] weight v3 0.10 (filtered): 0.6660 {'components': 83, 'dropped': 64, 'pixels_relabelled': 766334}
+[    78s] weight v3 0.15 (filtered): 0.6665 {'components': 76, 'dropped': 58, 'pixels_relabelled': 757748}
+[    89s] weight v3 0.20 (filtered): 0.6673 {'components': 64, 'dropped': 46, 'pixels_relabelled': 728929}
+[   100s] weight v3 0.25 (filtered): 0.6669 {'components': 59, 'dropped': 43, 'pixels_relabelled': 708811}
+[   110s] weight v3 0.30 (filtered): 0.6290 {'components': 59, 'dropped': 46, 'pixels_relabelled': 1481938}
+[   122s] weight v3 0.35 (filtered): 0.6296 {'components': 59, 'dropped': 47, 'pixels_relabelled': 1478846}
+[   132s] weight v3 0.40 (filtered): 0.6294 {'components': 47, 'dropped': 34, 'pixels_relabelled': 1427412}
+[   143s] weight v3 0.45 (filtered): 0.6288 {'components': 58, 'dropped': 45, 'pixels_relabelled': 1391598}
+[   154s] weight v3 0.50 (filtered): 0.6266 {'components': 58, 'dropped': 44, 'pixels_relabelled': 1355562}
+[   165s] weight v3 0.55 (filtered): 0.6219 {'components': 102, 'dropped': 88, 'pixels_relabelled': 1359825}
+[   176s] weight v3 0.60 (filtered): 0.6196 {'components': 78, 'dropped': 65, 'pixels_relabelled': 1323795}
+[   187s] weight v3 0.65 (filtered): 0.6127 {'components': 150, 'dropped': 137, 'pixels_relabelled': 1325150}
+[   198s] weight v3 0.70 (filtered): 0.6017 {'components': 108, 'dropped': 96, 'pixels_relabelled': 1282044}
+[   209s] weight v3 0.75 (filtered): 0.5993 {'components': 146, 'dropped': 134, 'pixels_relabelled': 1258772}
+[   220s] weight v3 0.80 (filtered): 0.5956 {'components': 148, 'dropped': 135, 'pixels_relabelled': 1312016}
+[   231s] weight v3 0.85 (filtered): 0.5921 {'components': 185, 'dropped': 172, 'pixels_relabelled': 1385395}
+[   242s] weight v3 0.90 (filtered): 0.5878 {'components': 204, 'dropped': 192, 'pixels_relabelled': 1477916}
+[   253s] weight v3 0.95 (filtered): 0.5799 {'components': 183, 'dropped': 172, 'pixels_relabelled': 1666617}
+[   264s] weight v3 1.00 (filtered): 0.5782 {'components': 162, 'dropped': 151, 'pixels_relabelled': 1841842}
+[   296s] per-class weights [np.float64(0.5), np.float64(0.8), np.float64(0.4), np.float64(0.0)] (filtered): 0.6320 {'components': 72, 'dropped': 60, 'pixels_relabelled': 1327681}
+[   327s] per-class weights [np.float64(0.4), np.float64(1.0), np.float64(0.7), np.float64(0.0)] (filtered): 0.6181 {'components': 123, 'dropped': 112, 'pixels_relabelled': 1530023}
+[   354s] per-class weights [np.float64(0.0), np.float64(1.0), np.float64(0.7), np.float64(0.0)] (filtered): 0.6177 {'components': 114, 'dropped': 104, 'pixels_relabelled': 1507424}
+[   377s] per-class weights [np.float64(0.2), np.float64(1.0), np.float64(1.0), np.float64(0.2)] (filtered): 0.6107 {'components': 159, 'dropped': 148, 'pixels_relabelled': 1898963}
+[   405s] per-class weights [np.float64(0.5), np.float64(0.3), np.float64(0.5), np.float64(0.0)] (filtered): 0.6310 {'components': 51, 'dropped': 38, 'pixels_relabelled': 1424630}
+[   427s] per-class weights [np.float64(1.0), np.float64(1.0), np.float64(1.0), np.float64(0.0)] (filtered): 0.6146 {'components': 169, 'dropped': 158, 'pixels_relabelled': 1982379}
+[   448s] per-class weights [np.float64(0.0), np.float64(1.0), np.float64(1.0), np.float64(0.0)] (filtered): 0.6174 {'components': 146, 'dropped': 135, 'pixels_relabelled': 1887260}
+[   472s] per-class weights [np.float64(0.2), np.float64(1.0), np.float64(1.0), np.float64(0.9)] (filtered): 0.5863 {'components': 155, 'dropped': 144, 'pixels_relabelled': 1793345}
+[   499s] per-class weights [np.float64(0.5), np.float64(1.0), np.float64(1.0), np.float64(0.4)] (filtered): 0.5971 {'components': 160, 'dropped': 149, 'pixels_relabelled': 1907444}
+[   524s] per-class weights [np.float64(0.2), np.float64(0.7), np.float64(0.5), np.float64(0.0)] (filtered): 0.6307 {'components': 79, 'dropped': 68, 'pixels_relabelled': 1316698}
+[   551s] per-class weights [np.float64(1.0), np.float64(0.8), np.float64(0.4), np.float64(0.0)] (filtered): 0.6311 {'components': 87, 'dropped': 75, 'pixels_relabelled': 1340333}
+[   570s] per-class weights [np.float64(0.0), np.float64(0.3), np.float64(0.5), np.float64(0.0)] (filtered): 0.6291 {'components': 59, 'dropped': 45, 'pixels_relabelled': 1405761}
+[   592s] per-class weights [np.float64(1.0), np.float64(0.4), np.float64(0.4), np.float64(0.0)] (filtered): 0.6315 {'components': 62, 'dropped': 49, 'pixels_relabelled': 1449800}
+[   616s] per-class weights [np.float64(0.5), np.float64(0.6), np.float64(0.2), np.float64(0.5)] (filtered): 0.6302 {'components': 50, 'dropped': 38, 'pixels_relabelled': 1444125}
+[   642s] per-class weights [np.float64(0.4), np.float64(1.0), np.float64(1.0), np.float64(0.6)] (filtered): 0.5929 {'components': 141, 'dropped': 129, 'pixels_relabelled': 1842566}
+[   667s] per-class weights [np.float64(0.6), np.float64(0.8), np.float64(0.0), np.float64(0.2)] (filtered): 0.6325 {'components': 76, 'dropped': 65, 'pixels_relabelled': 1479744}
+[   686s] per-class weights [np.float64(0.5), np.float64(0.8), np.float64(0.0), np.float64(0.0)] (filtered): 0.6325 {'components': 78, 'dropped': 66, 'pixels_relabelled': 1478696}
+[   709s] per-class weights [np.float64(0.3), np.float64(0.7), np.float64(0.1), np.float64(0.2)] (filtered): 0.6327 {'components': 66, 'dropped': 52, 'pixels_relabelled': 1448273}
+[   711s] split-half done
+[   717s] combination without the filter w=0.20: 0.6586 
+[   728s] combination, filter on our In situ models' share w=0.20: 0.6667 {'components': 64, 'dropped': 43, 'pixels_relabelled': 671691}
+[   733s] without the In situ fusion (ens_w4 + v3, no filter) w=0.20: 0.6205 
+[   744s] In situ share from our In situ models (filtered) w=0.20: 0.6665 {'components': 82, 'dropped': 63, 'pixels_relabelled': 815844}
+[   755s] In situ share from v3 (filtered) w=0.20: 0.6168 {'components': 176, 'dropped': 164, 'pixels_relabelled': 1888935}
+[   766s] In situ share from our In situ models averaged with v3 (filtered) w=0.20: 0.6315 {'components': 75, 'dropped': 61, 'pixels_relabelled': 1321619}
+[   778s] combination without the filter w=0.50: 0.6599 
+[   789s] combination, filter on our In situ models' share w=0.50: 0.6632 {'components': 58, 'dropped': 35, 'pixels_relabelled': 397246}
+[   794s] without the In situ fusion (ens_w4 + v3, no filter) w=0.50: 0.6196 
+[   806s] In situ share from our In situ models (filtered) w=0.50: 0.6626 {'components': 81, 'dropped': 62, 'pixels_relabelled': 811720}
+[   817s] In situ share from v3 (filtered) w=0.50: 0.5998 {'components': 131, 'dropped': 120, 'pixels_relabelled': 1899559}
+[   828s] In situ share from our In situ models averaged with v3 (filtered) w=0.50: 0.6267 {'components': 69, 'dropped': 55, 'pixels_relabelled': 1341610}
+[   834s] done
+== filter exit 0

@@ -1,0 +1,13 @@
+_base_: configs/base/pfm.yaml
+data:
+  aug: {}
+loss: {}
+train:
+  ema: 0.999
+  lr: 1.0e-05
+  epochs: 15
+model: {}
+name: t1_pfm_lr1e-05
+stage: 1
+priority: P0
+seed: 42

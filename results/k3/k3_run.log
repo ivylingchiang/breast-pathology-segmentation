@@ -1,0 +1,95 @@
+[     0s] sha256 N11: OK
+[     1s] sha256 N8: OK
+[     1s] sha256 N1: OK
+[     2s] sha256 N5: OK
+[     2s] sha256 N4: OK
+[     3s] sha256 N6: OK
+[     3s] sha256 N12: OK
+[     3s] patch ids identical to v3-ensemble-probs: True (764)
+[    12s] mean of 7 (float32 -> float16) vs v3-ensemble-probs: 3082876 values differ, max |diff| 0.00048828125
+[     0s] validation: v3 loaded and re-ordered (764 patches)
+[     5s] validation: ens_w6 parts loaded
+[     5s] member N11 loaded
+[     5s] member N8 loaded
+[     6s] member N1 loaded
+[     6s] member N5 loaded
+[     6s] member N4 loaded
+[     7s] member N6 loaded
+[     8s] member N12 loaded
+[    28s] ens_w6 alone (filtered): 0.6652 {'components': 86, 'dropped': 65, 'pixels_relabelled': 813294}
+[    37s] all 7 alone: 0.6284 
+[    45s] without N11 alone: 0.6149 
+[    53s] without N8 alone: 0.6141 
+[    61s] without N1 alone: 0.6088 
+[    69s] without N5 alone: 0.6144 
+[    77s] without N4 alone: 0.6231 
+[    85s] without N6 alone: 0.6174 
+[    93s] without N12 alone: 0.6221 
+[    98s] only N11 alone: 0.5776 
+[   103s] only N8 alone: 0.5749 
+[   108s] only N1 alone: 0.5857 
+[   112s] only N5 alone: 0.5418 
+[   117s] only N4 alone: 0.5543 
+[   122s] only N6 alone: 0.4957 
+[   127s] only N12 alone: 0.5258 
+[   133s] hierarchical loss (N11, N8, N12) alone: 0.5880 
+[   140s] the other 4 (N1, N5, N4, N6) alone: 0.6017 
+[   155s] all 7 w=0.20: 0.6667 {'components': 64, 'dropped': 43, 'pixels_relabelled': 671691}
+[   169s] without N11 w=0.20: 0.6664 {'components': 62, 'dropped': 43, 'pixels_relabelled': 672166}
+[   183s] without N8 w=0.20: 0.6666 {'components': 64, 'dropped': 44, 'pixels_relabelled': 689651}
+[   197s] without N1 w=0.20: 0.6673 {'components': 64, 'dropped': 43, 'pixels_relabelled': 684322}
+[   212s] without N5 w=0.20: 0.6643 {'components': 67, 'dropped': 45, 'pixels_relabelled': 557441}
+[   226s] without N4 w=0.20: 0.6664 {'components': 62, 'dropped': 42, 'pixels_relabelled': 680753}
+[   241s] without N6 w=0.20: 0.6662 {'components': 78, 'dropped': 57, 'pixels_relabelled': 667836}
+[   255s] without N12 w=0.20: 0.6662 {'components': 70, 'dropped': 49, 'pixels_relabelled': 666953}
+[   266s] only N11 w=0.20: 0.6643 {'components': 74, 'dropped': 52, 'pixels_relabelled': 629090}
+[   277s] only N8 w=0.20: 0.6474 {'components': 63, 'dropped': 39, 'pixels_relabelled': 408681}
+[   289s] only N1 w=0.20: 0.6592 {'components': 57, 'dropped': 35, 'pixels_relabelled': 483878}
+[   300s] only N5 w=0.20: 0.6493 {'components': 86, 'dropped': 66, 'pixels_relabelled': 804542}
+[   311s] only N4 w=0.20: 0.6662 {'components': 83, 'dropped': 63, 'pixels_relabelled': 709562}
+[   322s] only N6 w=0.20: 0.6660 {'components': 75, 'dropped': 55, 'pixels_relabelled': 653174}
+[   333s] only N12 w=0.20: 0.6648 {'components': 105, 'dropped': 84, 'pixels_relabelled': 660612}
+[   346s] hierarchical loss (N11, N8, N12) w=0.20: 0.6647 {'components': 71, 'dropped': 49, 'pixels_relabelled': 569325}
+[   359s] the other 4 (N1, N5, N4, N6) w=0.20: 0.6669 {'components': 71, 'dropped': 53, 'pixels_relabelled': 720272}
+[   374s] all 7 w=0.30: 0.6673 {'components': 59, 'dropped': 40, 'pixels_relabelled': 610935}
+[   388s] without N11 w=0.30: 0.6672 {'components': 51, 'dropped': 32, 'pixels_relabelled': 605208}
+[   402s] without N8 w=0.30: 0.6674 {'components': 58, 'dropped': 39, 'pixels_relabelled': 635315}
+[   417s] without N1 w=0.30: 0.6680 {'components': 58, 'dropped': 39, 'pixels_relabelled': 629064}
+[   431s] without N5 w=0.30: 0.6648 {'components': 59, 'dropped': 39, 'pixels_relabelled': 473540}
+[   445s] without N4 w=0.30: 0.6673 {'components': 52, 'dropped': 33, 'pixels_relabelled': 623547}
+[   460s] without N6 w=0.30: 0.6668 {'components': 65, 'dropped': 46, 'pixels_relabelled': 595969}
+[   474s] without N12 w=0.30: 0.6669 {'components': 50, 'dropped': 31, 'pixels_relabelled': 597209}
+[   485s] only N11 w=0.30: 0.6622 {'components': 91, 'dropped': 70, 'pixels_relabelled': 866186}
+[   496s] only N8 w=0.30: 0.6361 {'components': 89, 'dropped': 63, 'pixels_relabelled': 40729}
+[   508s] only N1 w=0.30: 0.6533 {'components': 54, 'dropped': 32, 'pixels_relabelled': 425180}
+[   519s] only N5 w=0.30: 0.6397 {'components': 97, 'dropped': 75, 'pixels_relabelled': 803850}
+[   530s] only N4 w=0.30: 0.6562 {'components': 182, 'dropped': 156, 'pixels_relabelled': 777397}
+[   541s] only N6 w=0.30: 0.6647 {'components': 75, 'dropped': 53, 'pixels_relabelled': 598916}
+[   552s] only N12 w=0.30: 0.6624 {'components': 93, 'dropped': 70, 'pixels_relabelled': 1258164}
+[   564s] hierarchical loss (N11, N8, N12) w=0.30: 0.6647 {'components': 68, 'dropped': 45, 'pixels_relabelled': 497063}
+[   578s] the other 4 (N1, N5, N4, N6) w=0.30: 0.6667 {'components': 53, 'dropped': 33, 'pixels_relabelled': 649640}
+[   592s] all 7 w=0.50: 0.6632 {'components': 58, 'dropped': 35, 'pixels_relabelled': 397248}
+[   607s] without N11 w=0.50: 0.6640 {'components': 46, 'dropped': 24, 'pixels_relabelled': 402360}
+[   621s] without N8 w=0.50: 0.6639 {'components': 53, 'dropped': 31, 'pixels_relabelled': 474435}
+[   635s] without N1 w=0.50: 0.6642 {'components': 91, 'dropped': 69, 'pixels_relabelled': 503324}
+[   649s] without N5 w=0.50: 0.6625 {'components': 58, 'dropped': 36, 'pixels_relabelled': 275241}
+[   664s] without N4 w=0.50: 0.6609 {'components': 67, 'dropped': 41, 'pixels_relabelled': 345465}
+[   678s] without N6 w=0.50: 0.6619 {'components': 71, 'dropped': 47, 'pixels_relabelled': 338428}
+[   692s] without N12 w=0.50: 0.6610 {'components': 59, 'dropped': 35, 'pixels_relabelled': 360237}
+[   703s] only N11 w=0.50: 0.6099 {'components': 203, 'dropped': 176, 'pixels_relabelled': 1942936}
+[   714s] only N8 w=0.50: 0.6130 {'components': 86, 'dropped': 62, 'pixels_relabelled': 171075}
+[   726s] only N1 w=0.50: 0.6335 {'components': 79, 'dropped': 56, 'pixels_relabelled': 247236}
+[   737s] only N5 w=0.50: 0.5918 {'components': 211, 'dropped': 191, 'pixels_relabelled': 2000724}
+[   748s] only N4 w=0.50: 0.6376 {'components': 421, 'dropped': 395, 'pixels_relabelled': 2182438}
+[   759s] only N6 w=0.50: 0.6169 {'components': 325, 'dropped': 290, 'pixels_relabelled': 1304963}
+[   771s] only N12 w=0.50: 0.6435 {'components': 385, 'dropped': 356, 'pixels_relabelled': 2982865}
+[   783s] hierarchical loss (N11, N8, N12) w=0.50: 0.6587 {'components': 90, 'dropped': 66, 'pixels_relabelled': 527881}
+[   796s] the other 4 (N1, N5, N4, N6) w=0.50: 0.6620 {'components': 71, 'dropped': 47, 'pixels_relabelled': 472001}
+[   796s] all options scored
+[   812s] alone rows done
+[   828s] combination rows w=0.20 done
+[   844s] combination rows w=0.30 done
+[   860s] combination rows w=0.50 done
+[   862s] split-half done
+[   862s] done
+== run exit 0

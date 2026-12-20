@@ -1,0 +1,14 @@
+_base_: configs/base/cnx.yaml
+data:
+  aug: {}
+loss:
+  lovasz: 1.0
+train:
+  ema: 0.999
+  lr: 5.0e-05
+model:
+  encoder: tu-convnext_base.fb_in22k_ft_in1k
+name: t8_cnx_cnx_b_sd42
+stage: 8
+priority: P2
+seed: 42

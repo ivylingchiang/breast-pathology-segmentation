@@ -1,0 +1,1 @@
+[t1_dlv3_r0_sd42] validation/plain: mIoU 0.4500  mDice 0.5731  acc 0.8108  IoU[0:0.782  1:0.591  2:0.095  3:0.332]  (mIoU 95% CI 0.359-0.540)

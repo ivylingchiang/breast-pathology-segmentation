@@ -1,0 +1,1 @@
+[t1_unet_r0_sd44] validation/plain: mIoU 0.4125  mDice 0.5129  acc 0.8212  IoU[0:0.789  1:0.620  2:0.026  3:0.215]  (mIoU 95% CI 0.342-0.489)

@@ -1,0 +1,43 @@
+test sources: ['outputs/final', 'outputs/t1_sf2_r0_sd42/pred_test_plain', 'outputs/t1_sf2_r0_sd43/pred_test_plain', 'outputs/t1_sf2_r0_sd44/pred_test_plain']
+test baseline: ['outputs/t1_sf2_r0_sd42/pred_test_plain', 'outputs/t1_sf2_r0_sd43/pred_test_plain', 'outputs/t1_sf2_r0_sd44/pred_test_plain']
+metric               final val final test         test CI95  ctrl val ctrl test
+mIoU                    0.6254     0.5649    [0.453, 0.675]    0.4643    0.4857
+IoU_0 (Other)           0.8165     0.8309    [0.745, 0.882]    0.7931    0.8553
+IoU_1 (Invasive)        0.6933     0.6966    [0.568, 0.788]    0.6436    0.7080
+IoU_2 (In situ)         0.2274     0.2706    [0.000, 0.632]    0.1022    0.1464
+IoU_3 (Normal)          0.7644     0.4615    [0.163, 0.657]    0.3182    0.2333
+mDice                   0.7387     0.6966                      0.5836    0.5956
+pixel_acc               0.8585     0.8647                      0.8299    0.8666
+tumour_Dice             0.8387     0.8452    [0.767, 0.897]    0.8158    0.8671
+mIoU_3class             0.7677     0.6747    [0.550, 0.769]    0.6000    0.6180
+insitu_as_invasive      0.5326     0.4756                      0.6424    0.5822
+min_IoU                 0.2274     0.2706                      0.1022    0.1464
+control seeds on test: {'t1_sf2_r0_sd42': 0.4834, 't1_sf2_r0_sd43': 0.4846, 't1_sf2_r0_sd44': 0.4892}
+Delta final - control (paired patient bootstrap), validation -> test
+  mIoU                   val +0.1612 [+0.069, +0.228]         test +0.0792 [-0.012, +0.166]
+  IoU_0                  val +0.0234 [+0.012, +0.035]         test -0.0245 [-0.091, +0.015]
+  IoU_1                  val +0.0497 [+0.025, +0.081]         test -0.0114 [-0.133, +0.075]
+  IoU_2                  val +0.1253 [-0.041, +0.316]         test +0.1242 [-0.010, +0.334]
+  IoU_3                  val +0.4463 [+0.195, +0.687]         test +0.2283 [-0.018, +0.441]
+  tumour_Dice            val +0.0229 [+0.011, +0.037]         test -0.0219 [-0.104, +0.026]
+  mIoU_3class            val +0.1677 [+0.078, +0.251]         test +0.0568 [-0.046, +0.143]
+  insitu_as_invasive     val -0.1098 [-0.330, +0.049]         test -0.1066 [-0.241, +0.034]
+  roi_mIoU               val +0.1370 [+0.088, +0.180]         test +0.0661 [+0.023, +0.108]  CI>0
+  roi_mIoU_worst10       val +0.1020 [+0.049, +0.136]         test -0.0118 [-0.124, +0.078]
+  patient_mIoU           val +0.1472 [+0.089, +0.204]         test +0.0560 [+0.007, +0.099]  CI>0
+  mBF                    val +nan [+nan, +nan]                test +0.1504 [+0.037, +0.221]  CI>0
+  lesion_recall_2        val +nan [+nan, +nan]                test +0.2619 [-0.111, +0.460]
+  lesion_recall_3        val +nan [+nan, +nan]                test +0.1667 [-0.067, +0.487]
+  lesion_precision_2     val +nan [+nan, +nan]                test +0.3735 [-0.018, +0.537]
+  lesion_precision_3     val +nan [+nan, +nan]                test +0.3321 [+0.099, +0.534]  CI>0
+  lesion_F1_2            val +nan [+nan, +nan]                test +0.3189 [-0.024, +0.474]
+  lesion_F1_3            val +nan [+nan, +nan]                test +0.3372 [+0.137, +0.519]  CI>0
+  found_2                val +nan [+nan, +nan]                test +7.3333 [-1.000, +23.000]
+  found_3                val +nan [+nan, +nan]                test +6.6667 [-1.667, +20.333]
+per source (final, test):
+  JB    mIoU test 0.5316 (val 0.7362)  In situ 0.000 (val 0.468)
+  RUMC  mIoU test 0.5647 (val 0.7305)  In situ 0.000 (val 0.598)
+  TCGA  mIoU test 0.4822 (val 0.5150)  In situ 0.336 (val 0.010)
+regions (final, test): {'mBF': 0.516, 'lesion_F1_2': 0.49, 'lesion_F1_3': 0.69}
+per_roi {'mIoU': 0.6985, 'mIoU_worst10': 0.2807, 'n': 43, 'IoU_0': 0.8318, 'n_0': 43, 'IoU_1': 0.629}
+per_patient {'mIoU': 0.655, 'mIoU_worst10': 0.2536, 'n': 29, 'IoU_0': 0.8391, 'n_0': 29, 'IoU_1': 0.6461}
