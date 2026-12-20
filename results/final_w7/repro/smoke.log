@@ -1,0 +1,18 @@
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[w_uni2h_e6_lr5e-05_base_sd43] validation/slide512ms: mIoU 0.1731  mDice 0.2198  acc 0.6468  IoU[0:0.641  1:0.052  2:0.000  3:0.000]  (mIoU 95% CI 0.150-0.211)
+PFM input_norm=model: hf-hub:bioptimus/H-optimus-0 mean (0.7072229981422424, 0.578728973865509, 0.7036169767379761) std (0.21188299357891083, 0.23011699318885803, 0.17751699686050415)
+[w_hopt0_e6_lr5e-05_base_sd43] validation/slide512ms: mIoU 0.1732  mDice 0.2201  acc 0.6469  IoU[0:0.641  1:0.052  2:0.000  3:0.000]  (mIoU 95% CI 0.150-0.211)
+{
+ "w_uni2h_e6_lr5e-05_base_sd43": {
+  "patches": 29,
+  "max_abs_diff": 0,
+  "mean_abs_diff": 0.0,
+  "identical": true
+ },
+ "w_hopt0_e6_lr5e-05_base_sd43": {
+  "patches": 29,
+  "max_abs_diff": 0,
+  "mean_abs_diff": 0.0,
+  "identical": true
+ }
+}

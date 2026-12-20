@@ -288,6 +288,7 @@ def apply(spec_path, split, out_dir, save_png=True, chunk=64, root=ROOT / "outpu
     if info:
         res["insitu_filter"] = {**flt, **info}
     out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"metrics_{split}.json").write_text(json.dumps(res, indent=2))
     if save_png:
         write_pngs(pred, DATA_ROOT, split, out_dir / f"pred_{split}")

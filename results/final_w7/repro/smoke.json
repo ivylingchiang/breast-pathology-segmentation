@@ -1,0 +1,14 @@
+{
+ "w_uni2h_e6_lr5e-05_base_sd43": {
+  "patches": 29,
+  "max_abs_diff": 0,
+  "mean_abs_diff": 0.0,
+  "identical": true
+ },
+ "w_hopt0_e6_lr5e-05_base_sd43": {
+  "patches": 29,
+  "max_abs_diff": 0,
+  "mean_abs_diff": 0.0,
+  "identical": true
+ }
+}

@@ -1,0 +1,28 @@
+{
+  "split": "validation",
+  "rois": 46,
+  "patches": 764,
+  "predictions": {
+    "ens_w7": "outputs/final_w7/pred_validation"
+  },
+  "gt_equal_rois": 46,
+  "valid_equal_rois": 46,
+  "image_equal_rois": 46,
+  "valid_pixels_outside_patches": 0,
+  "problems": [],
+  "scores": {
+    "ens_w7": {
+      "pooled_mIoU": 0.6722,
+      "pooled_IoU": [
+        0.8203,
+        0.7059,
+        0.3775,
+        0.7852
+      ],
+      "pixel_acc": 0.8665,
+      "roi_mIoU_mean": 0.7131,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    }
+  }
+}

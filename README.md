@@ -14,6 +14,26 @@ We train semantic segmentation models on H&E-stained breast cancer pathology ima
 
 Masks keep their integer values. Do not divide masks by 255.
 
+**Final model: `ens_w7`**, an ensemble of five pathology foundation model networks (UNI2-h and H-optimus-0 with UPerNet decoders). It reaches pooled mIoU **0.672 on Validation** and **0.601 on Test**, against 0.464 and 0.486 for the B3 SegFormer baseline (Test +0.115, 95% CI +0.013 to +0.206). Architecture, results and figures: [Results](#results). Commands: [Reproduce the final model](#reproduce-the-final-model-ens_w7).
+
+## Course requirements and where to find them
+
+The course slides ([slide/Final_project_1124.pdf](slide/Final_project_1124.pdf), pages 9–13) ask for the items below.
+
+| Requirement | Where in this repository | Status |
+|---|---|---|
+| Code | [src/](src/): data, models, losses, inference and metrics. [scripts/](scripts/): train, predict, ensemble, evaluate, ROI stitching and analysis. The other tracks' code is merged into the same folders and [experiments/](experiments/) | Done |
+| Model weights | Not in git: the five `final.pt` files of `ens_w7` total 7.8 GB, and weights fine-tuned from UNI2-h may not be redistributed. File names, sizes and SHA-256: [results/final_w7/weights_sha256.txt](results/final_w7/weights_sha256.txt). See [Weights](#weights) | **Open:** the team must decide how the weights reach the TAs |
+| Validation and Test results | One prediction per patch from `ens_w7`: a 512×512 single-channel PNG with the patch's file name and values 0–3. [results/final_w7/out/pred_validation/](results/final_w7/out/pred_validation/) has 764 files; [pred_test/](results/final_w7/out/pred_test/) has 766. Scores per class and per source: `out/metrics_{validation,test}.json` and `eval_*.md` in [results/final_w7/](results/final_w7/). Whole-ROI predictions and per-ROI scores: `out/rois_{validation,test}/` | Done |
+| Environment | [Setup](#setup): `requirements.txt`, `requirements-gpu.txt`, and the exact package list of the GPU machine in [results/env/pip_freeze_5090.txt](results/env/pip_freeze_5090.txt) | Done |
+| README with training and inference commands | [Reproduce the final model](#reproduce-the-final-model-ens_w7). The inference commands were checked on 2026-12-20 on a clean copy of the repository | Done |
+| One baseline and at least two modifications, compared on Validation | [Ablation study](#ablation-study): 3 baselines × 3 seeds, M1–M3 on each baseline, and each step from the baseline to `ens_w7` | Done |
+| Train on Train, choose on Validation, use Test only for the final evaluation | [Evaluation protocol](#evaluation-protocol). `predict.py`, `ensemble.py` and `evaluate.py` refuse Test unless `--final` is given | Done |
+| Own metrics, with the reasons and how they are computed | [docs/evaluation.md](docs/evaluation.md) | Done |
+| Predictions stitched into whole ROIs: image, label, prediction | [scripts/stitch_rois.py](scripts/stitch_rois.py). Examples: [Validation](docs/figures/ens_w7/04_gallery_validation.jpg), [Test](docs/figures/ens_w7/05_gallery_test.jpg) | Done |
+| Pretrained weights, code and tools disclosed | [References](#references) | Done |
+| Report (A4, Word converted to PDF) and slides (PDF), with team roles, in `Group_K.zip` | [report/](report/) holds a LaTeX draft. The figures for the report are in [docs/figures/ens_w7/](docs/figures/ens_w7/) | **Open:** team |
+
 ## Dataset
 
 Download `Tiger.zip` from the course link. It contains two zip files:
@@ -162,15 +182,92 @@ Outcome (details in [Results](#results)): M4 and M7 gave the large gains, and th
 
 ## Setup
 
-Python 3.9 or later.
+Python 3.9 or later. The final model was trained and run on Debian Linux with Python 3.11.18, PyTorch 2.8.0 with CUDA 12.8, one NVIDIA RTX 5090 (32 GB) and 62 GB of RAM. The first baselines ran on Apple Silicon (MPS); the other tracks trained on their own GPUs (Kaggle T4, Quadro RTX 4000, RTX 3060; see [docs/tracks/](docs/tracks/)). The exact package list of the GPU machine is in [results/env/pip_freeze_5090.txt](results/env/pip_freeze_5090.txt).
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+# CUDA build of PyTorch (skip on CPU or Apple MPS):
+pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
+pip install -r requirements.txt -r requirements-gpu.txt
 ```
 
-`requirements.txt` includes PyTorch 2.8 and segmentation_models_pytorch 0.5. Training picks CUDA, then Apple MPS, then CPU.
+`requirements.txt` includes PyTorch 2.8, segmentation_models_pytorch 0.5 and timm 1.0, and is enough for the baselines. `requirements-gpu.txt` adds transformers and OpenCV for the foundation models, the augmentations and the full metric panel. Training picks CUDA, then Apple MPS, then CPU.
+
+## Reproduce the final model (`ens_w7`)
+
+`ens_w7` has five members ([architecture diagram](docs/figures/ens_w7/00_architecture.png); spec: [results/final_w7/ensemble.json](results/final_w7/ensemble.json)):
+
+- **Two base members** decide Other, Normal gland and how much of each pixel is tumour: UNI2-h + UPerNet and H-optimus-0 + UPerNet, both seed 43. Each is predicted on overlapping 512 px windows over the whole ROI, with 8-way flip/rotation TTA, averaged with the same pass on the ROI scaled to 0.75 (mode `slide512ms`).
+- **Three In situ members** decide which share of the tumour is In situ: UNI2-h + UPerNet trained on 1024 px ROI crops with an extra In situ vs Invasive loss (seeds 42–44). Each 512 px patch is predicted separately with TTA (mode `tta`).
+- **An In situ filter** then relabels In situ areas of each stitched ROI that are smaller than 2000 px or that the In situ members are less than 80% sure of.
+
+Set `ALLOW_ROI_CONTEXT=1` for every step. The windows and the 1024 px crops use the images of neighbouring patches of the same ROI, never their labels.
+
+**1. Data, cache and encoder weights.** Put the dataset in `data/TIGER_4class_student/` ([Dataset](#dataset)). UNI2-h and H-optimus-0 are gated on Hugging Face, so accept their terms with your account first.
+
+```bash
+export ALLOW_ROI_CONTEXT=1
+python scripts/cache_data.py      # decodes the PNGs into data/cache/ (about 9 GB); training and window inference read it
+huggingface-cli login
+python scripts/download_weights.py --fm uni2h hopt0 --fm-only
+export HF_HUB_OFFLINE=1
+```
+
+**2. Train the five members** on Train only. Each run has a fixed number of epochs, and `final.pt` holds the last epoch. On the RTX 5090 a run takes about 25 min (UNI2-h), 49 min (H-optimus-0) or 58 min (each 1024 px run), about 4.1 GPU hours in all.
+
+```bash
+for r in w_uni2h_e6_lr5e-05_base_sd43 w_hopt0_e6_lr5e-05_base_sd43 \
+         w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42 w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43 \
+         w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44; do
+  python scripts/train.py --config results/run_configs/$r.yaml      # writes weights/$r/final.pt
+done
+```
+
+To skip training, put the five trained `final.pt` files in `weights/<run>/` ([Weights](#weights)).
+
+**3. Predict, fuse, filter and write one PNG per patch.** `ensemble.py apply` predicts every member in the mode that the spec gives it. It then fuses the members, applies the In situ filter, and writes `metrics_<split>.json` and `pred_<split>/<patch_id>.png`.
+
+```bash
+python scripts/ensemble.py apply --ensemble results/final_w7/ensemble.json --split validation --out outputs/final_w7
+python scripts/ensemble.py apply --ensemble results/final_w7/ensemble.json --split test --final --out outputs/final_w7
+```
+
+To keep each member's probabilities, for example to try other ensembles, predict the members first. `ensemble.py` then reads `outputs/<run>/probs_<split>_<mode>.npy` instead of predicting again:
+
+```bash
+python scripts/predict.py --run w_uni2h_e6_lr5e-05_base_sd43 --ckpt final --split validation --mode slide512ms --save-probs
+python scripts/predict.py --run w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42 --ckpt final --split validation --mode tta --save-probs
+```
+
+**4. Score the predictions and stitch them into whole ROIs.** `evaluate.py` computes the full metric panel ([docs/evaluation.md](docs/evaluation.md)). `stitch_rois.py` writes whole-ROI PNGs, figures (image | ground truth | prediction | errors) and per-ROI scores. Neither script runs a model.
+
+```bash
+python scripts/evaluate.py outputs/final_w7 --out outputs/final_w7/evaluation_validation.json
+python scripts/evaluate.py outputs/final_w7 --split test --final --out outputs/final_w7/evaluation_test.json
+python scripts/stitch_rois.py --split validation --pred ens_w7=outputs/final_w7/pred_validation --out outputs/final_w7/rois_validation
+python scripts/stitch_rois.py --split test --pred ens_w7=outputs/final_w7/pred_test --out outputs/final_w7/rois_test
+```
+
+`evaluate.py` adds paired comparisons when it is given `--baseline` runs. The figures of the final model come from [results/final_w7/figures/](results/final_w7/figures/).
+
+**Checked on 2026-12-20.** On a clean copy of the repository on the GPU machine (data and weights linked, `outputs/` empty), the Validation command of step 3 rebuilt `ens_w7` from the five `final.pt` files: mIoU 0.6722 with the same confusion matrix, and all 764 PNGs byte-identical to [results/final_w7/out/pred_validation/](results/final_w7/out/pred_validation/) ([results/final_w7/repro/](results/final_w7/repro/)).
+
+**Inference cost.** Validation (764 patches, 46 ROIs) takes 33 min on one RTX 5090 for all five members, model loading included. Most of it is the two base members with `slide512ms`: on Test (766 patches) they took 11 min (UNI2-h) and 17 min (H-optimus-0). The window inference of the base members needs about 6 times as many forward passes as per-patch TTA.
+
+## Weights
+
+Weights are not in git (see `.gitignore`). The five `final.pt` files of `ens_w7` total 7.8 GB, and weights fine-tuned from UNI2-h may not be redistributed. They are stored on the team's GPU machine as `weights/<run>/final.pt`. Each file includes its training config, so `scripts/predict.py --weights <file>` needs no other file. Full SHA-256 hashes are in [results/final_w7/weights_sha256.txt](results/final_w7/weights_sha256.txt).
+
+| Run | Role in `ens_w7` | Encoder (licence of its pretrained weights) | Size | SHA-256 (first 16 hex digits) |
+|---|---|---|--:|---|
+| `w_uni2h_e6_lr5e-05_base_sd43` | Base member (`slide512ms`) | [UNI2-h](https://huggingface.co/MahmoodLab/UNI2-h) (CC-BY-NC-ND 4.0) | 1.38 GB | `b72e53e445dbbba5` |
+| `w_hopt0_e6_lr5e-05_base_sd43` | Base member (`slide512ms`) | [H-optimus-0](https://huggingface.co/bioptimus/H-optimus-0) (Apache 2.0) | 2.29 GB | `959f144896f332a4` |
+| `w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42` | In situ member (`tta`) | UNI2-h (CC-BY-NC-ND 4.0) | 1.38 GB | `4c8a5522d9901b15` |
+| `w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43` | In situ member (`tta`) | UNI2-h (CC-BY-NC-ND 4.0) | 1.38 GB | `5d0e6e7fad99b46d` |
+| `w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44` | In situ member (`tta`) | UNI2-h (CC-BY-NC-ND 4.0) | 1.38 GB | `428ed726fcc0b7b9` |
+
+The checkpoints of weeks 2–3 are in a private Hugging Face repository of the team. Those of weeks 4–6, including these five, exist only on the GPU machine, as do the 3-seed baseline reruns ([results/baselines/](results/baselines/)). The other tracks trained on their own machines ([docs/tracks/](docs/tracks/)).
 
 ## Usage
 
@@ -298,6 +395,8 @@ Single models are 3-seed means. Ensembles are scored once, and their members wer
 
 `ens_w7` is `ens_w6` (below) with one change at inference. Its two base members, UNI2-h and H-optimus-0, no longer predict each 512 px patch on its own: they predict overlapping 512 px windows over the whole ROI (stride 256, Gaussian weights, D4 TTA), averaged with a second pass on the ROI scaled to 0.75, as the `exp/segnext-fusion` track does. The three In situ models, the fusion and the In situ filter are unchanged; the In situ models stay on per-patch TTA, because with windows they lose most of TCGA's In situ. On Validation this gains +0.007 over `ens_w6` (+0.001 to +0.020), and chosen on half the patients it stays ahead on the other half in 15 of 20 splits. Test, run once on 2026-12-20: 0.601, against 0.595 for `ens_w6` (+0.006, −0.004 to +0.023). The spec is [results/final_w7/ensemble.json](results/final_w7/ensemble.json) ([docs/results.md](docs/results.md), Section 15).
 
+![Architecture of ens_w7: two base members on overlapping windows at two scales, three In situ members per patch, subtype fusion and the In situ filter](docs/figures/ens_w7/00_architecture.png)
+
 `ens_w6` is `ens_w4` with a subtype fusion. The two `ens_w4` members decide Other, Normal gland and how much of each pixel is tumour, as before: [UNI2-h](https://huggingface.co/MahmoodLab/UNI2-h) (ViT-H/14) and [H-optimus-0](https://huggingface.co/bioptimus/H-optimus-0) (ViT-g/14, 1.1B parameters), each with a UPerNet decoder and the same recipe (6 epochs, encoder LR 5e-5, D4 augmentation, cross-entropy, EMA), 8-way flip/rotation TTA, probabilities averaged, no class bias. Inside the tumour, the share that is In situ comes from three more UNI2-h runs (seeds 42–44). They were trained on 1024 px ROI crops with an extra loss term: a cross-entropy between Invasive and In situ on the pixels labelled one of the two (weight 0.5, In situ weighted ×2; `loss.subtype` in [src/losses.py](src/losses.py)). Other and Normal gland therefore cannot change; only the split between In situ and Invasive moves. The spec is [results/ensembles/ens_w6/ensemble.json](results/ensembles/ens_w6/ensemble.json), applied by `scripts/ensemble.py`.
 
 **Since 2026-12-19, `ens_w6` also has an In situ filter.** After the patches of each ROI are stitched, every In situ area smaller than 2000 px, or where the three In situ models' mean In situ share is below 0.8, is relabelled to the best other class. It uses only the predictions and the patch positions, never the source of a patch. On Validation it removes the square In situ false positives: pooled mIoU 0.655 → 0.665, per-ROI mIoU 0.665 → 0.710, In situ lesion F1 0.319 → 0.500, with the same 6 of 9 In situ regions found. It was chosen on Validation only ([docs/results.md](docs/results.md), Section 14.6, A6). Test was then run once for this version, on 2026-12-19: 0.595, against 0.589 for the 12/18 version (+0.005, −0.003 to +0.027), with per-ROI mIoU 0.690 → 0.709 (+0.019, +0.002 to +0.040).
@@ -323,6 +422,18 @@ The team's final model was to be decided together with Kevin's `exp/segnext-fusi
 - **The gain is In situ.** In situ IoU rises on every source; on Test (12/18 version, against `ens_w4`), RUMC and JB go from 0.000 to 0.163 and 0.193, and TCGA from 0.336 to 0.417. Against the control on Test, `ens_w6` is the first final model whose mIoU gain has a CI that excludes 0. Against `ens_w4` the gain has a CI that includes 0 on both splits, because In situ comes from few patients.
 - **Small In situ false positives, and the filter.** In ROIs with no In situ, the 12/18 version sometimes called a few patches In situ (6 of 39 such ROIs on Validation, 2 of 38 on Test), with square edges because the share is decided per 512 px patch. Per-ROI and per-patient mIoU count In situ with IoU 0 in such a ROI, so they dropped slightly, as did In situ lesion F1. The filter removes most of these areas: predicted In situ regions fall from 43 to 20 on Validation and from 56 to 27 on Test, with the same regions found. On Test it also removes all of JB's In situ (In situ IoU on JB 0.193 → 0.000), while TCGA rises from 0.417 to 0.438 and RUMC from 0.163 to 0.173; Normal gland lesion F1 falls from 0.690 to 0.641.
 - Inference runs 5 models: the 2 base members on overlapping windows at two scales, and the 3 In situ models per 512 px patch, all with 8-way flip/rotation TTA.
+
+Figures of `ens_w7` (made by [results/final_w7/figures/](results/final_w7/figures/) from the saved predictions):
+
+![IoU per class and mIoU of ens_w4, ens_w6 and ens_w7 on Validation and Test](docs/figures/ens_w7/01_iou_val_test.png)
+
+![Confusion matrices of ens_w7 on Validation and Test, row-normalised](docs/figures/ens_w7/02_confusion_matrix.png)
+
+![Pixels that moved between cells of the confusion matrix, ens_w7 minus ens_w6](docs/figures/ens_w7/03_confusion_change_vs_ens_w6.png)
+
+Whole ROIs (image | ground truth | `ens_w7` | `ens_w6` | errors of `ens_w7`): [Validation](docs/figures/ens_w7/04_gallery_validation.jpg) and [Test](docs/figures/ens_w7/05_gallery_test.jpg). Each gallery shows ROIs that improved, a correct In situ, an In situ case that is still missed and a ROI that got worse.
+
+![Test gallery of ens_w7](docs/figures/ens_w7/05_gallery_test.jpg)
 
 ![ens_w6 on a TCGA ROI where ens_w4 found no In situ](docs/figures/roi_val_0194_insitu_w6.jpg)
 
@@ -366,9 +477,10 @@ Colours: grey Other, red Invasive, blue In situ, green Normal gland. More exampl
 
 - Week 5 ran on 12/16–12/17 ([docs/results.md](docs/results.md), Section 7). Three of the four new encoders ran: Midnight-12k (0.533), and on 12/17, once access was granted, Prov-GigaPath (0.518) and CONCH (0.509). None comes close to UNI2-h and H-optimus-0 (0.592). Their ensemble, `ens_w5`, ties with `ens_w4` on Validation (+0.004, −0.014 to +0.023). H-optimus-1 still waits for Bioptimus to approve access.
 - Week 6 ran on 12/17–12/18 and replaced `ens_w4` with `ens_w6` ([docs/results.md](docs/results.md), Section 14). On 12/19 the ablations ran (Section 14.6), and an In situ filter added to `ens_w6` removed most of the In situ false positives above; Test was run once for that version (0.595). Combining `ens_w6` with Kevin's `exp/segnext-fusion` v3 ensemble (Sections 14.7 and 14.8): on Validation neither v3 nor any subset of its members adds to the filtered `ens_w6` (K1–K3). Week 7 (Section 15, 12/18–12/20): overlapping windows on the two base members gave `ens_w7` (Validation 0.672, Test 0.601); wider stain augmentation was not adopted.
-- Open: the team's sign-off on the final model (K1–K3 point to our model alone); v3's hierarchical loss on our In situ models (prepared in `results/final_cmp/hier/`, not run); the inference cost of the final model and the unified baseline-and-modifications table for the report (issue #5).
+- Done on 2026-12-20: the `slide512ms` mode is now part of `src/infer.py`, so the commands in [Reproduce the final model](#reproduce-the-final-model-ens_w7) rebuild `ens_w7` from its five weight files. The unified baseline-and-modifications table and its figure are in [Ablation study](#ablation-study), and the inference cost is in [Reproduce the final model](#reproduce-the-final-model-ens_w7).
+- Open: the team's sign-off on the final model (K1–K3 point to our model alone); how the weights reach the TAs ([Weights](#weights)); v3's hierarchical loss on our In situ models (prepared in `results/final_cmp/hier/`, not run).
 
-Weights are not in the repository. Weights fine-tuned from UNI2-h (CC-BY-NC-ND 4.0) must not be shared, so neither `ens_w4`, `ens_w6` nor `ens_w7` is published as weights. The three week-6 UNI2-h runs are on the GPU machine only.
+Weights are not in the repository. Weights fine-tuned from UNI2-h (CC-BY-NC-ND 4.0) must not be shared publicly, so neither `ens_w4`, `ens_w6` nor `ens_w7` is published as weights ([Weights](#weights)).
 
 ### Results by branch
 
@@ -383,13 +495,85 @@ Each experiment branch is merged into `main`, and its write-up is in [docs/track
 | [SegNeXt fusion v3](docs/tracks/segnext_fusion.md) | `exp/segnext-fusion` (kevin) | Equal-weight ensemble of 7 models (`N_final_v3_ensemble`); code in [experiments/segnext_fusion_v3_20261214/](experiments/segnext_fusion_v3_20261214/) | 0.628 pooled | 0.596 pooled |
 | [SOTA pipeline](docs/results.md) | `results-w4` (ivylingchiang) | UNI2-h + H-optimus-0 ensemble with the In situ share from three 1024 px UNI2-h runs, an In situ filter, and overlapping-window inference for the two base members (`ens_w7`, the model above; `ens_w6`: 0.665 / 0.595; `ens_w4`: 0.625 / 0.565) | 0.672 pooled | 0.601 pooled |
 
+## Ablation study
+
+The course asks for one baseline and at least two modifications, compared on Validation (slides pages 9 and 12). Every number in this section is pooled 4-class mIoU on Validation (29 patients). Test was used for none of these choices. A difference between 3-seed means counts only from 0.0134 up, the seed noise. CIs come from a paired patient bootstrap ([docs/evaluation.md](docs/evaluation.md), Section 5.4).
+
+### 1. Three baselines, the same recipe, 3 seeds each
+
+| Baseline | mIoU (sd) | Other | Invasive | In situ | Normal gland |
+|---|--:|--:|--:|--:|--:|
+| B1 U-Net R34 | 0.412 (0.003) | 0.784 | 0.620 | 0.010 | 0.234 |
+| B2 DeepLabV3+ R34 | 0.446 (0.006) | 0.776 | 0.581 | 0.099 | 0.329 |
+| **B3 SegFormer MiT-B2** (the control) | **0.464** (0.008) | 0.793 | 0.644 | 0.102 | 0.318 |
+
+B3 − B1: +0.052 (+0.026 to +0.082). B3 − B2: +0.018 (−0.003 to +0.049). B3 is the baseline that every later step is compared with. Files: [results/baselines/](results/baselines/).
+
+### 2. M1–M3 on each baseline (three tracks, 3 seeds each)
+
+Each track changed one thing at a time on its own baseline: M1 class-aware sampling, M2 CE + Dice loss, M3 HED (and colour) augmentation, and their combinations. All tracks use the same protocol (issue #5): `best.pt`, plain inference, `scripts/evaluate.py`. [scripts/ablation_table.py](scripts/ablation_table.py) builds the table from each track's JSON file ([results/ablation/ablation_m1_m3.md](results/ablation/ablation_m1_m3.md)).
+
+| Track (branch) | Change against its own baseline | Seeds | mIoU (sd) | Δ mIoU vs baseline | Seeds with CI > 0 | ≥ 0.0134? | Other | Invasive | In situ | Normal gland |
+|---|---|--:|--:|--:|--:|:-:|--:|--:|--:|--:|
+| **B1 U-Net R34** (`b1-experiments`) | baseline `u0` (30 epochs, CE) | 3 | 0.442 | | | | 0.778 | 0.588 | 0.091 | 0.310 |
+| | M1 + M2 + M3 (`uc2`) | 3 | 0.471 (0.005) | +0.029 | 0 of 3 | yes | 0.773 | 0.576 | 0.147 | 0.387 |
+| **B2 DeepLabV3+ R34** (`b2-experiments`) | baseline `b2_base` | 3 | 0.433 | | | | 0.767 | 0.608 | 0.081 | 0.274 |
+| | M1 class-aware sampling | 3 | 0.456 (0.019) | +0.023 | 2 of 3 | yes | 0.774 | 0.573 | 0.127 | 0.348 |
+| | M2 CE + Dice | 3 | 0.443 (0.003) | +0.010 | 0 of 3 | no | 0.775 | 0.584 | 0.119 | 0.292 |
+| | M3 HED + colour augmentation | 3 | 0.454 (0.020) | +0.021 | 1 of 3 | yes | 0.777 | 0.591 | 0.105 | 0.342 |
+| | M1 + M3 | 3 | 0.481 (0.011) | **+0.049** | 1 of 3 | yes | 0.770 | 0.550 | 0.122 | 0.484 |
+| | M1 + M2 + M3 | 3 | 0.472 (0.009) | +0.039 | 2 of 3 | yes | 0.770 | 0.576 | 0.147 | 0.394 |
+| **B3 SegFormer MiT-B2** (`exp/b3-mods-v2`) | baseline `v2_b3` | 3 | 0.462 | | | | 0.802 | 0.634 | 0.103 | 0.308 |
+| | M1 class-aware sampling | 3 | 0.479 (0.020) | +0.017 | 0 of 3 | yes | 0.801 | 0.624 | 0.114 | 0.376 |
+| | M2 CE + Dice | 3 | 0.481 (0.018) | +0.019 | 1 of 3 | yes | 0.798 | 0.649 | 0.150 | 0.325 |
+| | M3 HED augmentation | 3 | 0.483 (0.002) | +0.021 | 0 of 3 | yes | 0.799 | 0.643 | 0.141 | 0.348 |
+| | M2 + M3 | 3 | 0.484 (0.018) | +0.022 | 1 of 3 | yes | 0.801 | 0.638 | 0.147 | 0.348 |
+| | M1 + M3 | 3 | 0.473 (0.015) | +0.012 | 0 of 3 | no | 0.796 | 0.629 | 0.113 | 0.356 |
+
+![Δ mIoU of M1-M3 against each track's own baseline](docs/figures/ablation_m1_m3.png)
+
+- **Single changes are small:** +0.010 to +0.023 over their own baseline. For no change do all 3 seeds have a CI above 0.
+- **The best combination is M1 + M3 on DeepLabV3+** (+0.049, 0.481), mostly from Normal gland (0.274 → 0.484). The gains are in the rare classes; Other and Invasive barely move.
+- **The best row of this table, 0.484, is still far below** a pathology foundation model trained with no such change (0.592, step 2 below).
+
+### 3. From the baseline to `ens_w7`, one change at a time
+
+| Step | Change (modification) | Validation mIoU | Δ (95% CI) | How it was kept | Details ([docs/results.md](docs/results.md)) |
+|---|---|--:|---|---|---|
+| 0 | B3 SegFormer MiT-B2, README recipe (the control) | 0.464 | | Baseline | Section 8 |
+| 1 | Pathology foundation model encoder: Phikon-v2 + UPerNet, near-baseline recipe (M7) | 0.516 | +0.052 vs step 0 (−0.051 to +0.142) | Every seed above every control seed | Section 14.6, E3 |
+| 2 | Larger pathology encoders: UNI2-h or H-optimus-0 + UPerNet, 6 epochs, TTA (M7) | 0.592 (both) | +0.077 vs Phikon-v2 with the same recipe | Encoder screen, 3 seeds | Section 6.1 |
+| 3 | Ensemble of UNI2-h and H-optimus-0, seed 43 each (`ens_w4`, M6) | 0.625 | +0.161 vs step 0 (+0.069 to +0.228) | Split-half re-selection ahead in 19 of 20 | Sections 6.3 and 8 |
+| 4 | In situ share from three UNI2-h runs trained on 1024 px crops with an In situ vs Invasive loss (`ens_w6`, M5) | 0.655 | +0.030 vs step 3 (−0.018 to +0.080); In situ 0.227 → 0.344 | Split-half pick ahead in 17 of 20 | Sections 14.4 and 14.6 |
+| 5 | In situ filter on each stitched ROI | 0.665 | +0.010 (−0.007 to +0.046); per-ROI mIoU +0.046 (+0.018 to +0.080) | Per-ROI split-half ahead in 20 of 20 | Section 14.6, A6 |
+| 6 | Base members on overlapping 512 px windows plus a 0.75-scale pass (`ens_w7`, M6) | **0.672** | +0.007 (+0.001 to +0.020) | Split-half ahead in 15 of 20 | Section 15.2 |
+| Test | `ens_w7`, run once | 0.601 | +0.115 vs the control (+0.013 to +0.206) | | Section 15.4 |
+
+The ensemble's seed pair (43, 43) is the best of the 9 UNI2-h × H-optimus-0 seed pairs, so steps 3–6 are optimistic. Over all 9 pairs `ens_w4` averages 0.604 and `ens_w6` 0.641. The In situ fusion helps for all 9 pairs (A2, Section 14.6).
+
+### 4. What each part is worth, and what did not help
+
+| Question | Answer (Validation) | Details ([docs/results.md](docs/results.md)) |
+|---|---|---|
+| E1. Pathology pretraining, or just a large ViT? | Pathology pretraining: H-optimus-0 0.592 against the same ViT-g/14 with natural-image (DINOv2) weights 0.538, +0.054 (−0.021 to +0.113). Every H-optimus-0 seed is above every DINOv2 seed | Section 14.6 |
+| E2. Does the decoder matter? | No: UPerNet 0.592, UPerNet without pyramid pooling 0.602, SegFormer MLP head 0.592 | Section 14.6 |
+| M1–M3 on the foundation models | No change clears 0.0134: class-aware sampling, Lovász loss, HED augmentation, longer training, ROI crops, In situ oversampling | Sections 3 and 6.2 |
+| A1. Leave a part out of `ens_w6` | Without H-optimus-0: −0.014 (−0.027 to −0.004). Without the In situ fusion: −0.030 (−0.080 to +0.018) | Section 14.6 |
+| A5. The 1024 px view or the loss in the In situ members? | Mostly the view: 512 px 0.622, 512 px + loss 0.625, 1024 px 0.643, 1024 px + loss 0.655 | Section 14.6 |
+| A4. Does TTA help? | +0.011 on `ens_w4`; nothing on `ens_w6` | Section 14.6 |
+| SW. Was the loss weight a lucky pick? | No: 0.5 with In situ ×2 is the best of 4 settings | Section 14.6 |
+| S1. Windows on the In situ members too? | No: −0.023 to −0.040; they lose TCGA's In situ | Section 15.2 |
+| S2. Wider stain augmentation (as in v3)? | No: −0.003 to −0.008 inside `ens_w6`; split-half ahead in 0 of 20 | Section 15.3 |
+| K1–K3. Add Kevin's v3 or any subset of its 7 members? | No gain: best +0.002; split-half −0.005 | Sections 14.7 and 14.8 |
+
 ## References
 
 - Data: course release derived from the [TIGER challenge](https://tiger.grand-challenge.org/) (CC BY-NC 4.0; TCGA images keep their original terms).
 
 - Code: [segmentation_models_pytorch](https://github.com/qubvel-org/segmentation_models.pytorch) 0.5.0 for all baseline architectures; ImageNet encoder weights through smp and [timm](https://github.com/huggingface/pytorch-image-models).
 - Architectures: [U-Net](https://arxiv.org/abs/1505.04597), [DeepLabV3+](https://arxiv.org/abs/1802.02611), [SegFormer](https://arxiv.org/abs/2105.15203), [UPerNet](https://arxiv.org/abs/1807.10221), [ConvNeXt](https://arxiv.org/abs/2201.03545).
-- Pathology foundation models on Hugging Face (the week-4 ones are gated; check each licence before sharing fine-tuned weights): [Phikon-v2](https://huggingface.co/owkin/phikon-v2), [H-optimus-0](https://huggingface.co/bioptimus/H-optimus-0), [UNI2-h](https://huggingface.co/MahmoodLab/UNI2-h), [Virchow2](https://huggingface.co/paige-ai/Virchow2), [Hibou-L](https://huggingface.co/histai/hibou-L).
+- Pathology foundation models on Hugging Face (the week-4 ones are gated; check each licence before sharing fine-tuned weights): [Phikon-v2](https://huggingface.co/owkin/phikon-v2), [H-optimus-0](https://huggingface.co/bioptimus/H-optimus-0), [UNI2-h](https://huggingface.co/MahmoodLab/UNI2-h), [Virchow2](https://huggingface.co/paige-ai/Virchow2), [Hibou-L](https://huggingface.co/histai/hibou-L); week 5: [CONCH](https://huggingface.co/MahmoodLab/conch), [Midnight-12k](https://huggingface.co/kaiko-ai/midnight), [Prov-GigaPath](https://huggingface.co/prov-gigapath/prov-gigapath). The final model `ens_w7` uses only UNI2-h and H-optimus-0. Ablation E1 uses [DINOv2](https://arxiv.org/abs/2304.07193) ViT-g/14 with registers (natural-image weights, through timm).
+- Libraries: [PyTorch](https://pytorch.org/) 2.8, [timm](https://github.com/huggingface/pytorch-image-models) 1.0.30, [transformers](https://github.com/huggingface/transformers) 4.57, [OpenCV](https://opencv.org/), NumPy, pandas, Pillow, matplotlib (exact versions: [results/env/pip_freeze_5090.txt](results/env/pip_freeze_5090.txt)). Overlapping-window inference at two scales follows the `exp/segnext-fusion` track ([docs/tracks/segnext_fusion.md](docs/tracks/segnext_fusion.md)).
 
 ## Team
 

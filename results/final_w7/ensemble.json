@@ -45,7 +45,7 @@
   },
   "created": "2026-12-20",
   "replaces": "filtered ens_w6 (outputs/final); only the inference of the two base members changes",
-  "slide512ms": "overlapping 512 px windows over the whole ROI, stride 256, Gaussian weights, D4 TTA, averaged with the same pass at scale 0.75 (~/slide_check/slide_check.py slide_canvas; exp/segnext-fusion tta_slide_ms). The probabilities are made by results/final_w7/predict_test.py and results/slide_ens/slide_ens.py; src/infer.py has no slide512ms mode, so ensemble.py reads them from --root.",
+  "slide512ms": "overlapping 512 px windows over the whole ROI, stride 256, Gaussian weights, D4 TTA, averaged with the same pass at scale 0.75 (~/slide_check/slide_check.py slide_canvas; exp/segnext-fusion tta_slide_ms). The probabilities of the Validation pick and the Test run were made by results/slide_ens/slide_ens.py and results/final_w7/predict_test.py; since 2026-12-20 the same code is mode slide512ms of src/infer.py, so ensemble.py apply predicts the members itself when no saved probabilities are found.",
   "selected_on": "Validation only (results/slide_ens/score.md): 12 filtered options (base members tta / slide512 / slide512ms / mixed x In situ models tta / slide512 / slide512ms); this one 0.6722 vs ens_w6 0.6652, paired patient bootstrap +0.0071 (+0.001..+0.020); split-half pick +0.0043 +- 0.0114, ahead 15/20, picked in 16/20. Wide stain augmentation (results/stain_w7) was rejected: every swap -0.003..-0.008, split-half 0/20.",
   "test": "run once on 2026-12-20 for this Validation pick"
 }

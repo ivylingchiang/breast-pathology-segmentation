@@ -1,0 +1,22 @@
+{
+ "mIoU_new": 0.6722281649895201,
+ "mIoU_ref": 0.6722281649895201,
+ "mIoU_equal": true,
+ "cm_equal": true,
+ "filter_new": {
+  "min_area": 2000,
+  "min_share": 0.8,
+  "components": 76,
+  "dropped": 59,
+  "pixels_relabelled": 800871
+ },
+ "filter_ref": {
+  "min_area": 2000,
+  "min_share": 0.8,
+  "components": 76,
+  "dropped": 59,
+  "pixels_relabelled": 800871
+ },
+ "png_files": 764,
+ "png_identical": 764
+}

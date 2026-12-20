@@ -13,6 +13,12 @@ Modes:
             window of 512 / scale native pixels centred on it, shrunk to 512 px
             (cells at that scale), and its own part of the output is cut back out.
             Same ROI-context rule as slide. Combines with tta (tta_s75).
+    slide512    (week 7) overlapping 512 px windows over the whole ROI, stride 256,
+                Gaussian-weighted, always with D4 TTA. Unlike slide, the window is the
+                training crop (512) whatever the model's crop. Same ROI-context rule.
+    slide512ms  slide512 averaged with the same pass on the ROI scaled to 0.75
+                (as exp/segnext-fusion's tta_slide_ms). The two base members of the
+                final model ens_w7 use it (results/final_w7/ensemble.json).
 """
 import os
 from pathlib import Path
@@ -144,6 +150,82 @@ def predict_slide(model, data_root, split, device, crop=1024, tta=False, batch_s
     yield 0, out
 
 
+@torch.no_grad()
+def _slide_canvas(model, canvas, crop, autocast, device, batch_size=4):
+    """Probabilities (C, h, w) over a uint8 HxWx3 canvas: D4 TTA on Gaussian-weighted windows
+    (stride crop / 2), with the same window grid as predict_slide."""
+    h, w = canvas.shape[:2]
+    stride = crop // 2
+    win = _gauss_window(crop, device)
+
+    def starts(extent):
+        s = [-(stride // 2)]
+        while s[-1] + crop < extent + stride // 2:
+            s.append(s[-1] + stride)
+        return s
+
+    ys, xs = starts(h), starts(w)
+    off = stride // 2
+    H, W = ys[-1] + crop + off, xs[-1] + crop + off
+    acc = torch.zeros((NUM_CLASSES, H, W), device=device)
+    wsum = torch.zeros((H, W), device=device)
+    coords = [(y, x) for y in ys for x in xs]
+    for i in range(0, len(coords), batch_size):
+        chunk = coords[i:i + batch_size]
+        imgs = torch.stack([normalize(crop_with_pad(canvas, y, x, crop, 255)) for y, x in chunk]).to(device)
+        p = forward_probs(model, imgs, autocast, tta=True)
+        for (y, x), pk in zip(chunk, p):
+            acc[:, y + off:y + off + crop, x + off:x + off + crop] += pk * win
+            wsum[y + off:y + off + crop, x + off:x + off + crop] += win
+    return (acc / wsum.clamp(min=1e-6))[:, off:off + h, off:off + w]
+
+
+@torch.no_grad()
+def predict_slide_ms(model, data_root, split, device, crop=512, scales=(1.0, 0.75), batch_size=4, max_rois=None):
+    """Modes slide512 (scales (1.0,)) and slide512ms (scales (1.0, 0.75)). Yields (0, uint8 probs).
+
+    Per ROI: a white canvas that covers every patch (ROI image plus the padding past its edge),
+    D4-TTA windows of `crop` px at each scale, each scale's map resized back to the canvas
+    (bilinear), averaged over scales, then each patch is cut out. This is the code that made
+    ens_w7's member probabilities (results/slide_check/slide_check.py, results/final_w7).
+    """
+    import torch.nn.functional as F
+
+    if not roi_context_allowed():
+        raise RuntimeError("slide inference uses neighbouring patches; set ALLOW_ROI_CONTEXT=1 if the TAs allow it")
+    autocast = autocast_for(device)
+    ids = read_ids(data_root, split)
+    pos = {pid: i for i, pid in enumerate(ids)}
+    man = load_manifest(str(data_root)).set_index("patch_id").loc[ids]
+    out = torch.zeros((len(ids), NUM_CLASSES, PATCH, PATCH), dtype=torch.uint8)
+    for r_i, (rid, rows) in enumerate(man.groupby("roi_id", sort=False)):
+        if max_rois is not None and r_i >= max_rois:
+            break
+        img = np.load(roi_paths(data_root, split, rid)[0])
+        eh = max(img.shape[0], int(rows["y"].max()) + PATCH)
+        ew = max(img.shape[1], int(rows["x"].max()) + PATCH)
+        canvas = np.full((eh, ew, 3), 255, np.uint8)
+        canvas[:img.shape[0], :img.shape[1]] = img
+        probs = None
+        for s in scales:
+            if s == 1.0:
+                p = _slide_canvas(model, canvas, crop, autocast, device, batch_size)
+            else:
+                small = np.asarray(Image.fromarray(canvas).resize((round(ew * s), round(eh * s)),
+                                                                   Image.Resampling.BILINEAR))
+                p = _slide_canvas(model, small, crop, autocast, device, batch_size)
+                p = F.interpolate(p[None], size=(eh, ew), mode="bilinear", align_corners=False)[0]
+            probs = p if probs is None else probs + p
+        probs = probs / len(scales)
+        for pid, r in rows.iterrows():
+            y, x = int(r["y"]), int(r["x"])
+            out[pos[pid]] = to_uint8(probs[:, y:y + PATCH, x:x + PATCH]).cpu()
+    yield 0, out
+
+
+SLIDE_MS_MODES = {"slide512": (1.0,), "slide512ms": (1.0, 0.75)}
+
+
 def view_scale(mode):
     """The wider-view scale of a mode such as "tta_s75" (0.75), or None."""
     for tok in mode.split("_"):
@@ -207,7 +289,11 @@ def predict_split(model, cfg, split, device, mode="plain", batch_size=8, limit=N
     n = len(read_ids(data_root, split))
     out = torch.zeros((n, NUM_CLASSES, PATCH, PATCH), dtype=torch.uint8)
     tta = "tta" in mode
-    if "slide" in mode:
+    if mode in SLIDE_MS_MODES:
+        # Always D4 TTA; 512 px windows (the training crop of the ens_w7 base members).
+        gen = predict_slide_ms(model, data_root, split, device, crop=PATCH, scales=SLIDE_MS_MODES[mode],
+                               batch_size=max(1, batch_size // 2), max_rois=2 if limit else None)
+    elif "slide" in mode:
         # Windows of at least 1024 model pixels; at data.scale s they cover 1024 / s native pixels.
         crop = int(round(max(cfg["data"]["crop"], 1024) / cfg["data"].get("scale", 1.0)))
         gen = predict_slide(model, data_root, split, device, crop=crop, tta=tta,

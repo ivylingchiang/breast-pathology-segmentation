@@ -1,0 +1,108 @@
+== start Sun Dec 20 05:00:59 PM CST 2026
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+PFM input_norm=model: hf-hub:bioptimus/H-optimus-0 mean (0.7072229981422424, 0.578728973865509, 0.7036169767379761) std (0.21188299357891083, 0.23011699318885803, 0.17751699686050415)
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[ensemble] In situ filter {'min_area': 2000, 'min_share': 0.8}: {'components': 76, 'dropped': 59, 'pixels_relabelled': 800871}
+[ensemble] validation: mIoU 0.6722  mDice 0.7892  acc 0.8665  IoU[0:0.820  1:0.706  2:0.377  3:0.785]
+== apply done Sun Dec 20 05:34:03 PM CST 2026
+[1/46] roi_0010 TCGA ens_w7=0.8457
+[2/46] roi_0013 RUMC ens_w7=1.0
+[3/46] roi_0014 RUMC ens_w7=0.4989
+[4/46] roi_0030 RUMC ens_w7=0.7682
+[5/46] roi_0034 RUMC ens_w7=0.738
+[6/46] roi_0044 TCGA ens_w7=0.7396
+[7/46] roi_0068 RUMC ens_w7=0.751
+[8/46] roi_0077 RUMC ens_w7=1.0
+[9/46] roi_0079 JB ens_w7=0.8276
+[10/46] roi_0084 JB ens_w7=1.0
+[11/46] roi_0086 RUMC ens_w7=1.0
+[12/46] roi_0097 TCGA ens_w7=0.7795
+[13/46] roi_0103 RUMC ens_w7=0.4252
+[14/46] roi_0107 TCGA ens_w7=0.76
+[15/46] roi_0108 JB ens_w7=0.5532
+[16/46] roi_0114 TCGA ens_w7=0.8682
+[17/46] roi_0117 JB ens_w7=0.956
+[18/46] roi_0124 RUMC ens_w7=0.7343
+[19/46] roi_0126 RUMC ens_w7=0.5786
+[20/46] roi_0134 TCGA ens_w7=0.4219
+[21/46] roi_0135 TCGA ens_w7=0.8621
+[22/46] roi_0145 RUMC ens_w7=0.4117
+[23/46] roi_0148 TCGA ens_w7=0.2562
+[24/46] roi_0153 JB ens_w7=0.7268
+[25/46] roi_0154 TCGA ens_w7=0.4884
+[26/46] roi_0160 TCGA ens_w7=0.5078
+[27/46] roi_0166 TCGA ens_w7=0.3796
+[28/46] roi_0168 TCGA ens_w7=0.8478
+[29/46] roi_0173 RUMC ens_w7=0.6779
+[30/46] roi_0183 RUMC ens_w7=0.6855
+[31/46] roi_0184 JB ens_w7=0.8346
+[32/46] roi_0192 RUMC ens_w7=0.8439
+[33/46] roi_0194 TCGA ens_w7=0.6329
+[34/46] roi_0206 TCGA ens_w7=0.8875
+[35/46] roi_0210 TCGA ens_w7=0.6365
+[36/46] roi_0216 TCGA ens_w7=0.4964
+[37/46] roi_0220 JB ens_w7=0.4685
+[38/46] roi_0221 JB ens_w7=0.9288
+[39/46] roi_0230 RUMC ens_w7=0.4202
+[40/46] roi_0237 TCGA ens_w7=0.8393
+[41/46] roi_0245 TCGA ens_w7=0.8585
+[42/46] roi_0246 TCGA ens_w7=0.7102
+[43/46] roi_0247 TCGA ens_w7=0.5407
+[44/46] roi_0254 TCGA ens_w7=0.7947
+[45/46] roi_0260 TCGA ens_w7=0.9306
+[46/46] roi_0285 JB ens_w7=0.89
+{
+  "split": "validation",
+  "rois": 46,
+  "patches": 764,
+  "predictions": {
+    "ens_w7": "outputs/final_w7/pred_validation"
+  },
+  "gt_equal_rois": 46,
+  "valid_equal_rois": 46,
+  "image_equal_rois": 46,
+  "valid_pixels_outside_patches": 0,
+  "scores": {
+    "ens_w7": {
+      "pooled_mIoU": 0.6722,
+      "pooled_IoU": [
+        0.8203,
+        0.7059,
+        0.3775,
+        0.7852
+      ],
+      "pixel_acc": 0.8665,
+      "roi_mIoU_mean": 0.7131,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    }
+  }
+}
+scored outputs/final_w7
+
+wrote outputs/final_w7/evaluation_validation.json
+{
+ "mIoU_new": 0.6722281649895201,
+ "mIoU_ref": 0.6722281649895201,
+ "mIoU_equal": true,
+ "cm_equal": true,
+ "filter_new": {
+  "min_area": 2000,
+  "min_share": 0.8,
+  "components": 76,
+  "dropped": 59,
+  "pixels_relabelled": 800871
+ },
+ "filter_ref": {
+  "min_area": 2000,
+  "min_share": 0.8,
+  "components": 76,
+  "dropped": 59,
+  "pixels_relabelled": 800871
+ },
+ "png_files": 764,
+ "png_identical": 764
+}
+== exit 0 Sun Dec 20 05:34:12 PM CST 2026
