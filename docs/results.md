@@ -2,6 +2,8 @@
 
 This page collects the experiment results of weeks 1–7 (up to 2026-12-20), the choice of the final model, the Test results, and a comparison with the other branches of the repository (Section 10). Every number is on the Validation split (29 patients) unless it is marked Test. Models, weights and settings are chosen on Validation only; Test only measures the chosen final model and the control. Test was run on 2026-12-16 for `ens_w4` and the control (Section 1.1), on 2026-12-18 for `ens_w6`, the final model chosen on Validation after week 6 (Section 14), on 2026-12-19 for `ens_w6` with the In situ filter (Section 14.5), and on 2026-12-20 for `ens_w7`, the final model chosen on Validation after week 7 (Section 15.4).
 
+**Name of the final model.** The final model `ens_w7` (Section 15.4) is called **DualPFM-ISE** in the README and the report: a Dual Pathology Foundation Model ensemble (UNI2-h + H-optimus-0) with an In Situ Expert (three UNI2-h models trained on 1024 px crops with an In situ vs Invasive loss). The team confirmed it as the final model on 2026-12-20. This page keeps the internal names (`ens_w4`, `ens_w6`, `ens_w7`).
+
 How the numbers were made:
 
 - **Stable mIoU**: the mean Validation mIoU over the last 20% of a run's evaluations, logged during training (EMA weights when EMA is on). Weeks 1 and 2 decide on it.

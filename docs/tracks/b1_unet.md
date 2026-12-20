@@ -6,7 +6,7 @@
 
 Plan: [docs/unet_experiment_plan.md](../unet_experiment_plan.md). Direction A changes only what the model sees during training (`data.*`). It keeps the B1 model (U-Net R34) and the B1 loss (plain cross-entropy).
 
-**Why this direction.** B1 scores IoU 0.003 on In situ and 0.000 on Normal gland (see [Initial results](../../README.md#initial-results-validation)). Two of the [key challenges](../../README.md#key-challenges) explain most of this:
+**Why this direction.** B1 scores IoU 0.003 on In situ and 0.000 on Normal gland (see [Initial results](../background.md#initial-results-validation)). Two of the [key challenges](../background.md#key-challenges) explain most of this:
 
 - **C1, class imbalance.** In situ and Normal gland are 3.3% and 0.8% of pixels and appear in only 271 and 127 training patches. With uniform sampling and plain cross-entropy, the model can predict only Other and Invasive tumor and still get a low training loss. Class-aware sampling (M1) shows patches that contain the rare classes more often.
 - **C3, stain and source shift.** TCGA slides are stained about twice as dark as RUMC, and Normal gland comes mostly from the paler RUMC and JB slides. The model may learn "pale = Normal gland" instead of gland shape. HED stain augmentation (M3), with color and geometric augmentation as follow-ups, breaks this shortcut.

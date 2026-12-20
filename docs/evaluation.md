@@ -15,7 +15,7 @@ Code: [src/evaluation.py](../src/evaluation.py) (metrics), [scripts/evaluate.py]
 
 The course asks us to choose our own metrics and explain the choice and the computation (slides p. 10 and p. 12), to report per-class results on Validation and Test, to compare a baseline with at least two modifications, and to analyse full ROIs. Test is for the final evaluation only.
 
-Properties of the task that drive the choice of metrics (see README, Key challenges):
+Properties of the task that drive the choice of metrics (see [background.md](background.md#key-challenges), Key challenges):
 
 | Property | Consequence for evaluation |
 |---|---|
@@ -89,7 +89,7 @@ Only mIoU decides. The others explain a result, or flag it when they disagree wi
 
 ### 5.2 Baseline (control)
 
-- **Control = B3 recipe (SegFormer MiT-B2, README "Shared setup") trained on the GPU machine with seeds 42, 43 and 44** (runs `t1_sf2_r0_sd42`–`44`). It uses the same code and hardware as every modification. Report mean ± SD over seeds.
+- **Control = B3 recipe (SegFormer MiT-B2, "Shared setup" in [background.md](background.md#baselines)) trained on the GPU machine with seeds 42, 43 and 44** (runs `t1_sf2_r0_sd42`–`44`). It uses the same code and hardware as every modification. Report mean ± SD over seeds.
 - The original B1–B3 runs (Apple MPS, one seed) stay in the architecture table, labelled as such. Their B3 score (0.483) is higher than the 3-seed mean of the same recipe (0.464 at the best epoch, 0.456 stable), which shows the seed noise.
 
 ### 5.3 When a difference counts

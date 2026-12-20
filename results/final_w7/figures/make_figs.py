@@ -47,7 +47,7 @@ DIV = LinearSegmentedColormap.from_list(
 # one hue, light -> dark, in the order the model was built
 MODELS = [("ens_w4", "ens_w4（12/12）", "#c4c4c4"),
           ("ens_w6", "ens_w6（12/19，In situ 融合 + 過濾器）", "#8fbff2"),
-          ("ens_w7", "ens_w7（12/20，主模型改 512 滑窗 + 0.75 尺度，最終）", "#1d6fd1")]
+          ("ens_w7", "DualPFM-ISE（ens_w7，12/20，最終）", "#1d6fd1")]
 FINAL = "ens_w7"
 HAS_TEST = os.path.exists(D("test", "ens_w7_metrics.json"))
 SPLITS = [("validation", "Validation")] + ([("test", "Test")] if HAS_TEST else [])
@@ -114,7 +114,7 @@ def fig_iou():
         numbers["iou"][split] = {}
         for off, (m, label, col) in zip((-w - 0.01, 0, w + 0.01), MODELS):
             if m not in met[split]:
-                ax.text(off + len(keys) / 2 - 0.5, 0.55, "ens_w7 的 Test 尚未跑（只跑一次，等核准）",
+                ax.text(off + len(keys) / 2 - 0.5, 0.55, "DualPFM-ISE 的 Test 尚未跑（只跑一次，等核准）",
                         ha="center", fontsize=12, color="#1d6fd1",
                         bbox=dict(boxstyle="round,pad=0.5", fc="white", ec="#1d6fd1", lw=1))
                 continue
@@ -143,13 +143,13 @@ def fig_iou():
         grid_y(ax)
         if FINAL in met[split]:
             f = met[split][FINAL]
-            ax.set_title(f"{name}（29 位病人）　最終 ens_w7 mIoU {f['mIoU']:.3f}；比 ens_w6 {f['mIoU'] - met[split]['ens_w6']['mIoU']:+.3f}，"
+            ax.set_title(f"{name}（29 位病人）　最終 DualPFM-ISE mIoU {f['mIoU']:.3f}；比 ens_w6 {f['mIoU'] - met[split]['ens_w6']['mIoU']:+.3f}，"
                          f"比 ens_w4 {f['mIoU'] - met[split]['ens_w4']['mIoU']:+.3f}", loc="left", fontsize=11.5, color=TXT)
         else:
             ax.set_title(f"{name}（29 位病人）　ens_w6 mIoU {met[split]['ens_w6']['mIoU']:.3f}（目前已量過 Test 的版本）",
                          loc="left", fontsize=11.5, color=TXT)
     axes[0].legend(frameon=False, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.16))
-    fig.suptitle("各類 IoU 與 mIoU：ens_w4 → ens_w6（In situ 融合 + 過濾器）→ ens_w7（主模型改用 512 px 重疊滑窗 + 0.75 尺度，最終）",
+    fig.suptitle("各類 IoU 與 mIoU：ens_w4 → ens_w6（In situ 融合 + 過濾器）→ DualPFM-ISE（主模型改用 512 px 重疊滑窗 + 0.75 尺度，最終）",
                  x=0.01, ha="left", fontsize=13, color=TXT, y=1.0)
     dv = {k: delta("validation", k) for k in ("mIoU", "IoU_3", "roi_mIoU")}
     tail = ""
@@ -159,9 +159,9 @@ def fig_iou():
     fig.text(0.01, -0.075,
              "誤差線 = 95% patient bootstrap CI（以病人為單位重抽）。pooled IoU 由整個 split 加總的混淆矩陣計算；"
              "「每張 ROI 平均 mIoU」是先算每張 ROI 的 mIoU 再平均（46 / 43 張 ROI）。\n"
-             f"ens_w7 − ens_w6（paired patient bootstrap）：Validation mIoU {fmt_d(dv['mIoU'])}，Normal gland {fmt_d(dv['IoU_3'])}，"
+             f"DualPFM-ISE − ens_w6（paired patient bootstrap）：Validation mIoU {fmt_d(dv['mIoU'])}，Normal gland {fmt_d(dv['IoU_3'])}，"
              f"每張 ROI 平均 {fmt_d(dv['roi_mIoU'])}{tail}。\n"
-             "ens_w7 只改主模型的推論方式（訓練、權重、In situ 模型、過濾器都不變）。12 種推論組合只用 Validation 選；"
+             "DualPFM-ISE 只改主模型的推論方式（訓練、權重、In situ 模型、過濾器都不變）。12 種推論組合只用 Validation 選；"
              "split-half（14 位病人選、另 15 位評分，20 次）+0.0043 ± 0.0114，15/20 次勝過 ens_w6。",
              fontsize=8.5, color=TXT2)
     fig.tight_layout(h_pad=3.2)
@@ -198,7 +198,7 @@ def fig_cm():
         cm = np.array(d["confusion_matrix"], dtype=float)
         row = draw_cm(ax, cm, f"{name}　mIoU {d['mIoU']:.3f}　pixel acc {d['pixel_acc']:.3f}")
         numbers["confusion_matrix"][split] = {"pixels": cm.astype(int).tolist(), "row_normalised": row.round(4).tolist()}
-    fig.suptitle("最終 ens_w7 混淆矩陣（每列 = 該真實類別的像素被預測成什麼，列總和 100%）",
+    fig.suptitle("最終 DualPFM-ISE 混淆矩陣（每列 = 該真實類別的像素被預測成什麼，列總和 100%）",
                  x=0.01, ha="left", fontsize=12.5, color=TXT, y=1.0)
     parts = []
     for split, name in SPLITS:
@@ -208,7 +208,7 @@ def fig_cm():
                      f"In situ precision {cm[2, 2] / cm[:, 2].sum() * 100:.1f}%、Normal gland 判成 Other {r[3, 0] * 100:.1f}%")
     note = "　".join(parts)
     if not HAS_TEST:
-        note += "\nTest 的混淆矩陣等 ens_w7 的 Test（只跑一次）跑完才畫。"
+        note += "\nTest 的混淆矩陣等 DualPFM-ISE 的 Test（只跑一次）跑完才畫。"
     fig.text(0.01, -0.06, "對角線 = recall。" + note, fontsize=8.5, color=TXT2)
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "02_confusion_matrix.png"))
@@ -240,7 +240,7 @@ def fig_cm_change():
         ax.tick_params(length=0)
         correct = np.trace(diff)
         ax.set_title(f"{name}　判對的像素 {correct / 1e3:+.0f}K", loc="left", fontsize=11.5, color=TXT)
-    fig.suptitle("改用 512 滑窗 + 0.75 尺度搬動了哪些像素（ens_w7 − ens_w6 的混淆矩陣，像素數；藍 = 增加、紅 = 減少）",
+    fig.suptitle("改用 512 滑窗 + 0.75 尺度搬動了哪些像素（DualPFM-ISE − ens_w6 的混淆矩陣，像素數；藍 = 增加、紅 = 減少）",
                  x=0.01, ha="left", fontsize=12.5, color=TXT, y=1.0)
     dv = np.array(numbers["cm_change_px"]["validation"])
     fig.text(0.01, -0.14 if HAS_TEST else -0.09,
@@ -317,7 +317,7 @@ def fig_gallery(split, fname, title):
     fig, axes = plt.subplots(n, 5, figsize=(16, 3.0 * n), gridspec_kw={"wspace": 0.04, "hspace": 0.42})
     H = 3.0 * n
     fig.subplots_adjust(top=1 - 1.2 / H, bottom=0.75 / H, left=0.015, right=0.985)
-    heads = ["H&E 影像", "Ground truth", "ens_w7（最終）", "ens_w6（12/19）", "ens_w7 的錯誤像素（洋紅）"]
+    heads = ["H&E 影像", "Ground truth", "DualPFM-ISE（最終）", "ens_w6（12/19）", "DualPFM-ISE 的錯誤像素（洋紅）"]
     numbers.setdefault("gallery", {})[split] = {}
     for r, (roi, note) in enumerate(rois):
         img = Image.open(os.path.join(HERE, "roi_figs", split, roi + ".jpg"))
@@ -331,7 +331,7 @@ def fig_gallery(split, fname, title):
             if r == 0:
                 ax.set_title(heads[c], fontsize=11.5, color=TXT, pad=30, fontweight="bold")
         f = lambda k: float(s[k])
-        axes[r, 0].text(0, 1.04, f"{roi}（{s['source']}）ROI mIoU：ens_w7 {f('ens_w7_mIoU'):.3f}　ens_w6 {f('ens_w6_mIoU'):.3f}"
+        axes[r, 0].text(0, 1.04, f"{roi}（{s['source']}）ROI mIoU：DualPFM-ISE {f('ens_w7_mIoU'):.3f}　ens_w6 {f('ens_w6_mIoU'):.3f}"
                                  f"　—　{note}",
                         transform=axes[r, 0].transAxes, fontsize=10.5, color=TXT, va="bottom", clip_on=False)
         for c, m in ((2, "ens_w7"), (3, "ens_w6")):
@@ -353,9 +353,9 @@ if __name__ == "__main__":
     fig_cm()
     fig_cm_change()
     fig_gallery("validation", "04_validation_inference_gallery.png",
-                "最終 ens_w7 在 Validation 的推論結果（整張 ROI，主模型以 512 px 重疊滑窗 + 0.75 尺度推論，拼回後再過濾 In situ；第 4 欄是 ens_w6）")
+                "最終 DualPFM-ISE 在 Validation 的推論結果（整張 ROI，主模型以 512 px 重疊滑窗 + 0.75 尺度推論，拼回後再過濾 In situ；第 4 欄是 ens_w6）")
     if HAS_TEST and GALLERY["test"]:
         fig_gallery("test", "05_test_inference_gallery.png",
-                    "最終 ens_w7 在 Test 的推論結果（整張 ROI；第 4 欄是 ens_w6）")
+                    "最終 DualPFM-ISE 在 Test 的推論結果（整張 ROI；第 4 欄是 ens_w6）")
     json.dump(numbers, open(os.path.join(HERE, "numbers.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print("done", "with Test" if HAS_TEST else "Validation only")
