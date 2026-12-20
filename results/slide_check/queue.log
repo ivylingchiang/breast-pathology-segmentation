@@ -1,0 +1,11 @@
+== 2026-12-17 23:43:17 waiting for the w6 queue to end and the GPU to be idle
+== 2026-12-18 03:23:19 GPU idle; w6 log ends with: == 2026-12-18 03:19:18 all done
+== 2026-12-18 03:23:19 smoke test (2 ROIs)
+[     31s] U tta vs saved probs, first 8 patches: max |diff| 0, mean 0.0000
+[     45s] U slide512 vs predict_slide(crop=512), 29 patches: max |diff| 0, mean 0.0000
+[     95s] H tta vs saved probs, first 8 patches: max |diff| 0, mean 0.0000
+[    117s] H slide512 vs predict_slide(crop=512), 29 patches: max |diff| 0, mean 0.0000
+[    117s] SMOKE OK
+== 2026-12-18 03:25:18 predict (all Validation ROIs)
+== 2026-12-18 04:01:37 score
+== 2026-12-18 04:02:26 all done

@@ -1,0 +1,28 @@
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[     23s] w_uni2h_e6_lr5e-05_base_sd43: ROI 1/46 roi_0010 2048x2560
+[     63s] w_uni2h_e6_lr5e-05_base_sd43: ROI 6/46 roi_0044 3072x1536
+[    101s] w_uni2h_e6_lr5e-05_base_sd43: ROI 11/46 roi_0086 1536x1536
+[    181s] w_uni2h_e6_lr5e-05_base_sd43: ROI 16/46 roi_0114 3584x4096
+[    238s] w_uni2h_e6_lr5e-05_base_sd43: ROI 21/46 roi_0135 2048x2560
+[    329s] w_uni2h_e6_lr5e-05_base_sd43: ROI 26/46 roi_0160 3072x3584
+[    411s] w_uni2h_e6_lr5e-05_base_sd43: ROI 31/46 roi_0184 1536x1536
+[    485s] w_uni2h_e6_lr5e-05_base_sd43: ROI 36/46 roi_0216 1536x2560
+[    559s] w_uni2h_e6_lr5e-05_base_sd43: ROI 41/46 roi_0245 2560x4608
+[    658s] w_uni2h_e6_lr5e-05_base_sd43: ROI 46/46 roi_0285 1536x1536
+[    658s] saved w_uni2h_e6_lr5e-05_base_sd43_slide512.npy
+[    658s] saved w_uni2h_e6_lr5e-05_base_sd43_slide512ms.npy
+[   1153s] saved w_uni2h_e6_lr5e-05_base_sd43_slide1024.npy
+PFM input_norm=model: hf-hub:bioptimus/H-optimus-0 mean (0.7072229981422424, 0.578728973865509, 0.7036169767379761) std (0.21188299357891083, 0.23011699318885803, 0.17751699686050415)
+[   1183s] w_hopt0_e6_lr5e-05_base_sd43: ROI 1/46 roi_0010 2048x2560
+[   1245s] w_hopt0_e6_lr5e-05_base_sd43: ROI 6/46 roi_0044 3072x1536
+[   1304s] w_hopt0_e6_lr5e-05_base_sd43: ROI 11/46 roi_0086 1536x1536
+[   1430s] w_hopt0_e6_lr5e-05_base_sd43: ROI 16/46 roi_0114 3584x4096
+[   1519s] w_hopt0_e6_lr5e-05_base_sd43: ROI 21/46 roi_0135 2048x2560
+[   1662s] w_hopt0_e6_lr5e-05_base_sd43: ROI 26/46 roi_0160 3072x3584
+[   1790s] w_hopt0_e6_lr5e-05_base_sd43: ROI 31/46 roi_0184 1536x1536
+[   1906s] w_hopt0_e6_lr5e-05_base_sd43: ROI 36/46 roi_0216 1536x2560
+[   2021s] w_hopt0_e6_lr5e-05_base_sd43: ROI 41/46 roi_0245 2560x4608
+[   2177s] w_hopt0_e6_lr5e-05_base_sd43: ROI 46/46 roi_0285 1536x1536
+[   2178s] saved w_hopt0_e6_lr5e-05_base_sd43_slide512.npy
+[   2178s] saved w_hopt0_e6_lr5e-05_base_sd43_slide512ms.npy
+[   2178s] DONE

@@ -1,0 +1,98 @@
+[1/43] roi_0002 TCGA ens_w7=0.9063 ens_w6=0.9106 control_sd42=0.5903
+[2/43] roi_0005 TCGA ens_w7=0.5682 ens_w6=0.5617 control_sd42=0.4162
+[3/43] roi_0016 TCGA ens_w7=0.9273 ens_w6=0.9085 control_sd42=0.8866
+[4/43] roi_0023 TCGA ens_w7=0.8549 ens_w6=0.8567 control_sd42=0.8535
+[5/43] roi_0029 RUMC ens_w7=0.8089 ens_w6=0.8083 control_sd42=0.7982
+[6/43] roi_0048 TCGA ens_w7=0.7537 ens_w6=0.7508 control_sd42=0.749
+[7/43] roi_0056 RUMC ens_w7=0.5179 ens_w6=0.5104 control_sd42=0.4163
+[8/43] roi_0060 RUMC ens_w7=0.8057 ens_w6=0.8032 control_sd42=0.8068
+[9/43] roi_0061 TCGA ens_w7=0.396 ens_w6=0.3978 control_sd42=0.3317
+[10/43] roi_0066 JB ens_w7=0.4874 ens_w6=0.4815 control_sd42=0.5452
+[11/43] roi_0075 RUMC ens_w7=0.3706 ens_w6=0.3676 control_sd42=0.2874
+[12/43] roi_0078 TCGA ens_w7=0.5794 ens_w6=0.5787 control_sd42=0.5088
+[13/43] roi_0085 JB ens_w7=0.6713 ens_w6=0.6531 control_sd42=0.4812
+[14/43] roi_0088 TCGA ens_w7=0.8309 ens_w6=0.8206 control_sd42=0.8571
+[15/43] roi_0091 JB ens_w7=1.0 ens_w6=1.0 control_sd42=0.4958
+[16/43] roi_0099 RUMC ens_w7=1.0 ens_w6=1.0 control_sd42=1.0
+[17/43] roi_0106 TCGA ens_w7=0.8651 ens_w6=0.8682 control_sd42=0.8261
+[18/43] roi_0112 TCGA ens_w7=0.8946 ens_w6=0.8936 control_sd42=0.5855
+[19/43] roi_0119 JB ens_w7=0.7888 ens_w6=0.8009 control_sd42=0.8308
+[20/43] roi_0121 TCGA ens_w7=0.78 ens_w6=0.7735 control_sd42=0.7597
+[21/43] roi_0129 TCGA ens_w7=0.61 ens_w6=0.6242 control_sd42=0.6246
+[22/43] roi_0141 JB ens_w7=0.6365 ens_w6=0.624 control_sd42=0.6
+[23/43] roi_0143 RUMC ens_w7=1.0 ens_w6=1.0 control_sd42=1.0
+[24/43] roi_0167 RUMC ens_w7=0.3339 ens_w6=0.3318 control_sd42=0.3388
+[25/43] roi_0174 JB ens_w7=0.6298 ens_w6=0.6443 control_sd42=0.3649
+[26/43] roi_0179 TCGA ens_w7=0.5246 ens_w6=0.525 control_sd42=0.7134
+[27/43] roi_0182 TCGA ens_w7=0.7895 ens_w6=0.7797 control_sd42=0.7685
+[28/43] roi_0188 TCGA ens_w7=0.877 ens_w6=0.8751 control_sd42=0.8787
+[29/43] roi_0195 RUMC ens_w7=0.5769 ens_w6=0.5489 control_sd42=0.5781
+[30/43] roi_0201 TCGA ens_w7=0.8329 ens_w6=0.812 control_sd42=0.8316
+[31/43] roi_0205 RUMC ens_w7=0.6453 ens_w6=0.6551 control_sd42=0.6721
+[32/43] roi_0213 TCGA ens_w7=0.8161 ens_w6=0.8097 control_sd42=0.8448
+[33/43] roi_0236 TCGA ens_w7=0.5901 ens_w6=0.5914 control_sd42=0.3293
+[34/43] roi_0244 JB ens_w7=0.8535 ens_w6=0.8606 control_sd42=0.4134
+[35/43] roi_0250 RUMC ens_w7=1.0 ens_w6=1.0 control_sd42=1.0
+[36/43] roi_0251 TCGA ens_w7=0.4291 ens_w6=0.4314 control_sd42=0.3308
+[37/43] roi_0261 TCGA ens_w7=0.2378 ens_w6=0.3252 control_sd42=0.298
+[38/43] roi_0266 JB ens_w7=1.0 ens_w6=1.0 control_sd42=1.0
+[39/43] roi_0269 JB ens_w7=0.5494 ens_w6=0.5018 control_sd42=0.348
+[40/43] roi_0271 RUMC ens_w7=1.0 ens_w6=1.0 control_sd42=1.0
+[41/43] roi_0272 TCGA ens_w7=0.8284 ens_w6=0.8241 control_sd42=0.7903
+[42/43] roi_0281 TCGA ens_w7=0.1131 ens_w6=0.1343 control_sd42=0.5659
+[43/43] roi_0284 RUMC ens_w7=0.8501 ens_w6=0.8589 control_sd42=0.8594
+{
+  "split": "test",
+  "rois": 43,
+  "patches": 766,
+  "predictions": {
+    "ens_w7": "~/final_w7/out/pred_test",
+    "ens_w6": "outputs/final/pred_test",
+    "control_sd42": "outputs/t1_sf2_r0_sd42/pred_test_plain"
+  },
+  "gt_equal_rois": 43,
+  "valid_equal_rois": 43,
+  "image_equal_rois": 43,
+  "valid_pixels_outside_patches": 0,
+  "scores": {
+    "ens_w7": {
+      "pooled_mIoU": 0.6012,
+      "pooled_IoU": [
+        0.8322,
+        0.71,
+        0.3814,
+        0.4812
+      ],
+      "pixel_acc": 0.8703,
+      "roi_mIoU_mean": 0.71,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    },
+    "ens_w6": {
+      "pooled_mIoU": 0.5948,
+      "pooled_IoU": [
+        0.8304,
+        0.7055,
+        0.3836,
+        0.4597
+      ],
+      "pixel_acc": 0.8685,
+      "roi_mIoU_mean": 0.7094,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    },
+    "control_sd42": {
+      "pooled_mIoU": 0.4834,
+      "pooled_IoU": [
+        0.8606,
+        0.7215,
+        0.1311,
+        0.2203
+      ],
+      "pixel_acc": 0.8739,
+      "roi_mIoU_mean": 0.6553,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    }
+  }
+}

@@ -1,0 +1,7 @@
+== 2026-12-20 15:58:15 apply validation
+[ensemble] In situ filter {'min_area': 2000, 'min_share': 0.8}: {'components': 76, 'dropped': 59, 'pixels_relabelled': 800871}
+[ensemble] validation: mIoU 0.6722  mDice 0.7892  acc 0.8665  IoU[0:0.820  1:0.706  2:0.377  3:0.785]
+validation 0.6722281649895201 want 0.6722281649895201 {'min_area': 2000, 'min_share': 0.8, 'components': 76, 'dropped': 59, 'pixels_relabelled': 800871} {'components': 76, 'dropped': 59, 'pixels_relabelled': 800871}
+== 2026-12-20 15:58:36 evaluate validation
+== 2026-12-20 15:59:04 stitch validation
+== 2026-12-20 15:59:10 validation done

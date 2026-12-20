@@ -1,0 +1,123 @@
+== 2026-12-19 22:01:50 smoke
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[     23s] w_uni2h_e6_lr5e-05_base_sd43: ROI 1/2 roi_0010 2048x2560
+[     31s] w_uni2h_e6_lr5e-05_base_sd43: ROI 2/2 roi_0013 1536x1536
+[     32s] U43 tta vs saved probs, first 8 patches: max |diff| 0, mean 0.0000
+[     46s] U43 slide512 vs predict_slide(crop=512), 29 patches: max |diff| 0, mean 0.0000
+PFM input_norm=model: hf-hub:bioptimus/H-optimus-0 mean (0.7072229981422424, 0.578728973865509, 0.7036169767379761) std (0.21188299357891083, 0.23011699318885803, 0.17751699686050415)
+[     78s] w_hopt0_e6_lr5e-05_base_sd43: ROI 1/2 roi_0010 2048x2560
+[     89s] w_hopt0_e6_lr5e-05_base_sd43: ROI 2/2 roi_0013 1536x1536
+[     91s] H43 tta vs saved probs, first 8 patches: max |diff| 0, mean 0.0000
+[    113s] H43 slide512 vs predict_slide(crop=512), 29 patches: max |diff| 0, mean 0.0000
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[    133s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42: ROI 1/2 roi_0010 2048x2560
+[    141s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42: ROI 2/2 roi_0013 1536x1536
+[    142s] C42 tta vs saved probs, first 8 patches: max |diff| 0, mean 0.0000
+[    156s] C42 slide512 vs predict_slide(crop=512), 29 patches: max |diff| 0, mean 0.0000
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[    176s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43: ROI 1/2 roi_0010 2048x2560
+[    184s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43: ROI 2/2 roi_0013 1536x1536
+[    185s] C43 tta vs saved probs, first 8 patches: max |diff| 0, mean 0.0000
+[    199s] C43 slide512 vs predict_slide(crop=512), 29 patches: max |diff| 0, mean 0.0000
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[    219s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44: ROI 1/2 roi_0010 2048x2560
+[    226s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44: ROI 2/2 roi_0013 1536x1536
+[    228s] C44 tta vs saved probs, first 8 patches: max |diff| 0, mean 0.0000
+[    242s] C44 slide512 vs predict_slide(crop=512), 29 patches: max |diff| 0, mean 0.0000
+[    242s] SMOKE OK
+[    242s] DONE
+== 2026-12-19 22:05:54 predict
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[     19s] w_uni2h_e6_lr5e-05_base_sd43: ROI 1/46 roi_0010 2048x2560
+[     59s] w_uni2h_e6_lr5e-05_base_sd43: ROI 6/46 roi_0044 3072x1536
+[     97s] w_uni2h_e6_lr5e-05_base_sd43: ROI 11/46 roi_0086 1536x1536
+[    178s] w_uni2h_e6_lr5e-05_base_sd43: ROI 16/46 roi_0114 3584x4096
+[    234s] w_uni2h_e6_lr5e-05_base_sd43: ROI 21/46 roi_0135 2048x2560
+[    325s] w_uni2h_e6_lr5e-05_base_sd43: ROI 26/46 roi_0160 3072x3584
+[    407s] w_uni2h_e6_lr5e-05_base_sd43: ROI 31/46 roi_0184 1536x1536
+[    481s] w_uni2h_e6_lr5e-05_base_sd43: ROI 36/46 roi_0216 1536x2560
+[    555s] w_uni2h_e6_lr5e-05_base_sd43: ROI 41/46 roi_0245 2560x4608
+[    654s] w_uni2h_e6_lr5e-05_base_sd43: ROI 46/46 roi_0285 1536x1536
+[    654s] saved w_uni2h_e6_lr5e-05_base_sd43_slide512.npy
+[    654s] saved w_uni2h_e6_lr5e-05_base_sd43_slide512ms.npy
+PFM input_norm=model: hf-hub:bioptimus/H-optimus-0 mean (0.7072229981422424, 0.578728973865509, 0.7036169767379761) std (0.21188299357891083, 0.23011699318885803, 0.17751699686050415)
+[    685s] w_hopt0_e6_lr5e-05_base_sd43: ROI 1/46 roi_0010 2048x2560
+[    747s] w_hopt0_e6_lr5e-05_base_sd43: ROI 6/46 roi_0044 3072x1536
+[    806s] w_hopt0_e6_lr5e-05_base_sd43: ROI 11/46 roi_0086 1536x1536
+[    932s] w_hopt0_e6_lr5e-05_base_sd43: ROI 16/46 roi_0114 3584x4096
+[   1021s] w_hopt0_e6_lr5e-05_base_sd43: ROI 21/46 roi_0135 2048x2560
+[   1163s] w_hopt0_e6_lr5e-05_base_sd43: ROI 26/46 roi_0160 3072x3584
+[   1291s] w_hopt0_e6_lr5e-05_base_sd43: ROI 31/46 roi_0184 1536x1536
+[   1407s] w_hopt0_e6_lr5e-05_base_sd43: ROI 36/46 roi_0216 1536x2560
+[   1523s] w_hopt0_e6_lr5e-05_base_sd43: ROI 41/46 roi_0245 2560x4608
+[   1679s] w_hopt0_e6_lr5e-05_base_sd43: ROI 46/46 roi_0285 1536x1536
+[   1679s] saved w_hopt0_e6_lr5e-05_base_sd43_slide512.npy
+[   1679s] saved w_hopt0_e6_lr5e-05_base_sd43_slide512ms.npy
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[   1698s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42: ROI 1/46 roi_0010 2048x2560
+[   1738s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42: ROI 6/46 roi_0044 3072x1536
+[   1775s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42: ROI 11/46 roi_0086 1536x1536
+[   1856s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42: ROI 16/46 roi_0114 3584x4096
+[   1912s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42: ROI 21/46 roi_0135 2048x2560
+[   2003s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42: ROI 26/46 roi_0160 3072x3584
+[   2085s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42: ROI 31/46 roi_0184 1536x1536
+[   2159s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42: ROI 36/46 roi_0216 1536x2560
+[   2232s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42: ROI 41/46 roi_0245 2560x4608
+[   2332s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42: ROI 46/46 roi_0285 1536x1536
+[   2332s] saved w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42_slide512.npy
+[   2332s] saved w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd42_slide512ms.npy
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[   2351s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43: ROI 1/46 roi_0010 2048x2560
+[   2391s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43: ROI 6/46 roi_0044 3072x1536
+[   2428s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43: ROI 11/46 roi_0086 1536x1536
+[   2509s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43: ROI 16/46 roi_0114 3584x4096
+[   2566s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43: ROI 21/46 roi_0135 2048x2560
+[   2657s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43: ROI 26/46 roi_0160 3072x3584
+[   2738s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43: ROI 31/46 roi_0184 1536x1536
+[   2812s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43: ROI 36/46 roi_0216 1536x2560
+[   2886s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43: ROI 41/46 roi_0245 2560x4608
+[   2985s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43: ROI 46/46 roi_0285 1536x1536
+[   2986s] saved w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43_slide512.npy
+[   2986s] saved w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd43_slide512ms.npy
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[   3004s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44: ROI 1/46 roi_0010 2048x2560
+[   3044s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44: ROI 6/46 roi_0044 3072x1536
+[   3082s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44: ROI 11/46 roi_0086 1536x1536
+[   3162s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44: ROI 16/46 roi_0114 3584x4096
+[   3219s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44: ROI 21/46 roi_0135 2048x2560
+[   3310s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44: ROI 26/46 roi_0160 3072x3584
+[   3391s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44: ROI 31/46 roi_0184 1536x1536
+[   3465s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44: ROI 36/46 roi_0216 1536x2560
+[   3539s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44: ROI 41/46 roi_0245 2560x4608
+[   3639s] w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44: ROI 46/46 roi_0285 1536x1536
+[   3639s] saved w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44_slide512.npy
+[   3639s] saved w6_uni2h_e6_lr5e-05_c1024_subtype0.5w2_sd44_slide512ms.npy
+[   3639s] DONE
+== 2026-12-19 23:06:35 score
+[    12s] base tta/tta, In situ tta: 0.6652 {'components': 86, 'dropped': 65, 'pixels_relabelled': 813294}
+[    18s] base tta/tta, In situ tta, no filter: 0.6549 
+[    30s] base tta/tta, In situ slide512: 0.6326 {'components': 90, 'dropped': 73, 'pixels_relabelled': 928490}
+[    36s] base tta/tta, In situ slide512, no filter: 0.6414 
+[    48s] base tta/tta, In situ slide512ms: 0.6360 {'components': 79, 'dropped': 62, 'pixels_relabelled': 745635}
+[    54s] base tta/tta, In situ slide512ms, no filter: 0.6519 
+[    66s] base slide512/slide512, In situ tta: 0.6593 {'components': 120, 'dropped': 98, 'pixels_relabelled': 800294}
+[    72s] base slide512/slide512, In situ tta, no filter: 0.6495 
+[    84s] base slide512/slide512, In situ slide512: 0.6256 {'components': 115, 'dropped': 97, 'pixels_relabelled': 875981}
+[    90s] base slide512/slide512, In situ slide512, no filter: 0.6352 
+[   101s] base slide512/slide512, In situ slide512ms: 0.6293 {'components': 106, 'dropped': 89, 'pixels_relabelled': 743258}
+[   108s] base slide512/slide512, In situ slide512ms, no filter: 0.6455 
+[   119s] base slide512ms/slide512ms, In situ tta: 0.6722 {'components': 76, 'dropped': 59, 'pixels_relabelled': 800871}
+[   126s] base slide512ms/slide512ms, In situ tta, no filter: 0.6619 
+[   137s] base slide512ms/slide512ms, In situ slide512: 0.6387 {'components': 77, 'dropped': 63, 'pixels_relabelled': 879421}
+[   144s] base slide512ms/slide512ms, In situ slide512, no filter: 0.6481 
+[   155s] base slide512ms/slide512ms, In situ slide512ms: 0.6426 {'components': 60, 'dropped': 46, 'pixels_relabelled': 745442}
+[   161s] base slide512ms/slide512ms, In situ slide512ms, no filter: 0.6586 
+[   173s] base slide512ms/tta, In situ tta: 0.6692 {'components': 80, 'dropped': 60, 'pixels_relabelled': 806457}
+[   179s] base slide512ms/tta, In situ tta, no filter: 0.6587 
+[   191s] base slide512ms/tta, In situ slide512: 0.6363 {'components': 80, 'dropped': 65, 'pixels_relabelled': 925728}
+[   197s] base slide512ms/tta, In situ slide512, no filter: 0.6449 
+[   209s] base slide512ms/tta, In situ slide512ms: 0.6397 {'components': 76, 'dropped': 60, 'pixels_relabelled': 748712}
+[   215s] base slide512ms/tta, In situ slide512ms, no filter: 0.6554 
+[   226s] bootstrap done
+[   226s] done
+== 2026-12-19 23:10:22 all done (exit 0)

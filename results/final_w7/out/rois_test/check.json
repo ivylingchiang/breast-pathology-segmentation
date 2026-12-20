@@ -1,0 +1,56 @@
+{
+  "split": "test",
+  "rois": 43,
+  "patches": 766,
+  "predictions": {
+    "ens_w7": "~/final_w7/out/pred_test",
+    "ens_w6": "outputs/final/pred_test",
+    "control_sd42": "outputs/t1_sf2_r0_sd42/pred_test_plain"
+  },
+  "gt_equal_rois": 43,
+  "valid_equal_rois": 43,
+  "image_equal_rois": 43,
+  "valid_pixels_outside_patches": 0,
+  "problems": [],
+  "scores": {
+    "ens_w7": {
+      "pooled_mIoU": 0.6012,
+      "pooled_IoU": [
+        0.8322,
+        0.71,
+        0.3814,
+        0.4812
+      ],
+      "pixel_acc": 0.8703,
+      "roi_mIoU_mean": 0.71,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    },
+    "ens_w6": {
+      "pooled_mIoU": 0.5948,
+      "pooled_IoU": [
+        0.8304,
+        0.7055,
+        0.3836,
+        0.4597
+      ],
+      "pixel_acc": 0.8685,
+      "roi_mIoU_mean": 0.7094,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    },
+    "control_sd42": {
+      "pooled_mIoU": 0.4834,
+      "pooled_IoU": [
+        0.8606,
+        0.7215,
+        0.1311,
+        0.2203
+      ],
+      "pixel_acc": 0.8739,
+      "roi_mIoU_mean": 0.6553,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    }
+  }
+}
