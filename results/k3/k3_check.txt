@@ -1,0 +1,2 @@
+sha256 and patch ids ok: True
+mean of 7 vs v3 file: 3082876 values differ, max |diff| 0.00048828125

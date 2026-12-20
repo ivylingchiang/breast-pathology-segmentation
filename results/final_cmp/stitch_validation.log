@@ -1,0 +1,101 @@
+[1/46] roi_0010 TCGA ens_w6=0.8443 v3=0.8466 control_sd42=0.8279
+[2/46] roi_0013 RUMC ens_w6=1.0 v3=1.0 control_sd42=1.0
+[3/46] roi_0014 RUMC ens_w6=0.4989 v3=0.4989 control_sd42=0.4989
+[4/46] roi_0030 RUMC ens_w6=0.7609 v3=0.7683 control_sd42=0.7209
+[5/46] roi_0034 RUMC ens_w6=0.7435 v3=0.4992 control_sd42=0.3443
+[6/46] roi_0044 TCGA ens_w6=0.7847 v3=0.8541 control_sd42=0.91
+[7/46] roi_0068 RUMC ens_w6=0.7592 v3=0.7739 control_sd42=0.759
+[8/46] roi_0077 RUMC ens_w6=1.0 v3=1.0 control_sd42=1.0
+[9/46] roi_0079 JB ens_w6=0.8454 v3=0.8347 control_sd42=0.7777
+[10/46] roi_0084 JB ens_w6=1.0 v3=1.0 control_sd42=1.0
+[11/46] roi_0086 RUMC ens_w6=1.0 v3=1.0 control_sd42=1.0
+[12/46] roi_0097 TCGA ens_w6=0.7759 v3=0.708 control_sd42=0.5719
+[13/46] roi_0103 RUMC ens_w6=0.4211 v3=0.3978 control_sd42=0.2171
+[14/46] roi_0107 TCGA ens_w6=0.7601 v3=0.7694 control_sd42=0.7766
+[15/46] roi_0108 JB ens_w6=0.5804 v3=0.5688 control_sd42=0.5386
+[16/46] roi_0114 TCGA ens_w6=0.8761 v3=0.425 control_sd42=0.5673
+[17/46] roi_0117 JB ens_w6=0.9535 v3=0.6175 control_sd42=0.4287
+[18/46] roi_0124 RUMC ens_w6=0.7287 v3=0.7213 control_sd42=0.4694
+[19/46] roi_0126 RUMC ens_w6=0.5691 v3=0.8852 control_sd42=0.3209
+[20/46] roi_0134 TCGA ens_w6=0.4225 v3=0.6204 control_sd42=0.4186
+[21/46] roi_0135 TCGA ens_w6=0.8123 v3=0.8603 control_sd42=0.5462
+[22/46] roi_0145 RUMC ens_w6=0.4016 v3=0.302 control_sd42=0.1869
+[23/46] roi_0148 TCGA ens_w6=0.2571 v3=0.1526 control_sd42=0.2585
+[24/46] roi_0153 JB ens_w6=0.7278 v3=0.4478 control_sd42=0.3778
+[25/46] roi_0154 TCGA ens_w6=0.4758 v3=0.4742 control_sd42=0.4545
+[26/46] roi_0160 TCGA ens_w6=0.5045 v3=0.5204 control_sd42=0.5026
+[27/46] roi_0166 TCGA ens_w6=0.3805 v3=0.3839 control_sd42=0.5075
+[28/46] roi_0168 TCGA ens_w6=0.8256 v3=0.5713 control_sd42=0.5586
+[29/46] roi_0173 RUMC ens_w6=0.6186 v3=0.7616 control_sd42=0.4595
+[30/46] roi_0183 RUMC ens_w6=0.6599 v3=0.6991 control_sd42=0.6452
+[31/46] roi_0184 JB ens_w6=0.8348 v3=0.8438 control_sd42=0.8408
+[32/46] roi_0192 RUMC ens_w6=0.853 v3=0.8436 control_sd42=0.52
+[33/46] roi_0194 TCGA ens_w6=0.6299 v3=0.5671 control_sd42=0.3039
+[34/46] roi_0206 TCGA ens_w6=0.8914 v3=0.5903 control_sd42=0.5782
+[35/46] roi_0210 TCGA ens_w6=0.6274 v3=0.6778 control_sd42=0.6251
+[36/46] roi_0216 TCGA ens_w6=0.4933 v3=0.5592 control_sd42=0.3677
+[37/46] roi_0220 JB ens_w6=0.5479 v3=0.6028 control_sd42=0.4124
+[38/46] roi_0221 JB ens_w6=0.9206 v3=0.9209 control_sd42=0.2254
+[39/46] roi_0230 RUMC ens_w6=0.4159 v3=0.2995 control_sd42=0.453
+[40/46] roi_0237 TCGA ens_w6=0.8273 v3=0.7966 control_sd42=0.5262
+[41/46] roi_0245 TCGA ens_w6=0.8613 v3=0.8533 control_sd42=0.4107
+[42/46] roi_0246 TCGA ens_w6=0.6801 v3=0.473 control_sd42=0.6129
+[43/46] roi_0247 TCGA ens_w6=0.5364 v3=0.5597 control_sd42=0.546
+[44/46] roi_0254 TCGA ens_w6=0.7624 v3=0.7612 control_sd42=0.7103
+[45/46] roi_0260 TCGA ens_w6=0.9227 v3=0.5988 control_sd42=0.6057
+[46/46] roi_0285 JB ens_w6=0.8875 v3=0.8731 control_sd42=0.8361
+{
+  "split": "validation",
+  "rois": 46,
+  "patches": 764,
+  "predictions": {
+    "ens_w6": "outputs/final/pred_validation",
+    "v3": "~/final_cmp/v3/pred_validation",
+    "control_sd42": "~/evalcheck/pred_cpu/t1_sf2_r0_sd42/pred_validation_plain"
+  },
+  "gt_equal_rois": 46,
+  "valid_equal_rois": 46,
+  "image_equal_rois": 46,
+  "valid_pixels_outside_patches": 0,
+  "scores": {
+    "ens_w6": {
+      "pooled_mIoU": 0.6652,
+      "pooled_IoU": [
+        0.8164,
+        0.7033,
+        0.3756,
+        0.7653
+      ],
+      "pixel_acc": 0.8639,
+      "roi_mIoU_mean": 0.7104,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    },
+    "v3": {
+      "pooled_mIoU": 0.6284,
+      "pooled_IoU": [
+        0.8142,
+        0.7022,
+        0.3681,
+        0.629
+      ],
+      "pixel_acc": 0.8606,
+      "roi_mIoU_mean": 0.6692,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    },
+    "control_sd42": {
+      "pooled_mIoU": 0.4708,
+      "pooled_IoU": [
+        0.8,
+        0.6604,
+        0.0736,
+        0.349
+      ],
+      "pixel_acc": 0.8381,
+      "roi_mIoU_mean": 0.57,
+      "valid_without_prediction": 0,
+      "pixels_masked_to_255": 0
+    }
+  }
+}
