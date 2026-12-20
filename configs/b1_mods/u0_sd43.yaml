@@ -1,0 +1,7 @@
+# B1 30-epoch baseline (u0) for Issue #5: U-Net R34, plain CE, uniform sampling.
+# Same as configs/b1_unet_r34.yaml except for 30 epochs and the seed.
+_base_: configs/b1_unet_r34.yaml
+name: u0_sd43
+seed: 43
+train:
+  epochs: 30
