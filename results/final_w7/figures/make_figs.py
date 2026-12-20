@@ -1,12 +1,17 @@
-"""Figures for ens_w7 (2026-12-20) = filtered ens_w6 whose two base members (UNI2-h, H-optimus-0) are inferred with
-overlapping 512 px windows + a 0.75 scale pass (slide512ms) instead of per-patch D4 TTA.
+"""English figures of the final model DualPFM-ISE (internal name ens_w7, 2026-12-20). The figures name the models by
+what they add, not by their internal names:
+    ens_w4 = "Dual PFM"  (the two base models, UNI2-h + H-optimus-0, per-patch D4 TTA)
+    ens_w6 = "previous step" / "without windows"  (+ In Situ Expert + In situ filter)
+    ens_w7 = "DualPFM-ISE"  (base models on overlapping 512 px windows + a 0.75 scale pass, slide512ms)
 
 Reads only inputs/ (metrics JSONs and stitched-ROI summary.csv copied from ~/final_w7 and outputs/final* on the GPU
 machine), ../eval_*_vs_ens_w6.json (evaluate.py JSONs) and roi_figs/ (stitched ROI figures). Runs no model.
 Test panels are drawn only if inputs/test/ens_w7_metrics.json exists (Test is run once, after the Validation pick).
 
-    python make_figs.py            # writes 01-05 PNGs + numbers.json next to this file
+    python make_figs.py [--out DIR] [--roi-figs DIR]
+        # writes 01-05 into DIR (default: docs/figures/ens_w7/ of the repository) and numbers.json next to this file
 """
+import argparse
 import csv
 import json
 import os
@@ -21,9 +26,14 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = lambda *p: os.path.join(HERE, "inputs", *p)
+ap = argparse.ArgumentParser()
+ap.add_argument("--out", default=os.path.join(HERE, "..", "..", "..", "docs", "figures", "ens_w7"))
+ap.add_argument("--roi-figs", default=os.path.join(HERE, "roi_figs"))
+ARGS = ap.parse_args()
+OUT = os.path.abspath(ARGS.out)
 
 plt.rcParams.update({
-    "font.family": ["Microsoft JhengHei", "DejaVu Sans"],
+    "font.family": ["Segoe UI", "DejaVu Sans"],
     "font.size": 10,
     "axes.edgecolor": "#c8c8c8",
     "axes.linewidth": 0.8,
@@ -38,16 +48,15 @@ plt.rcParams.update({
 })
 TXT, TXT2, GRID = "#191919", "#666666", "#e6e6e6"
 CLASSES = ["Other", "Invasive", "In situ", "Normal gland"]
-CLS_ZH = ["Other\n(其他)", "Invasive\n(浸潤癌)", "In situ\n(原位癌)", "Normal gland\n(正常腺體)"]
 SEQ = LinearSegmentedColormap.from_list(
     "seq_blue", ["#ffffff", "#cce3fd", "#84b9f3", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"])
 DIV = LinearSegmentedColormap.from_list(
     "div", ["#dc3c3d", "#f0a3a3", "#efefef", "#9dc8f7", "#1b64be"])
 
 # one hue, light -> dark, in the order the model was built
-MODELS = [("ens_w4", "ens_w4（12/12）", "#c4c4c4"),
-          ("ens_w6", "ens_w6（12/19，In situ 融合 + 過濾器）", "#8fbff2"),
-          ("ens_w7", "DualPFM-ISE（ens_w7，12/20，最終）", "#1d6fd1")]
+MODELS = [("ens_w4", "Dual PFM (2 base models)", "#c4c4c4"),
+          ("ens_w6", "+ In Situ Expert + In situ filter", "#8fbff2"),
+          ("ens_w7", "+ windows at 2 scales = DualPFM-ISE (final)", "#1d6fd1")]
 FINAL = "ens_w7"
 HAS_TEST = os.path.exists(D("test", "ens_w7_metrics.json"))
 SPLITS = [("validation", "Validation")] + ([("test", "Test")] if HAS_TEST else [])
@@ -99,13 +108,13 @@ def roi_mean_ci(rows, col, n_boot=2000, seed=0):
 
 
 def fmt_d(x):
-    return f"{x['delta']:+.3f}（{x['ci95'][0]:+.3f} ~ {x['ci95'][1]:+.3f}）"
+    return f"{x['delta']:+.3f} ({x['ci95'][0]:+.3f} to {x['ci95'][1]:+.3f})"
 
 
 # ---------------------------------------------------------------- 1. IoU / mIoU
 def fig_iou():
     keys = ["mIoU", "IoU_0", "IoU_1", "IoU_2", "IoU_3", "roi"]
-    labels = ["mIoU\n(pooled)"] + CLS_ZH + ["每張 ROI\n平均 mIoU"]
+    labels = ["mIoU\n(pooled)"] + CLASSES + ["Per-ROI\nmean mIoU"]
     fig, axes = plt.subplots(2, 1, figsize=(13, 9.6), sharey=True)
     numbers["iou"] = {}
     x = np.arange(len(keys))
@@ -114,7 +123,7 @@ def fig_iou():
         numbers["iou"][split] = {}
         for off, (m, label, col) in zip((-w - 0.01, 0, w + 0.01), MODELS):
             if m not in met[split]:
-                ax.text(off + len(keys) / 2 - 0.5, 0.55, "DualPFM-ISE 的 Test 尚未跑（只跑一次，等核准）",
+                ax.text(off + len(keys) / 2 - 0.5, 0.55, "DualPFM-ISE not run on Test yet (run once, after approval)",
                         ha="center", fontsize=12, color="#1d6fd1",
                         bbox=dict(boxstyle="round,pad=0.5", fc="white", ec="#1d6fd1", lw=1))
                 continue
@@ -143,29 +152,33 @@ def fig_iou():
         grid_y(ax)
         if FINAL in met[split]:
             f = met[split][FINAL]
-            ax.set_title(f"{name}（29 位病人）　最終 DualPFM-ISE mIoU {f['mIoU']:.3f}；比 ens_w6 {f['mIoU'] - met[split]['ens_w6']['mIoU']:+.3f}，"
-                         f"比 ens_w4 {f['mIoU'] - met[split]['ens_w4']['mIoU']:+.3f}", loc="left", fontsize=11.5, color=TXT)
+            ax.set_title(f"{name} (29 patients)   DualPFM-ISE mIoU {f['mIoU']:.3f}: "
+                         f"{f['mIoU'] - met[split]['ens_w6']['mIoU']:+.3f} vs the previous step, "
+                         f"{f['mIoU'] - met[split]['ens_w4']['mIoU']:+.3f} vs Dual PFM", loc="left", fontsize=11.5, color=TXT)
         else:
-            ax.set_title(f"{name}（29 位病人）　ens_w6 mIoU {met[split]['ens_w6']['mIoU']:.3f}（目前已量過 Test 的版本）",
+            ax.set_title(f"{name} (29 patients)   previous step mIoU {met[split]['ens_w6']['mIoU']:.3f} (the last model run on Test)",
                          loc="left", fontsize=11.5, color=TXT)
     axes[0].legend(frameon=False, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.16))
-    fig.suptitle("各類 IoU 與 mIoU：ens_w4 → ens_w6（In situ 融合 + 過濾器）→ DualPFM-ISE（主模型改用 512 px 重疊滑窗 + 0.75 尺度，最終）",
+    fig.suptitle("IoU per class and mIoU: Dual PFM → + In Situ Expert and In situ filter → DualPFM-ISE "
+                 "(base models on overlapping 512 px windows at 2 scales)",
                  x=0.01, ha="left", fontsize=13, color=TXT, y=1.0)
     dv = {k: delta("validation", k) for k in ("mIoU", "IoU_3", "roi_mIoU")}
     tail = ""
     if HAS_TEST and "test" in evals:
         dt = {k: delta("test", k) for k in ("mIoU", "IoU_3", "roi_mIoU")}
-        tail = f"；\nTest：mIoU {fmt_d(dt['mIoU'])}，Normal gland {fmt_d(dt['IoU_3'])}，每張 ROI 平均 {fmt_d(dt['roi_mIoU'])}（Test 只跑一次，量 Validation 選出的版本）"
+        tail = (f";\nTest: mIoU {fmt_d(dt['mIoU'])}, Normal gland {fmt_d(dt['IoU_3'])}, per-ROI mean {fmt_d(dt['roi_mIoU'])} "
+                "(Test was run once, on the model chosen on Validation)")
     fig.text(0.01, -0.075,
-             "誤差線 = 95% patient bootstrap CI（以病人為單位重抽）。pooled IoU 由整個 split 加總的混淆矩陣計算；"
-             "「每張 ROI 平均 mIoU」是先算每張 ROI 的 mIoU 再平均（46 / 43 張 ROI）。\n"
-             f"DualPFM-ISE − ens_w6（paired patient bootstrap）：Validation mIoU {fmt_d(dv['mIoU'])}，Normal gland {fmt_d(dv['IoU_3'])}，"
-             f"每張 ROI 平均 {fmt_d(dv['roi_mIoU'])}{tail}。\n"
-             "DualPFM-ISE 只改主模型的推論方式（訓練、權重、In situ 模型、過濾器都不變）。12 種推論組合只用 Validation 選；"
-             "split-half（14 位病人選、另 15 位評分，20 次）+0.0043 ± 0.0114，15/20 次勝過 ens_w6。",
+             "Error bars: 95% CI from a patient bootstrap (patients resampled). Pooled IoU comes from one confusion matrix "
+             "summed over the split; per-ROI mean mIoU averages the mIoU of each ROI (46 / 43 ROIs).\n"
+             f"DualPFM-ISE minus the previous step (paired patient bootstrap): Validation mIoU {fmt_d(dv['mIoU'])}, "
+             f"Normal gland {fmt_d(dv['IoU_3'])}, per-ROI mean {fmt_d(dv['roi_mIoU'])}{tail}.\n"
+             "The last step changes only how the base models are inferred (training, weights, In Situ Expert and filter "
+             "unchanged). The 12 inference settings were compared on Validation only;\nsplit-half check (choose on 14 patients, "
+             "score on the other 15, 20 times): +0.0043 ± 0.0114, ahead of the previous step in 15 of 20.",
              fontsize=8.5, color=TXT2)
     fig.tight_layout(h_pad=3.2)
-    fig.savefig(os.path.join(HERE, "01_iou_miou_val_test.png"))
+    fig.savefig(os.path.join(OUT, "01_iou_val_test.png"))
     plt.close(fig)
 
 
@@ -182,8 +195,8 @@ def draw_cm(ax, cm, title):
             ax.text(j, i + 0.2, px, ha="center", va="center", fontsize=7.5, color=c)
     ax.set_xticks(range(4), CLASSES)
     ax.set_yticks(range(4), [f"{c}\n(GT {cm[i].sum() / 1e6:.1f}M)" for i, c in enumerate(CLASSES)])
-    ax.set_xlabel("預測 (Prediction)")
-    ax.set_ylabel("真實 (Ground truth)")
+    ax.set_xlabel("Prediction")
+    ax.set_ylabel("Ground truth")
     ax.spines[:].set_visible(False)
     ax.tick_params(length=0)
     ax.set_title(title, loc="left", fontsize=11.5, color=TXT)
@@ -196,22 +209,22 @@ def fig_cm():
     for ax, (split, name) in zip(axes[0], SPLITS):
         d = met[split][FINAL]
         cm = np.array(d["confusion_matrix"], dtype=float)
-        row = draw_cm(ax, cm, f"{name}　mIoU {d['mIoU']:.3f}　pixel acc {d['pixel_acc']:.3f}")
+        row = draw_cm(ax, cm, f"{name}   mIoU {d['mIoU']:.3f}   pixel accuracy {d['pixel_acc']:.3f}")
         numbers["confusion_matrix"][split] = {"pixels": cm.astype(int).tolist(), "row_normalised": row.round(4).tolist()}
-    fig.suptitle("最終 DualPFM-ISE 混淆矩陣（每列 = 該真實類別的像素被預測成什麼，列總和 100%）",
+    fig.suptitle("DualPFM-ISE confusion matrices (each row: what the pixels of one true class are predicted as; rows sum to 100%)",
                  x=0.01, ha="left", fontsize=12.5, color=TXT, y=1.0)
     parts = []
     for split, name in SPLITS:
         r = np.array(numbers["confusion_matrix"][split]["row_normalised"])
         cm = np.array(numbers["confusion_matrix"][split]["pixels"], float)
-        parts.append(f"{name}：In situ recall {r[2, 2] * 100:.1f}%、In situ 判成 Invasive {r[2, 1] * 100:.1f}%、"
-                     f"In situ precision {cm[2, 2] / cm[:, 2].sum() * 100:.1f}%、Normal gland 判成 Other {r[3, 0] * 100:.1f}%")
-    note = "　".join(parts)
+        parts.append(f"{name}: In situ recall {r[2, 2] * 100:.1f}%, In situ predicted as Invasive {r[2, 1] * 100:.1f}%, "
+                     f"In situ precision {cm[2, 2] / cm[:, 2].sum() * 100:.1f}%, Normal gland predicted as Other {r[3, 0] * 100:.1f}%")
+    note = "\n".join(parts)
     if not HAS_TEST:
-        note += "\nTest 的混淆矩陣等 DualPFM-ISE 的 Test（只跑一次）跑完才畫。"
-    fig.text(0.01, -0.06, "對角線 = recall。" + note, fontsize=8.5, color=TXT2)
+        note += "\nThe Test matrix is drawn after the single Test run of DualPFM-ISE."
+    fig.text(0.01, -0.09, "Diagonal = recall.\n" + note, fontsize=8.5, color=TXT2)
     fig.tight_layout()
-    fig.savefig(os.path.join(HERE, "02_confusion_matrix.png"))
+    fig.savefig(os.path.join(OUT, "02_confusion_matrix.png"))
     plt.close(fig)
 
 
@@ -234,29 +247,32 @@ def fig_cm_change():
                         fontweight="bold" if abs(v) >= 1e5 else "normal")
         ax.set_xticks(range(4), CLASSES)
         ax.set_yticks(range(4), CLASSES)
-        ax.set_xlabel("預測 (Prediction)")
-        ax.set_ylabel("真實 (Ground truth)")
+        ax.set_xlabel("Prediction")
+        ax.set_ylabel("Ground truth")
         ax.spines[:].set_visible(False)
         ax.tick_params(length=0)
         correct = np.trace(diff)
-        ax.set_title(f"{name}　判對的像素 {correct / 1e3:+.0f}K", loc="left", fontsize=11.5, color=TXT)
-    fig.suptitle("改用 512 滑窗 + 0.75 尺度搬動了哪些像素（DualPFM-ISE − ens_w6 的混淆矩陣，像素數；藍 = 增加、紅 = 減少）",
+        ax.set_title(f"{name}   correct pixels {correct / 1e3:+.0f}K", loc="left", fontsize=11.5, color=TXT)
+    fig.suptitle("Pixels moved by the windows at 2 scales (confusion matrix of DualPFM-ISE minus that of the previous step, "
+                 "in pixels; blue = more, red = fewer)",
                  x=0.01, ha="left", fontsize=12.5, color=TXT, y=1.0)
     dv = np.array(numbers["cm_change_px"]["validation"])
     fig.text(0.01, -0.14 if HAS_TEST else -0.09,
-             f"Validation：Other 判對 {dv[0, 0] / 1e3:+.0f}K（Other 判成 Invasive {dv[0, 1] / 1e3:+.0f}K），"
-             f"Invasive 判成 Other {dv[1, 0] / 1e3:+.0f}K，Normal gland 判對 {dv[3, 3] / 1e3:+.0f}K（判成 Other {dv[3, 0] / 1e3:+.0f}K），"
-             f"In situ 判對 {dv[2, 2] / 1e3:+.0f}K（Other 判成 In situ {dv[0, 2] / 1e3:+.0f}K）。\n"
-             "最大的變化在 Other / Invasive 交界：主模型看到 patch 邊界外的組織（視窗重疊、在整張 ROI 上滑動）並多看一個縮小的尺度，"
-             "少把間質判成 Invasive，但也多漏了一些 Invasive。\nNormal gland 像素少，多判對 22K 就讓它的 IoU +0.020。"
-             "In situ 的比例仍由 In situ 模型決定，所以 In situ 幾乎不變。"
-             + (lambda dt: f"\nTest：Other 判對 {dt[0, 0] / 1e3:+.0f}K（Other 判成 Invasive {dt[0, 1] / 1e3:+.0f}K），"
-                           f"Invasive 判對 {dt[1, 1] / 1e3:+.0f}K，Normal gland 判對 {dt[3, 3] / 1e3:+.0f}K"
-                           f"（判成 Other {dt[3, 0] / 1e3:+.0f}K），In situ 判對 {dt[2, 2] / 1e3:+.0f}K。")(
+             f"Validation: Other correct {dv[0, 0] / 1e3:+.0f}K (Other predicted as Invasive {dv[0, 1] / 1e3:+.0f}K), "
+             f"Invasive predicted as Other {dv[1, 0] / 1e3:+.0f}K, Normal gland correct {dv[3, 3] / 1e3:+.0f}K "
+             f"(predicted as Other {dv[3, 0] / 1e3:+.0f}K), In situ correct {dv[2, 2] / 1e3:+.0f}K "
+             f"(Other predicted as In situ {dv[0, 2] / 1e3:+.0f}K).\n"
+             "The largest change is at the Other / Invasive border: the base models see tissue beyond the patch border "
+             "(overlapping windows over the whole ROI) and a downscaled view,\nso they call less stroma Invasive, "
+             "but they also miss some Invasive. Normal gland has few pixels: 22K more correct pixels raise its IoU by 0.020. "
+             "The In Situ Expert still sets the In situ share, so In situ barely changes."
+             + (lambda dt: f"\nTest: Other correct {dt[0, 0] / 1e3:+.0f}K (Other predicted as Invasive {dt[0, 1] / 1e3:+.0f}K), "
+                           f"Invasive correct {dt[1, 1] / 1e3:+.0f}K, Normal gland correct {dt[3, 3] / 1e3:+.0f}K "
+                           f"(predicted as Other {dt[3, 0] / 1e3:+.0f}K), In situ correct {dt[2, 2] / 1e3:+.0f}K.")(
                  np.array(numbers["cm_change_px"]["test"])) if HAS_TEST else "",
              fontsize=8.5, color=TXT2)
     fig.tight_layout()
-    fig.savefig(os.path.join(HERE, "03_confusion_matrix_change_vs_ens_w6.png"))
+    fig.savefig(os.path.join(OUT, "03_confusion_change_vs_ens_w6.png"))
     plt.close(fig)
 
 
@@ -291,21 +307,21 @@ def panels(img, n=6):
 
 GALLERY = {
     "validation": [
-        ("roi_0173", "Normal gland 補得比較完整（Normal gland IoU 0.30 → 0.41）"),
-        ("roi_0135", "Other / Invasive 交界較準（Invasive IoU 0.76 → 0.82）"),
-        ("roi_0254", "Normal gland 與腫瘤邊界較準"),
-        ("roi_0126", "大片 In situ 照樣判對（In situ 比例仍由 In situ 模型決定）"),
-        ("roi_0134", "仍未解決：TCGA 的 In situ 整片判成 Invasive（In situ IoU 0）"),
-        ("roi_0220", "代價：這張的 Invasive 少判了（Invasive IoU 0.28 → 0.15）"),
+        ("roi_0173", "Normal gland more complete (Normal gland IoU 0.30 → 0.41)"),
+        ("roi_0135", "Other / Invasive border more accurate (Invasive IoU 0.76 → 0.82)"),
+        ("roi_0254", "Borders of Normal gland and tumour more accurate"),
+        ("roi_0126", "Large In situ area still correct (the In Situ Expert still sets the In situ share)"),
+        ("roi_0134", "Not solved: TCGA In situ predicted as Invasive throughout (In situ IoU 0)"),
+        ("roi_0220", "Cost: less Invasive found in this ROI (Invasive IoU 0.28 → 0.15)"),
     ],
     # chosen after the single Test run, from inputs/test/summary.csv (largest changes both ways + typical cases)
     "test": [
-        ("roi_0269", "Normal gland 補完整、patch 方格邊界消失（Normal gland IoU 0.57 → 0.74）"),
-        ("roi_0085", "Normal gland 較準（0.82 → 0.88）"),
-        ("roi_0201", "Other / Invasive 交界較準（Other IoU 0.76 → 0.79）"),
-        ("roi_0236", "真的 In situ 照樣判對（In situ IoU 0.71）"),
-        ("roi_0075", "仍未解決：大片 In situ 多半判成 Invasive 或 Other（In situ IoU 0.22）"),
-        ("roi_0261", "代價：多出一小點 Normal gland 偽陽性，該類以 IoU 0 計入這張的平均（0.325 → 0.238）"),
+        ("roi_0269", "Normal gland complete, patch-grid edges gone (Normal gland IoU 0.57 → 0.74)"),
+        ("roi_0085", "Normal gland more accurate (0.82 → 0.88)"),
+        ("roi_0201", "Other / Invasive border more accurate (Other IoU 0.76 → 0.79)"),
+        ("roi_0236", "True In situ still correct (In situ IoU 0.71)"),
+        ("roi_0075", "Not solved: a large In situ area mostly predicted as Invasive or Other (In situ IoU 0.22)"),
+        ("roi_0261", "Cost: a small false-positive Normal gland spot counts as IoU 0 in this ROI's mean (0.325 → 0.238)"),
     ],
 }
 
@@ -317,10 +333,10 @@ def fig_gallery(split, fname, title):
     fig, axes = plt.subplots(n, 5, figsize=(16, 3.0 * n), gridspec_kw={"wspace": 0.04, "hspace": 0.42})
     H = 3.0 * n
     fig.subplots_adjust(top=1 - 1.2 / H, bottom=0.75 / H, left=0.015, right=0.985)
-    heads = ["H&E 影像", "Ground truth", "DualPFM-ISE（最終）", "ens_w6（12/19）", "DualPFM-ISE 的錯誤像素（洋紅）"]
+    heads = ["H&E image", "Ground truth", "DualPFM-ISE (final)", "Previous step (no windows)", "Errors of DualPFM-ISE (magenta)"]
     numbers.setdefault("gallery", {})[split] = {}
     for r, (roi, note) in enumerate(rois):
-        img = Image.open(os.path.join(HERE, "roi_figs", split, roi + ".jpg"))
+        img = Image.open(os.path.join(ARGS.roi_figs, split, roi + ".jpg"))
         segs, (y0, y1) = panels(img)
         s = rows_by[roi]
         for c, si in enumerate([0, 1, 2, 3, 5]):
@@ -331,31 +347,33 @@ def fig_gallery(split, fname, title):
             if r == 0:
                 ax.set_title(heads[c], fontsize=11.5, color=TXT, pad=30, fontweight="bold")
         f = lambda k: float(s[k])
-        axes[r, 0].text(0, 1.04, f"{roi}（{s['source']}）ROI mIoU：DualPFM-ISE {f('ens_w7_mIoU'):.3f}　ens_w6 {f('ens_w6_mIoU'):.3f}"
-                                 f"　—　{note}",
+        axes[r, 0].text(0, 1.04, f"{roi} ({s['source']})   ROI mIoU: DualPFM-ISE {f('ens_w7_mIoU'):.3f}, "
+                                 f"previous step {f('ens_w6_mIoU'):.3f}   —   {note}",
                         transform=axes[r, 0].transAxes, fontsize=10.5, color=TXT, va="bottom", clip_on=False)
         for c, m in ((2, "ens_w7"), (3, "ens_w6")):
             ious = " / ".join(f"{k} {float(s[f'{m}_IoU_{i}']):.2f}"
                               for i, k in enumerate(["Other", "Inv", "IS", "NG"]) if s[f"{m}_IoU_{i}"])
-            axes[r, c].text(0, -0.02, "IoU：" + ious, transform=axes[r, c].transAxes, fontsize=8, color=TXT2, va="top")
+            axes[r, c].text(0, -0.02, "IoU: " + ious, transform=axes[r, c].transAxes, fontsize=8, color=TXT2, va="top")
         numbers["gallery"][split][roi] = {k: s[k] for k in s if k.startswith(("ens_w7", "ens_w6", "gt_share", "source"))}
     leg = [Patch(color=c, label=l) for c, l in [("#a5a5a0", "Other"), ("#e04a4a", "Invasive"),
                                                 ("#2e7fd8", "In situ"), ("#1a8f1a", "Normal gland"),
-                                                ("#222222", "Ignored (255)"), ("#ff00d4", "錯誤")]]
+                                                ("#222222", "Ignored (255)"), ("#ff00d4", "Error")]]
     fig.legend(handles=leg, loc="lower center", ncol=6, frameon=False, bbox_to_anchor=(0.5, 0.05 / H))
     fig.suptitle(title, x=0.015, ha="left", va="top", fontsize=13.5, color=TXT, y=1 - 0.08 / H)
-    fig.savefig(os.path.join(HERE, fname), dpi=150)
+    fig.savefig(os.path.join(OUT, fname), dpi=150, **({"pil_kwargs": {"quality": 88}} if fname.endswith(".jpg") else {}))
     plt.close(fig)
 
 
 if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
     fig_iou()
     fig_cm()
     fig_cm_change()
-    fig_gallery("validation", "04_validation_inference_gallery.png",
-                "最終 DualPFM-ISE 在 Validation 的推論結果（整張 ROI，主模型以 512 px 重疊滑窗 + 0.75 尺度推論，拼回後再過濾 In situ；第 4 欄是 ens_w6）")
+    fig_gallery("validation", "04_gallery_validation.jpg",
+                "DualPFM-ISE on Validation (whole ROIs; base models on overlapping 512 px windows at 2 scales, In situ filter "
+                "after stitching; column 4: the previous step, without windows)")
     if HAS_TEST and GALLERY["test"]:
-        fig_gallery("test", "05_test_inference_gallery.png",
-                    "最終 DualPFM-ISE 在 Test 的推論結果（整張 ROI；第 4 欄是 ens_w6）")
+        fig_gallery("test", "05_gallery_test.jpg",
+                    "DualPFM-ISE on Test (whole ROIs; column 4: the previous step, without windows)")
     json.dump(numbers, open(os.path.join(HERE, "numbers.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-    print("done", "with Test" if HAS_TEST else "Validation only")
+    print("done", "with Test" if HAS_TEST else "Validation only", "->", OUT)
