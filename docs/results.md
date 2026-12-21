@@ -1,6 +1,6 @@
 # Results (weeks 1–7, Validation and Test)
 
-This page collects the experiment results of weeks 1–7 (up to 2026-12-20), the choice of the final model, the Test results, and a comparison with the other branches of the repository (Section 10). Every number is on the Validation split (29 patients) unless it is marked Test. Models, weights and settings are chosen on Validation only; Test only measures the chosen final model and the control. Test was run on 2026-12-16 for `ens_w4` and the control (Section 1.1), on 2026-12-18 for `ens_w6`, the final model chosen on Validation after week 6 (Section 14), on 2026-12-19 for `ens_w6` with the In situ filter (Section 14.5), and on 2026-12-20 for `ens_w7`, the final model chosen on Validation after week 7 (Section 15.4).
+This page collects the experiment results of weeks 1–7 (up to 2026-12-21), the choice of the final model, the Test results, and a comparison with the other branches of the repository (Section 10). Every number is on the Validation split (29 patients) unless it is marked Test. Models, weights and settings are chosen on Validation only; Test only measures the chosen final model and the control. Test was run on 2026-12-16 for `ens_w4` and the control (Section 1.1), on 2026-12-18 for `ens_w6`, the final model chosen on Validation after week 6 (Section 14), on 2026-12-19 for `ens_w6` with the In situ filter (Section 14.5), and on 2026-12-20 for `ens_w7`, the final model chosen on Validation after week 7 (Section 15.4).
 
 **Name of the final model.** The final model `ens_w7` (Section 15.4) is called **DualPFM-ISE** in the README and the report: a Dual Pathology Foundation Model ensemble (UNI2-h + H-optimus-0) with an In Situ Expert (three UNI2-h models trained on 1024 px crops with an In situ vs Invasive loss). The team confirmed it as the final model on 2026-12-20. This page keeps the internal names (`ens_w4`, `ens_w6`, `ens_w7`).
 
@@ -646,7 +646,7 @@ The branch does not isolate which of these gives the In situ gain. Its Midnight-
 | `results/k1k2/` | Section 14.7: `ens_w6` combined with the v3 ensemble (K1–K2). `k_combo.py` (12/18 `ens_w6`, no filter) and `k_combo2.py` (with the filter), their reports `k_results.{md,json}` and `k_results_filter.{md,json}`, per-patch confusion matrices `k_cms*.npz`, logs, and `test_alignment.txt` (the Test check of `ens_w6` and v3 alone) | `k_combo.py val`, `k_combo.py check-test`, `k_combo2.py` (CPU only; v3 probabilities from the Release `v3-ensemble-probs`, kept in `~/k123/v3` on the GPU machine) |
 | `results/k3/` | Section 14.8: K3, the 52 options with the v3 members (`k3.py`, `k3_results.{md,json}`, confusion matrices `k3_cms.npz`, the member-probability manifest and download script) | `k3.py` (CPU) |
 | `results/compare_v3/` | Section 14.8: filtered `ens_w6` against v3 per source and class (`diag_v3.{py,md,json}`) | `diag_v3.py` (CPU) |
-| `results/final_cmp/` | Section 14.8: final comparison of `ens_w6` and v3 (`README.md`, `evaluate.py` panels on both splits, stitched ROIs, figures, parameter counts), follow-up F (`filter_v3*.{py,md,json}`) and the prepared follow-up H (`hier/`) | `run_cmp.sh`, `filter_v3.py`, `filter_v3_test.py` (CPU) |
+| `results/final_cmp/` | Section 14.8: final comparison of `ens_w6` and v3 (`README.md`, `evaluate.py` panels on both splits, stitched ROIs, figures, parameter counts), follow-up F (`filter_v3*.{py,md,json}`) and follow-up H (`hier/`, Section 15.5: configs, `score.{md,json}`, `run.log`) | `run_cmp.sh`, `filter_v3.py`, `filter_v3_test.py` (CPU); `hier/run_hier.sh` (GPU), `hier/score_hier.py` (CPU) |
 | `results/slide_check/` | Section 15.1: overlapping windows on the `ens_w4` members (`slide_check.py`, `report.txt`, `results.json`, `score_mix.py`) | `slide_check.py` (GPU, Validation only) |
 | `results/slide_ens/` | Section 15.2: the 5 `ens_w6` models with overlapping windows, 24 options (`slide_ens.py`, `score.{md,json}`) | `run_slide_ens.sh` (GPU, Validation only) |
 | `results/stain_w7/` | Section 15.3: wider stain augmentation, 4 runs (`make_configs.py`, `configs/`, `score_stain.py`, `score.{md,json}`, `run.log`, augmentation check) | `run_stain.sh` |
@@ -683,7 +683,7 @@ Choose on Validation only. Section 14.6 lists the ablations still missing.
 - **Done in week 6: keep the In situ gain of 1024 px crops without losing Normal gland.** Mixing the `c1024` runs into `ens_w4` did not do it (Section 7.4); using them only for the In situ share inside the tumour did (Section 14.4).
 - **Done 2026-12-19: In situ false positives in ROIs without In situ** (Section 14.6, A6). Overlapping windows lose real In situ (0.627). Dropping In situ components smaller than 2000 px or with a mean In situ share below 0.8 raises per-ROI mIoU from 0.665 to 0.710 on Validation. Added to `ens_w6` on 2026-12-19 (`insitu_filter` in `ensemble.json`); it goes into the combination with v3 as part of `ens_w6` (Section 14.7). Test, run once for it: 0.595, per-ROI mIoU 0.709 (Section 14.5).
 - **Done 2026-12-19: K3, which v3 members matter** (Section 14.8). No subset of v3 helps the filtered `ens_w6`.
-- **H: v3's hierarchical loss on our In situ models** (Section 14.8, prepared, not run). Configs and the queue are in `results/final_cmp/hier/`; 6 runs, about 6 GPU hours.
+- **Done 2026-12-21: H, v3's hierarchical loss on our In situ models** (Section 15.5). Not adopted: as the In situ source of `ens_w7` it loses 0.023 to 0.031 (TCGA In situ 0.216 → under 0.09).
 - **From `exp/segnext-fusion`** (Section 10.3): TTA at two scales (1.0 and 0.75) on the week-4 encoders. Its In situ vs Invasive loss term was adopted in week 6 (Section 14.3).
 
 ## 14. Week 6 (2026-12-17 to 2026-12-18): In situ, and the final model `ens_w6`
@@ -985,11 +985,11 @@ Kevin then shared the per-patch probabilities of each of the 7 v3 members (GitHu
 
 - The two tracks tie on Test pooled mIoU and gain the same over the control. `ens_w6` is ahead per ROI and per patient and has fewer In situ false alarms. v3 is ahead on TCGA In situ (Validation 0.385 vs 0.215), and on Test on TCGA Normal gland.
 - **Follow-up F: our In situ filter on v3** (`filter_v3.py` chooses on Validation, `filter_v3_test.py` measures the pick once on Test). `ens_w6`'s thresholds (A = 2000 px, t = 0.8) do not carry over: on Validation they remove real In situ (−0.050). Re-chosen on Validation (A = 10000 px, t = 0.6): Validation +0.009 (−0.001 to +0.030), per-ROI +0.025 (+0.006 to +0.055); Test −0.007 (−0.031 to +0.028), per-ROI +0.022 (+0.002 to +0.046). As for `ens_w6`, the filter fixes whole-ROI In situ false alarms; it does not raise pooled mIoU.
-- **Follow-up H, prepared, not run.** `hier_loss` in `src/losses.py` ports v3's three-level hierarchical loss (`_hierarchical_pathology_loss`; identical values on random inputs, both modes; off unless `loss.hier` is set). Configs in [`results/final_cmp/hier/`](../results/final_cmp/hier/): the week-6 1024 px recipe with `loss.hier` 0.25 instead of the subtype loss; H1 all three terms, H2 the In situ vs Invasive term only; 3 seeds each, about 1 GPU hour per seed. The question is whether it keeps the In situ gain of the subtype loss without its Normal gland loss.
+- **Follow-up H, prepared here, run on 2026-12-20 to 2026-12-21 (result in Section 15.5).** `hier_loss` in `src/losses.py` ports v3's three-level hierarchical loss (`_hierarchical_pathology_loss`; identical values on random inputs, both modes; off unless `loss.hier` is set). Configs in [`results/final_cmp/hier/`](../results/final_cmp/hier/): the week-6 1024 px recipe with `loss.hier` 0.25 instead of the subtype loss; H1 all three terms, H2 the In situ vs Invasive term only; 3 seeds each, about 1 GPU hour per seed. The question is whether it keeps the In situ gain of the subtype loss without its Normal gland loss.
 
-## 15. Week 7 (2026-12-18 to 2026-12-20): overlapping windows, wider stain augmentation, and the final model `ens_w7`
+## 15. Week 7 (2026-12-18 to 2026-12-21): overlapping windows, wider stain augmentation, the final model `ens_w7`, and v3's hierarchical loss
 
-Everything here was chosen on Validation. 15.1 and 15.2 are inference only; 15.3 trains 4 new runs.
+Everything here was chosen on Validation. 15.1 and 15.2 are inference only; 15.3 trains 4 new runs, 15.5 trains 6.
 
 ### 15.1 Overlapping 512 px windows on the `ens_w4` members (2026-12-18)
 
@@ -1059,3 +1059,26 @@ Everything here was chosen on Validation. 15.1 and 15.2 are inference only; 15.3
 **From the weights with the repository's commands (2026-12-20, after the Test run).** The probabilities above were made by `results/slide_check/slide_check.py` and `results/final_w7/predict_test.py`. Their window code (`slide_canvas`, `predict_member`) is now the `slide512` and `slide512ms` modes of `src/infer.py` (`predict_slide_ms`), so `scripts/predict.py --mode slide512ms` makes them, and `scripts/ensemble.py apply` builds `ens_w7` from the five `final.pt` files alone. The README section "Reproduce the final model" lists the commands. Checked on 2026-12-20 on a clean copy of the repository on the GPU machine (data and weights linked, no saved probabilities): a 2-ROI smoke test gave probabilities identical to the saved ones (max |Δ| 0), and `ensemble.py apply` on Validation gave mIoU 0.6722281649895201, the same confusion matrix and In situ filter result, and 764 of 764 PNGs byte-identical, in 33 minutes for the 5 members on the RTX 5090 ([`results/final_w7/repro/`](../results/final_w7/repro/)). Test was not run again.
 
 Files in the repository: the per-patch prediction PNGs of `ens_w7` for Validation (764) and Test (766) in `results/final_w7/out/pred_{validation,test}/`; whole-ROI predictions in `results/final_w7/out/rois_{validation,test}/pred/ens_w7/`; weight checksums in `results/final_w7/weights_sha256.txt`; the figures in `docs/figures/ens_w7/`, made by `results/final_w7/figures/`.
+
+### 15.5 v3's hierarchical loss on our In situ models (follow-up H, 2026-12-20 to 2026-12-21)
+
+[`results/final_cmp/hier/`](../results/final_cmp/hier/) (`configs/`, `run_hier.sh`, `score_hier.py`, `score.md`, `run.log`). Validation only; Test was not run. K4 (Section 14.7) suggested that v3's three-level hierarchical loss helps In situ (+0.047 on its Kaiko member), while its In situ vs Invasive term alone costs Normal gland, as our subtype loss does. So the three In situ models of `ens_w7` (UNI2-h, 1024 px ROI crops, `loss.subtype` 0.5 with In situ ×2; C below) were retrained with `loss.hier` 0.25 in place of the subtype loss, everything else unchanged: H1 with all three terms (v3's N10 setting), H2 with the In situ vs Invasive term only. 3 seeds each (42–44), `final.pt`, `tta`; 6 runs, 6 GPU hours on the RTX 5090. `score_hier.py` first rebuilds `ens_w7` from the saved probabilities (0.672228; 0.661913 without the filter).
+
+| In situ models alone (`tta`, mean of 3 seeds) | mIoU | In situ | Normal gland | TCGA In situ | Δ mIoU vs C (95% CI) |
+|---|--:|--:|--:|--:|--:|
+| C: subtype loss (the In situ models of `ens_w7`) | 0.599 | 0.325 | 0.580 | 0.192 | |
+| H1: hierarchical loss, all three terms | 0.598 | 0.275 | 0.624 | 0.108 | −0.001 (−0.023 to +0.019) |
+| H2: hierarchical loss, In situ vs Invasive term only | 0.594 | 0.289 | 0.598 | 0.141 | −0.005 (−0.017 to +0.007) |
+
+| In situ share of `ens_w7` from (with the filter) | mIoU | Δ mIoU vs `ens_w7` (95% CI) | In situ | TCGA In situ | Per-ROI mIoU |
+|---|--:|--:|--:|--:|--:|
+| C (= `ens_w7`) | **0.672** | | 0.377 | 0.216 | 0.713 |
+| H1 | 0.642 | −0.031 (−0.080 to −0.002) | 0.267 | 0.067 | 0.700 |
+| H2 | 0.649 | −0.023 (−0.067 to −0.000) | 0.289 | 0.084 | 0.707 |
+| C + H1 (6 models) | 0.650 | −0.022 (−0.067 to −0.000) | 0.294 | 0.083 | 0.708 |
+| C + H2 (6 models) | 0.669 | −0.004 (−0.011 to −0.000) | 0.364 | 0.197 | 0.712 |
+
+- **Not adopted; `ens_w7` stays.** Every option loses to `ens_w7`, with every CI below 0. Choosing among the 5 options on 14 patients picks C in 20 of 20 halves. Without the filter the order is the same (C 0.662; H1 0.645, H2 0.651, C + H1 0.658, C + H2 0.658), so the filter thresholds, which were set on C's share, do not explain it.
+- **The extra terms keep Normal gland but cost In situ.** As single models, H1 has Normal gland +0.044 and In situ −0.050 against C; H2 lies between them. This is the trade-off of K4 in reverse. Inside `ens_w7` the In situ models decide only the In situ share inside the tumour, so their Normal gland does not count there (Normal gland is 0.785 in every row) and only their In situ loss shows.
+- **The loss is TCGA's In situ** (0.216 → 0.067 with H1, 0.084 with H2). RUMC and JB In situ move by at most 0.02.
+- **As plain members** (the mean of the two base members and the group, no fusion, no filter; A1's "In situ models as plain members"), H1 is better than C: 0.627 against 0.617, Normal gland 0.752 against 0.712. It is still 0.046 below `ens_w7` (−0.095 to −0.006), so the In situ fusion stays the better way to use the 1024 px models.

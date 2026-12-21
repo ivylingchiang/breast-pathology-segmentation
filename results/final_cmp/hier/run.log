@@ -1,0 +1,80 @@
+== 2026-12-20 18:20:48 start: h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd42 h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd43 h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd44 h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd42 h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd43 h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd44
+== 2026-12-20 18:20:48 train h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd42
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd42] device=cuda amp=torch.bfloat16 params=691.3M train=1792 val=764 commit=02c8b0b
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd42] epoch 01/6 loss 0.4653 (573s) | val mIoU 0.5436  mDice 0.6670  acc 0.8437  IoU[0:0.806  1:0.655  2:0.154  3:0.559] *best*
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd42] epoch 02/6 loss 0.2148 (564s) | val mIoU 0.6108  mDice 0.7340  acc 0.8436  IoU[0:0.797  1:0.676  2:0.258  3:0.712] *best*
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd42] epoch 03/6 loss 0.1627 (564s) | val mIoU 0.6006  mDice 0.7188  acc 0.8504  IoU[0:0.810  1:0.675  2:0.208  3:0.709]
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd42] epoch 04/6 loss 0.1418 (564s) | val mIoU 0.6081  mDice 0.7302  acc 0.8544  IoU[0:0.816  1:0.676  2:0.248  3:0.693]
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd42] epoch 05/6 loss 0.1306 (564s) | val mIoU 0.6098  mDice 0.7327  acc 0.8542  IoU[0:0.814  1:0.678  2:0.256  3:0.691]
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd42] epoch 06/6 loss 0.1259 (564s) | val mIoU 0.6138  mDice 0.7404  acc 0.8553  IoU[0:0.815  1:0.675  2:0.294  3:0.670] *best*
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd42] done in 58.4 min. Best Validation mIoU 0.6138 at epoch 6; stable mIoU 0.6118
+== 2026-12-20 19:19:22 predict h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd42 tta
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd42] validation/tta: mIoU 0.6127  mDice 0.7379  acc 0.8558  IoU[0:0.817  1:0.676  2:0.280  3:0.677]  (mIoU 95% CI 0.508-0.682)
+== 2026-12-20 19:21:12 train h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd43
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd43] device=cuda amp=torch.bfloat16 params=691.3M train=1792 val=764 commit=02c8b0b
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd43] epoch 01/6 loss 0.4691 (574s) | val mIoU 0.5645  mDice 0.6932  acc 0.8094  IoU[0:0.803  1:0.564  2:0.215  3:0.676] *best*
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd43] epoch 02/6 loss 0.2275 (564s) | val mIoU 0.6058  mDice 0.7337  acc 0.8355  IoU[0:0.805  1:0.644  2:0.285  3:0.689] *best*
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd43] epoch 03/6 loss 0.1755 (564s) | val mIoU 0.6217  mDice 0.7481  acc 0.8502  IoU[0:0.812  1:0.666  2:0.311  3:0.697] *best*
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd43] epoch 04/6 loss 0.1467 (564s) | val mIoU 0.6276  mDice 0.7546  acc 0.8534  IoU[0:0.816  1:0.671  2:0.333  3:0.690] *best*
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd43] epoch 05/6 loss 0.1304 (564s) | val mIoU 0.6235  mDice 0.7503  acc 0.8518  IoU[0:0.816  1:0.668  2:0.321  3:0.689]
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd43] epoch 06/6 loss 0.1230 (564s) | val mIoU 0.6200  mDice 0.7474  acc 0.8524  IoU[0:0.817  1:0.669  2:0.317  3:0.678]
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd43] done in 58.5 min. Best Validation mIoU 0.6276 at epoch 4; stable mIoU 0.6217
+== 2026-12-20 20:19:52 predict h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd43 tta
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd43] validation/tta: mIoU 0.6112  mDice 0.7371  acc 0.8518  IoU[0:0.820  1:0.667  2:0.283  3:0.675]  (mIoU 95% CI 0.509-0.681)
+== 2026-12-20 20:21:38 train h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd44
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd44] device=cuda amp=torch.bfloat16 params=691.3M train=1792 val=764 commit=02c8b0b
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd44] epoch 01/6 loss 0.4524 (581s) | val mIoU 0.5424  mDice 0.6799  acc 0.8170  IoU[0:0.787  1:0.624  2:0.240  3:0.519] *best*
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd44] epoch 02/6 loss 0.2211 (564s) | val mIoU 0.5674  mDice 0.6969  acc 0.8391  IoU[0:0.808  1:0.652  2:0.224  3:0.585] *best*
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd44] epoch 03/6 loss 0.1715 (564s) | val mIoU 0.5917  mDice 0.7210  acc 0.8436  IoU[0:0.809  1:0.659  2:0.266  3:0.633] *best*
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd44] epoch 04/6 loss 0.1481 (564s) | val mIoU 0.5801  mDice 0.7125  acc 0.8500  IoU[0:0.815  1:0.669  2:0.275  3:0.561]
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd44] epoch 05/6 loss 0.1336 (564s) | val mIoU 0.5626  mDice 0.6946  acc 0.8518  IoU[0:0.817  1:0.671  2:0.246  3:0.517]
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd44] epoch 06/6 loss 0.1281 (564s) | val mIoU 0.5662  mDice 0.6993  acc 0.8513  IoU[0:0.816  1:0.672  2:0.261  3:0.516]
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd44] done in 58.5 min. Best Validation mIoU 0.5917 at epoch 3; stable mIoU 0.5644
+== 2026-12-20 21:20:17 predict h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd44 tta
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[h1_uni2h_e6_lr5e-05_c1024_hier0.25_sd44] validation/tta: mIoU 0.5693  mDice 0.7018  acc 0.8537  IoU[0:0.818  1:0.677  2:0.263  3:0.519]  (mIoU 95% CI 0.461-0.637)
+== 2026-12-20 21:22:02 train h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd42
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd42] device=cuda amp=torch.bfloat16 params=691.3M train=1792 val=764 commit=02c8b0b
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd42] epoch 01/6 loss 0.4672 (570s) | val mIoU 0.5799  mDice 0.7018  acc 0.8452  IoU[0:0.804  1:0.665  2:0.193  3:0.657] *best*
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd42] epoch 02/6 loss 0.2044 (562s) | val mIoU 0.6025  mDice 0.7330  acc 0.8427  IoU[0:0.797  1:0.675  2:0.296  3:0.642] *best*
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd42] epoch 03/6 loss 0.1575 (562s) | val mIoU 0.6135  mDice 0.7340  acc 0.8531  IoU[0:0.810  1:0.682  2:0.247  3:0.716] *best*
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd42] epoch 04/6 loss 0.1343 (562s) | val mIoU 0.6128  mDice 0.7348  acc 0.8556  IoU[0:0.815  1:0.679  2:0.257  3:0.700]
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd42] epoch 05/6 loss 0.1234 (562s) | val mIoU 0.6254  mDice 0.7507  acc 0.8568  IoU[0:0.814  1:0.684  2:0.311  3:0.692] *best*
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd42] epoch 06/6 loss 0.1187 (562s) | val mIoU 0.6219  mDice 0.7492  acc 0.8571  IoU[0:0.816  1:0.679  2:0.321  3:0.672]
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd42] done in 58.3 min. Best Validation mIoU 0.6254 at epoch 5; stable mIoU 0.6236
+== 2026-12-20 22:20:26 predict h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd42 tta
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd42] validation/tta: mIoU 0.6252  mDice 0.7514  acc 0.8595  IoU[0:0.818  1:0.685  2:0.320  3:0.678]  (mIoU 95% CI 0.524-0.698)
+== 2026-12-20 22:22:09 train h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd43
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd43] device=cuda amp=torch.bfloat16 params=691.3M train=1792 val=764 commit=02c8b0b
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd43] epoch 01/6 loss 0.4732 (570s) | val mIoU 0.5675  mDice 0.6984  acc 0.8162  IoU[0:0.801  1:0.577  2:0.233  3:0.659] *best*
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd43] epoch 02/6 loss 0.2109 (562s) | val mIoU 0.6187  mDice 0.7463  acc 0.8480  IoU[0:0.805  1:0.675  2:0.313  3:0.682] *best*
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd43] epoch 03/6 loss 0.1683 (562s) | val mIoU 0.6039  mDice 0.7277  acc 0.8510  IoU[0:0.813  1:0.669  2:0.250  3:0.683]
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd43] epoch 04/6 loss 0.1385 (562s) | val mIoU 0.5872  mDice 0.7155  acc 0.8517  IoU[0:0.814  1:0.676  2:0.252  3:0.608]
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd43] epoch 05/6 loss 0.1211 (562s) | val mIoU 0.5960  mDice 0.7240  acc 0.8518  IoU[0:0.815  1:0.674  2:0.267  3:0.628]
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd43] epoch 06/6 loss 0.1146 (562s) | val mIoU 0.5847  mDice 0.7156  acc 0.8504  IoU[0:0.815  1:0.670  2:0.269  3:0.585]
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd43] done in 58.3 min. Best Validation mIoU 0.6187 at epoch 2; stable mIoU 0.5903
+== 2026-12-20 23:20:33 predict h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd43 tta
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd43] validation/tta: mIoU 0.5756  mDice 0.7082  acc 0.8507  IoU[0:0.817  1:0.670  2:0.270  3:0.544]  (mIoU 95% CI 0.470-0.640)
+== 2026-12-20 23:22:17 train h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd44
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd44] device=cuda amp=torch.bfloat16 params=691.3M train=1792 val=764 commit=02c8b0b
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd44] epoch 01/6 loss 0.4578 (569s) | val mIoU 0.5307  mDice 0.6699  acc 0.8108  IoU[0:0.784  1:0.610  2:0.237  3:0.492] *best*
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd44] epoch 02/6 loss 0.2130 (562s) | val mIoU 0.5824  mDice 0.7120  acc 0.8492  IoU[0:0.808  1:0.675  2:0.252  3:0.594] *best*
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd44] epoch 03/6 loss 0.1601 (562s) | val mIoU 0.5954  mDice 0.7258  acc 0.8478  IoU[0:0.808  1:0.671  2:0.283  3:0.619] *best*
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd44] epoch 04/6 loss 0.1393 (562s) | val mIoU 0.5951  mDice 0.7251  acc 0.8500  IoU[0:0.816  1:0.666  2:0.281  3:0.617]
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd44] epoch 05/6 loss 0.1247 (562s) | val mIoU 0.5867  mDice 0.7193  acc 0.8518  IoU[0:0.816  1:0.669  2:0.289  3:0.574]
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd44] epoch 06/6 loss 0.1211 (562s) | val mIoU 0.5844  mDice 0.7174  acc 0.8493  IoU[0:0.815  1:0.665  2:0.287  3:0.571]
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd44] done in 58.2 min. Best Validation mIoU 0.5954 at epoch 3; stable mIoU 0.5855
+== 2026-12-21 00:20:36 predict h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd44 tta
+PFM input_norm=model: hf-hub:MahmoodLab/UNI2-h mean (0.48500001430511475, 0.4560000002384186, 0.4059999883174896) std (0.2290000021457672, 0.2240000069141388, 0.22499999403953552)
+[h2_uni2h_e6_lr5e-05_c1024_hierdcis0.25_sd44] validation/tta: mIoU 0.5814  mDice 0.7138  acc 0.8485  IoU[0:0.816  1:0.662  2:0.276  3:0.571]  (mIoU 95% CI 0.486-0.645)
+== 2026-12-21 00:22:19 all done

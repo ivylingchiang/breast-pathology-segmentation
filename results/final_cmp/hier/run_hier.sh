@@ -11,7 +11,7 @@ export HF_HUB_OFFLINE=1 ALLOW_ROI_CONTEXT=1
 log() { echo "== $(date "+%F %T") $*"; }
 wait_gpu() {
   local said=0
-  while tmux has-session -t stainw7 2>/dev/null || [[ -n $(nvidia-smi --query-compute-apps=pid --format=csv,noheader) ]]; do
+  while tmux has-session -t =stainw7 2>/dev/null || [[ -n $(nvidia-smi --query-compute-apps=pid --format=csv,noheader) ]]; do
     (( said )) || { log "waiting for stain_w7 / a free GPU"; said=1; }
     sleep 300
   done

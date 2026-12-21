@@ -123,6 +123,7 @@ The gains are small (+0.010 to +0.049) and come from the rare classes. The best 
 | S1. Windows for the In Situ Expert too? | No: −0.023 to −0.040 (it loses TCGA's In situ) |
 | S2. Wider stain augmentation? | No: −0.003 to −0.008 |
 | K1–K3. Add the `exp/segnext-fusion` v3 ensemble? | No gain: best +0.002; split-half −0.005 |
+| H. Train the In Situ Expert with v3's hierarchical loss? | No: −0.023 to −0.031 (it keeps Normal gland but loses TCGA's In situ) |
 
 Details for every row: [docs/results.md](docs/results.md), Sections 14.6–15. Earlier final models, every Test run and the lessons of each week: [docs/model_history.md](docs/model_history.md).
 
