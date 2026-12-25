@@ -6,6 +6,8 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{siunitx}
 \graphicspath{{../docs/figures/}}
+\newcommand{\ours}{DualPFM-ISE}
+\makeatletter\@beginparpenalty=10000\makeatother % no page break between a list and its introduction
 
 \title{Four-Class Semantic Segmentation of Breast Cancer Histopathology}
 
@@ -16,13 +18,15 @@
   \small Department of Electrical Engineering, National Cheng Kung University, Tainan, Taiwan
 }
 
-\date{Draft --- \today}
+\date{December 2026}
+\renewcommand{\headeright}{Machine Learning 2026, Group K}
+\renewcommand{\undertitle}{Final project report, Machine Learning 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We segment H\&E-stained breast cancer tissue into four classes: other tissue, invasive tumor, carcinoma in situ, and normal gland. The data is a course release derived from the TIGER challenge, with 5{,}113 patches of $512\times512$ pixels cut from 288 regions of interest (ROIs) of 195 patients and a fixed patient-level split. Our analysis of the data shows three properties that shape the method. First, the classes are highly imbalanced: normal gland covers only 0.8\% of valid pixels. Second, the three data sources differ in stain intensity and in class mix, and normal glands come almost only from the two paler sources. Third, the rare classes in the Validation and Test splits come from only 5--7 patients each. \todo{Summarize the baseline, the modifications, and the main results.}
+We segment H\&E-stained breast cancer tissue into four classes: other tissue, invasive tumor, carcinoma in situ, and normal gland. The data is a course release derived from the TIGER challenge, with 5{,}113 patches of $512\times512$ pixels cut from 288 regions of interest (ROIs) of 195 patients and a fixed patient-level split. Our analysis of the data shows three properties that shape the method. First, the classes are highly imbalanced: normal gland covers only 0.8\% of valid pixels. Second, the three data sources differ in stain intensity and in class mix, and normal glands come almost only from the two paler sources. Third, the rare classes in the Validation and Test splits come from only 5--7 patients each. Our baseline, SegFormer MiT-B2, reaches a mean IoU (mIoU) of 0.464 on Validation. Class-aware sampling, a Dice loss, and stain augmentation add at most 0.052. Replacing the encoder with a foundation model pre-trained on pathology images gives 0.592. Our final model, \ours{}, averages two such models (UNI2-h and H-optimus-0), lets three more models trained on larger crops decide which part of the tumor is in situ, and removes doubtful in situ regions. It reaches 0.672 on Validation and 0.601 on Test, where the baseline reaches 0.486 (difference $+0.115$, 95\% interval $+0.013$ to $+0.206$). The gain comes from the two rare classes. In situ carcinoma is still the hardest class (Test IoU 0.381), and normal gland drops from 0.785 on Validation to 0.481 on Test, about half of it because of a single ROI.
 \end{abstract}
 
 \begin{keywords}
@@ -37,9 +41,15 @@ Pathologists grade breast cancer partly by where tumor cells are. Carcinoma in s
 
 The task is four-class semantic segmentation: the model assigns each valid pixel to Other (0), Invasive tumor (1), Carcinoma in situ (2), or Normal gland (3). Pixels labeled 255 lie outside the annotated ROI or in padding, and they are excluded from training and evaluation.
 
-This report describes the dataset (Section~\ref{sec:data}), our method (Section~\ref{sec:method}), the experiments (Section~\ref{sec:exp}), and the results (Section~\ref{sec:results}).
+Our main contributions are:
+\begin{itemize}[nosep]
+  \item \textbf{A controlled comparison.} We compare three baselines, three changes to the training recipe, and eight pathology foundation models as encoders. Almost every option is trained with three seeds, and one fixed threshold decides which differences count.
+  \item \textbf{DualPFM-ISE.} The final model separates two decisions. Two foundation models decide what is tumor, and an In Situ Expert, trained on larger crops, decides which part of the tumor is in situ.
+  \item \textbf{An evaluation that fits the data.} The rare classes come from few patients, so we report patient-level confidence intervals, check our choices on held-out halves of the Validation patients, and report how often Test was used.
+  \item \textbf{An error analysis on full ROIs.} It shows that three of the 43 Test ROIs hold 42\% of the remaining errors.
+\end{itemize}
 
-\todo{State our contributions after the experiments are done.}
+This report describes the dataset (Section~\ref{sec:data}), our method (Section~\ref{sec:method}), the experiments (Section~\ref{sec:exp}), the results with an error analysis (Section~\ref{sec:results}), and the limitations (Section~\ref{sec:limits}).
 
 % ============================================================================
 \section{Dataset}
@@ -158,7 +168,7 @@ Within a patch, the rare classes almost always appear together with Other (96--1
 
 \subsection{Source shift}
 
-The three sources differ in both class mix and staining (Table~\ref{tab:source}, Figure~\ref{fig:source}). We measure stain intensity as the mean optical density (OD) of valid pixels, $\mathrm{OD} = -\log\left((I+1)/256\right)$ per RGB channel, summed over channels. TCGA patches are the darkest (mean OD 1.69) and RUMC patches the palest (0.80). TCGA also has almost no Normal gland (0.1\% of its pixels), while RUMC and JB have 2.3\% and 3.7\%. A model could therefore learn pale staining as a cue for Normal gland. We plan to test color augmentation and stain normalization~\cite{macenko2009,tellez2019}, and to report results per source.
+The three sources differ in both class mix and staining (Table~\ref{tab:source}, Figure~\ref{fig:source}). We measure stain intensity as the mean optical density (OD) of valid pixels, $\mathrm{OD} = -\log\left((I+1)/256\right)$ per RGB channel, summed over channels. TCGA patches are the darkest (mean OD 1.69) and RUMC patches the palest (0.80). TCGA also has almost no Normal gland (0.1\% of its pixels), while RUMC and JB have 2.3\% and 3.7\%. A model could therefore learn pale staining as a cue for Normal gland. We therefore test stain augmentation~\cite{tellez2019} and report results per source. Stain normalization~\cite{macenko2009} is an alternative that we did not test.
 
 \begin{table}[h]
 \centering
@@ -220,7 +230,7 @@ Figure~\ref{fig:roi} shows four training ROIs, and Figure~\ref{fig:patches} show
 
 \subsection{Implications for the method}
 
-The analysis suggests the following design choices, which we test in Section~\ref{sec:exp}.
+The analysis suggests the following design choices. Section~\ref{sec:results} shows which of them helped.
 \begin{itemize}[nosep]
   \item \textbf{Loss.} Use cross-entropy with \texttt{ignore\_index=255}. Because of the imbalance, try class weights (median-frequency weights from the training set are 0.29, 0.55, 5.54, and 22.71~\cite{eigen2015}), Dice loss~\cite{milletari2016vnet}, or focal loss~\cite{lin2017focal}.
   \item \textbf{Sampling.} Oversample patches that contain In situ or Normal gland.
@@ -233,13 +243,82 @@ The analysis suggests the following design choices, which we test in Section~\re
 \label{sec:method}
 
 \subsection{Baseline}
-\todo{Architecture (e.g., U-Net~\cite{ronneberger2015unet} with an ImageNet-pretrained encoder), input pipeline, loss, optimizer, schedule, and training length.}
+\label{sec:baseline}
 
-\subsection{Modifications}
-\todo{Describe at least two modifications, for example architecture (DeepLabV3+~\cite{chen2018deeplabv3plus}), loss, augmentation, or sampling. Change one factor at a time.}
+We train three common segmentation models with one recipe and keep the best one as the baseline. U-Net~\cite{ronneberger2015unet} and DeepLabV3+~\cite{chen2018deeplabv3plus} use a ResNet-34 encoder~\cite{he2016resnet}, and SegFormer~\cite{xie2021segformer} uses its MiT-B2 encoder. All encoders are pre-trained on ImageNet, and the models have a similar size (22 to 25M parameters). They differ in how they use context: U-Net has skip connections at every scale, DeepLabV3+ has dilated convolutions and global pooling, and SegFormer has self-attention. SegFormer scores best on Validation (Table~\ref{tab:baselines}), so it is the baseline in the rest of this report.
+
+\begin{itemize}[nosep]
+  \item \textbf{Input.} $512\times512$ RGB patches at native resolution, normalized with the ImageNet mean and standard deviation. Patches are drawn uniformly. Random flips and $90^\circ$ rotations are applied to the image and the mask together; they need no interpolation, so the masks stay exact.
+  \item \textbf{Loss.} Cross-entropy without class weights. Pixels labeled 255 are ignored.
+  \item \textbf{Optimization.} AdamW~\cite{loshchilov2019adamw} with learning rate $3\times10^{-4}$ and weight decay $10^{-4}$, batch size 8, 10 epochs, 200 steps of linear warm-up, then cosine decay to 0. We keep the epoch with the best Validation mIoU.
+\end{itemize}
+The baseline has no class balancing and no color augmentation, so that each modification can be measured against it.
+
+\subsection{Changes to the training recipe}
+\label{sec:m123}
+
+Three modifications target the problems found in Section~\ref{sec:data}. We test them on the three baselines, one at a time and combined.
+\begin{itemize}[nosep]
+  \item \textbf{M1, class-aware sampling} (class imbalance). A training patch is drawn with probability proportional to $1 + a\,[\text{has In situ}] + b\,[\text{has Normal gland}]$, where a bracket is 1 if the patch contains the class and 0 otherwise. The default is $a=3$, $b=6$, counting a class from 1\% of the valid pixels. U-Net uses $a=6$, $b=12$. SegFormer uses $a=b=4$ and counts any pixel.
+  \item \textbf{M2, Dice loss} (class imbalance). The loss is the sum of cross-entropy and soft Dice~\cite{milletari2016vnet}, with equal weights.
+  \item \textbf{M3, stain augmentation} (stain differences between sources). The image is separated into hematoxylin, eosin, and DAB channels, and each channel is randomly scaled and shifted~\cite{tellez2019}. The U-Net and DeepLabV3+ experiments scale by at most 5\% and add color jitter (hue, saturation, brightness, contrast, and gamma). The SegFormer experiments scale by up to 25\% without color jitter.
+\end{itemize}
+
+\subsection{Pathology foundation model as encoder}
+\label{sec:pfm}
+
+The fourth modification replaces the ImageNet encoder with a foundation model: a Vision Transformer (ViT)~\cite{dosovitskiy2021vit} pre-trained without labels on a large set of pathology images. Its features should separate tissue types better than ImageNet features, above all for classes with few training examples. We compare eight such encoders with the same decoder and recipe (Table~\ref{tab:checks}).
+
+\paragraph{Architecture.} A ViT gives features at one resolution only (one token per $14\times14$ pixels for most of these encoders), but a segmentation decoder needs several. We take the outputs of four blocks spread evenly over the depth of the encoder and turn them into a feature pyramid at 1/4, 1/8, 1/16, and 1/32 of the input resolution with (transposed) convolutions and pooling. A UPerNet decoder~\cite{xiao2018upernet} with 256 channels and a $1\times1$ convolution then predict the four classes (Figure~\ref{fig:arch}A). Inputs of 512 pixels are padded to 518, a multiple of 14, and use the normalization of the encoder.
+
+\paragraph{Fine-tuning.} We fine-tune the whole encoder on Train, with small learning rates to keep what it has learned. The optimizer is AdamW with weight decay 0.05. The learning rate is $5\times10^{-5}$ for the encoder and ten times higher for the decoder, and it decreases toward the first block (layer-wise decay 0.85 per block for 24 blocks and 0.907 for 40 blocks, so that the first block gets the same fraction). Training takes 6 epochs with 16 patches per step, one epoch of warm-up, cosine decay, and gradient clipping at 1.0. We keep an exponential moving average (EMA) of the weights with decay 0.999 and use its state after the last epoch, so Validation does not choose the epoch. The loss and the augmentation are those of the baseline.
+
+\subsection{Final model: DualPFM-ISE}
+\label{sec:final}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{ens_w7/00_architecture.png}
+\caption{\ours{}. A: each of the five models is a pathology ViT with a UPerNet decoder. B: inference on one ROI. C: pooled mIoU after each step (Validation / Test).}
+\label{fig:arch}
+\end{figure}
+
+Single foundation models still confuse In situ with Invasive. The cells look the same, and a 512-pixel patch (about 250\,$\mu$m) is often smaller than one duct. HookNet shows that this distinction gains much from a wider view~\cite{vanrijthoven2021hooknet}. In our experiments, however, models trained on larger crops lose Normal gland. \ours{} (Dual Pathology Foundation Model with an In Situ Expert, Figure~\ref{fig:arch}) therefore separates the two decisions.
+
+\paragraph{Dual PFM: what is tumor?} Two models of Section~\ref{sec:pfm}, one with UNI2-h~\cite{chen2024uni} and one with H-optimus-0~\cite{saillard2024hoptimus0}, are averaged. Their mean probabilities $p$ decide Other, Normal gland, and how much of each pixel is tumor.
+
+\paragraph{In Situ Expert: which part of the tumor is In situ?} Three more UNI2-h models (three seeds) are trained on $1024\times1024$ crops of the ROIs at native resolution, so that a training example shows a whole duct more often. Two thirds of the crops are placed at random, one sixth around In situ pixels, and one sixth around Normal gland pixels. With $y$ the label and $z_c$ the logit of class $c$, the loss adds a second cross-entropy that sees only the Invasive and In situ logits:
+\begin{equation}
+  \mathcal{L} = \mathrm{CE}(z, y) + 0.5\;\mathrm{CE}_{w}\big((z_1,z_2),\,y\big)\Big|_{\,y\in\{1,2\}} .
+  \label{eq:subtype}
+\end{equation}
+The second term covers only the pixels labeled Invasive or In situ and weights In situ pixels $\times2$.
+
+\paragraph{Fusion.} Let $q$ be the mean probabilities of the three expert models, with classes 0--3 for Other, Invasive, In situ, and Normal gland. The experts change only how the tumor probability is split:
+\begin{equation}
+  r = \frac{q_2}{q_1+q_2}, \qquad
+  \hat p_2 = (p_1+p_2)\,r, \qquad
+  \hat p_1 = (p_1+p_2)\,(1-r), \qquad
+  \hat p_0 = p_0, \qquad \hat p_3 = p_3 .
+  \label{eq:fusion}
+\end{equation}
+The predicted class is the one with the highest $\hat p$.
+
+\paragraph{In situ filter.} The share $r$ is computed patch by patch, so the fusion sometimes marks a square part of a patch as In situ in an ROI that has none. After the patches are stitched, we therefore keep a connected In situ region only if it has at least 2{,}000 pixels and its mean $r$ is at least 0.8. The pixels of the other regions get their most probable other class.
+
+No part of the model uses the source of an image.
 
 \subsection{Inference and stitching}
-\todo{Patch inference, output format (same file name, $512\times512$ single-channel PNG, values 0--3 on valid pixels), and stitching into ROIs using the patch coordinates. Fill missing cells and padding with 255.}
+\label{sec:inference}
+
+\begin{enumerate}[nosep]
+  \item \textbf{Base models.} We place the ROI image on a white canvas that covers its whole patch grid and predict overlapping $512\times512$ windows (stride 256). Each window is predicted in its 8 flips and rotations (test-time augmentation, TTA), and overlapping windows are averaged with Gaussian weights. The same pass runs on the ROI scaled to 0.75, where a window covers about 683 pixels of the original image. The two probability maps are averaged and cut into the original patches.
+  \item \textbf{In Situ Expert.} Each $512\times512$ patch is predicted alone, with the same 8-way TTA.
+  \item \textbf{Fusion and filter.} Equation~\ref{eq:fusion} gives a class for every pixel. The patches are stitched into the ROI, and the In situ filter is applied.
+  \item \textbf{Output.} We write one single-channel $512\times512$ PNG per patch, with the same file name as the input. Valid pixels have the values 0--3, and all others 255.
+\end{enumerate}
+
+\paragraph{Stitching.} The manifest gives the position of each patch in its ROI. We copy each prediction to that position on a canvas filled with 255, so missing grid cells and padding stay 255, and crop the canvas to the size of the ROI. To test the code, we stitched the ground-truth patches: the result equals the provided full-ROI mask for all 46 Validation and 43 Test ROIs. The windows and the larger crops use the images of neighboring patches of the same ROI, never their labels.
 
 % ============================================================================
 \section{Experimental Setup}
@@ -248,7 +327,7 @@ The analysis suggests the following design choices, which we test in Section~\re
 \subsection{Evaluation metrics}
 \label{sec:metrics}
 
-We chose the metrics from the properties of the task, following the recommendations of Metrics Reloaded~\cite{maierhein2024metrics,reinke2024pitfalls}: severe class imbalance, a clinically important distinction between two similar classes (In situ and Invasive), rare classes that come from few patients and regions, three data sources, and coarse polygon annotations. The full protocol and the survey of alternatives are in \texttt{docs/evaluation.md}; the code is \texttt{src/evaluation.py}.
+We chose the metrics from the properties of the task, following Metrics Reloaded~\cite{maierhein2024metrics,reinke2024pitfalls}: severe class imbalance, a clinically important distinction between two similar classes (In situ and Invasive), rare classes that come from few patients and regions, three data sources, and coarse polygon annotations. The full protocol and the survey of alternatives are in \texttt{docs/evaluation.md}; the code is \texttt{src/evaluation.py}.
 
 \paragraph{Primary metric.} For each class $c$ we sum true positives $\mathrm{TP}_c$, false positives $\mathrm{FP}_c$, and false negatives $\mathrm{FN}_c$ over every valid pixel of the split, that is, over one confusion matrix. Pixels labeled 255 are excluded. Then
 \begin{equation}
@@ -269,19 +348,104 @@ mIoU is the only score we use to choose between models. It gives the four classe
 \end{itemize}
 Pixel accuracy, Cohen's kappa, and per-patch averages are reported only for comparison with other work.
 
-\paragraph{Uncertainty and comparisons.} Patients are the independent unit, so we compute 95\% confidence intervals by resampling patients with replacement (1{,}000 resamples; 2{,}000 for differences between models). The control is the B3 recipe trained with three seeds; their standard deviation, $\sigma=0.0164$ mIoU, measures training noise. A recipe change counts as a gain when the difference between two 3-seed means is at least $\max(0.01,\sigma\sqrt{2/3})=0.0134$. For the final model against the control we use a paired patient bootstrap: both are scored on the same resampled patients, and the gain counts when the 95\% interval of $\Delta$mIoU excludes 0. Every choice, including ensemble members and class biases, uses Validation only. Scores of the chosen model on Validation are therefore optimistic. When we choose among many options for the ensemble, we also run a split-half check: we choose on half of the Validation patients, score the choice on the other half, and repeat this for 20 random splits. Test does not choose anything. It was measured for four successive versions of the final model, each fixed on Validation first (Section~\ref{sec:test}).
+\paragraph{Uncertainty and comparisons.} Patients are the independent unit, so we compute 95\% confidence intervals by resampling patients with replacement (1{,}000 resamples; 2{,}000 for differences between models). The control is the SegFormer baseline, trained with three seeds. The standard deviation of their mIoU over the last epochs, $\sigma=0.0164$, measures training noise. A recipe change counts as a gain when the difference between two 3-seed means is at least $\max(0.01,\sigma\sqrt{2/3})=0.0134$. For the final model against the control we use a paired patient bootstrap: both are scored on the same resampled patients, and the gain counts when the 95\% interval of $\Delta$mIoU excludes 0. Every choice, including the ensemble members, uses Validation only. Scores of the chosen model on Validation are therefore optimistic. When we choose among many options for the ensemble, we also run a split-half check: we choose on half of the Validation patients, score the choice on the other half, and repeat this for 20 random splits. Test does not choose anything. It was measured for four successive versions of the final model, each fixed on Validation first (Section~\ref{sec:test}).
 
 \subsection{Implementation details}
-\todo{Hardware, software versions, random seeds, pretrained weights and their sources.}
+\paragraph{Hardware and software.} The three baselines of Table~\ref{tab:baselines}, all foundation models, and the final model were trained on one NVIDIA RTX 5090 (32\,GB) with Python 3.11, PyTorch 2.8.0~\cite{paszke2019pytorch} (CUDA 12.8), segmentation\_models\_pytorch 0.5.0~\cite{iakubovskii2019smp}, timm 1.0.30~\cite{wightman2019timm}, and transformers 4.57.6~\cite{wolf2020transformers}. Foundation models use bfloat16 mixed precision and gradient checkpointing. The experiments with M1--M3 ran on other GPUs of the team members, so each of them is compared only with a baseline trained in the same setup.
+
+\paragraph{Seeds.} We use seeds 42, 43, and 44. Table~\ref{tab:impl} lists the five models of \ours{}.
+
+\begin{table}[h]
+\centering
+\small
+\caption{The five models of \ours{}. All are trained on Train only, for 6 epochs. The H-optimus-0 model and the experts accumulate two smaller batches per step because of GPU memory.}
+\label{tab:impl}
+\begin{tabular}{lccc}
+\toprule
+& Base: UNI2-h & Base: H-optimus-0 & In Situ Expert \\
+\midrule
+Number of models (seeds) & 1 (43) & 1 (43) & 3 (42, 43, 44) \\
+Encoder & ViT-H/14, 24 blocks & ViT-g/14, 40 blocks & UNI2-h (ViT-H/14) \\
+Encoder blocks used & 5, 11, 17, 23 & 9, 19, 29, 39 & 5, 11, 17, 23 \\
+Parameters per model & 691M & 1{,}145M & 691M \\
+Training input & $512\times512$ patches & $512\times512$ patches & $1024\times1024$ ROI crops \\
+Images per step & 16 & $2\times8$ & $2\times4$ \\
+Loss & cross-entropy & cross-entropy & Equation~\ref{eq:subtype} \\
+Inference & windows, two scales & windows, two scales & single patches \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Cost.} The five models have 3.91 billion parameters and take 7.8\,GB on disk. Training them takes about 4.1 GPU hours, and predicting the 764 Validation patches takes 33 minutes on the RTX 5090.
+
+\paragraph{Reproducibility.} The repository has the configuration of every run, the exact package versions, and the commands for training and inference. We ran the inference commands on a clean copy of the repository, starting from the five weight files. The result was the same Validation mIoU (0.6722), and all 764 prediction files were identical byte for byte.
 
 % ============================================================================
 \section{Results}
 \label{sec:results}
 
-\subsection{Validation: baseline and modifications}
+\subsection{Validation: baselines and changes to the training recipe}
+\label{sec:resm123}
+
+\paragraph{Baselines.} Table~\ref{tab:baselines} compares the three baselines. Other and Invasive score similarly in all of them. The rare classes make the difference: U-Net almost never finds In situ. SegFormer is best overall, although it still labels 64\% of the In situ pixels as Invasive.
+
+\begin{table}[h]
+\centering
+\small
+\caption{The three baselines on Validation: mean of three seeds, with the standard deviation of mIoU in parentheses.}
+\label{tab:baselines}
+\begin{tabular}{lcccccc}
+\toprule
+& & & \multicolumn{4}{c}{IoU} \\
+\cmidrule(lr){4-7}
+Model & Parameters & mIoU & Other & Invasive & In situ & Normal \\
+\midrule
+U-Net, ResNet-34 & 24.4M & 0.412 (0.003) & 0.784 & 0.620 & 0.010 & 0.234 \\
+DeepLabV3+, ResNet-34 & 22.4M & 0.446 (0.006) & 0.776 & 0.581 & 0.099 & 0.329 \\
+SegFormer MiT-B2 & 24.7M & \textbf{0.464} (0.008) & 0.793 & 0.644 & 0.102 & 0.318 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sampling, loss, and stain augmentation.} Table~\ref{tab:mods} shows M1--M3 on each baseline. Ten of the twelve rows gain at least 0.0134, our threshold for 3-seed means (Section~\ref{sec:metrics}). The gains come from In situ and Normal gland, while Invasive changes little or drops. The best row is M1\,+\,M3 on SegFormer with the settings of the DeepLabV3+ experiments (0.514, $+0.052$), mostly from Normal gland. The same two changes with other settings gain only 0.012, so the settings matter as much as the method. A one-seed screening on U-Net also tried class weights, focal loss, and the Lov\'asz loss. Class weights gained most (0.024), but they did not add to class-aware sampling and stain augmentation (0.426 with class weights, 0.447 without; these scores are means over the last epochs).
+
+These gains have a cost. Only stain augmentation alone (M3) keeps or raises the mIoU per ROI. Every row with M1 or M2 lowers it by 0.023 to 0.070. On SegFormer, these rows predict 64 to 79 Normal gland regions, against 49 for the baseline and 46 for M3, and a class predicted in an ROI that does not have it counts there as IoU 0. The evidence for the gains is also weak: in ten of the twelve rows, the 95\% interval excludes 0 for at most one of the three seeds. We therefore looked for a larger gain in the encoder.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{M1 (class-aware sampling), M2 (cross-entropy + Dice), and M3 (stain augmentation) on Validation: 3-seed means of the best epoch without TTA, with the standard deviation in parentheses. $\Delta$ is the change from the baseline of the same experiment, for pooled mIoU and for mIoU per ROI. ``Seeds'' counts the seeds whose 95\% interval of $\Delta$mIoU is above 0. The baselines differ slightly from Table~\ref{tab:baselines} because they were trained on other GPUs and, for U-Net, for 30 epochs. $^\ddagger$With the sampling and augmentation settings of the DeepLabV3+ experiments.}
+\label{tab:mods}
+\begin{tabular}{llcccccc}
+\toprule
+Model & Change & mIoU & $\Delta$ & Seeds & In situ & Normal & $\Delta$ per ROI \\
+\midrule
+U-Net & baseline & 0.442 & & & 0.091 & 0.310 & \\
+& M1 + M2 + M3 & 0.471 (0.005) & $+0.029$ & 0 of 3 & 0.147 & 0.387 & $-0.070$ \\
+\midrule
+DeepLabV3+ & baseline & 0.433 & & & 0.081 & 0.274 & \\
+& M1 & 0.456 (0.019) & $+0.023$ & 2 of 3 & 0.127 & 0.348 & $-0.041$ \\
+& M2 & 0.443 (0.003) & $+0.010$ & 0 of 3 & 0.119 & 0.292 & $-0.028$ \\
+& M3 & 0.454 (0.020) & $+0.021$ & 1 of 3 & 0.105 & 0.342 & $+0.034$ \\
+& M1 + M3 & 0.481 (0.011) & $+0.049$ & 1 of 3 & 0.122 & 0.484 & $-0.051$ \\
+& M1 + M2 + M3 & 0.472 (0.009) & $+0.039$ & 2 of 3 & 0.147 & 0.394 & $-0.042$ \\
+\midrule
+SegFormer & baseline & 0.462 & & & 0.103 & 0.308 & \\
+& M1 & 0.479 (0.020) & $+0.017$ & 0 of 3 & 0.114 & 0.376 & $-0.040$ \\
+& M2 & 0.481 (0.018) & $+0.019$ & 1 of 3 & 0.150 & 0.325 & $-0.026$ \\
+& M3 & 0.483 (0.002) & $+0.021$ & 0 of 3 & 0.141 & 0.348 & $+0.001$ \\
+& M2 + M3 & 0.484 (0.018) & $+0.022$ & 1 of 3 & 0.147 & 0.348 & $-0.023$ \\
+& M1 + M3 & 0.473 (0.015) & $+0.012$ & 0 of 3 & 0.113 & 0.356 & $-0.042$ \\
+& M1 + M3$^\ddagger$ & \textbf{0.514} (0.021) & $+0.052$ & 0 of 3 & 0.160 & 0.479 & $-0.063$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Validation: from the baseline to DualPFM-ISE}
 \label{sec:ablation}
 
-Table~\ref{tab:ablation} builds the final model from the baseline one change at a time. We call the final model (row~6) DualPFM-ISE: two pathology foundation models and an In Situ Expert. Table~\ref{tab:checks} tests the other design choices, each with everything else fixed. All scores are pooled mIoU on Validation (Section~\ref{sec:metrics}). Single models are means over three seeds (42--44); ensembles are scored once.
+Table~\ref{tab:ablation} builds \ours{} (Section~\ref{sec:final}) from the baseline one change at a time. Table~\ref{tab:checks} tests the other design choices, each with everything else fixed. All scores are pooled mIoU on Validation (Section~\ref{sec:metrics}). Single models are means over three seeds (42--44); ensembles are scored once.
 
 \begin{table}[t]
 \centering
@@ -299,7 +463,7 @@ Table~\ref{tab:ablation} builds the final model from the baseline one change at 
 1 & ViT-g/14 encoder with natural-image pre-training (DINOv2~\cite{oquab2024dinov2}), UPerNet decoder~\cite{xiao2018upernet}, foundation-model recipe & 0.538 & $+0.074$ & 0.808 & 0.661 & 0.101 & 0.581 \\
 2 & Same ViT-g/14 with pathology pre-training (H-optimus-0~\cite{saillard2024hoptimus0}) & 0.592 & $+0.054$ & 0.816 & 0.693 & 0.176 & 0.684 \\
 3 & Add UNI2-h~\cite{chen2024uni} with UPerNet; average the probabilities & 0.625$^\dagger$ & $+0.033$ & 0.816 & 0.693 & 0.227 & 0.764 \\
-4 & In situ share inside the tumor from three UNI2-h models trained on 1024\,px crops with a subtype loss (Eq.~\ref{eq:fusion}) & 0.655$^\dagger$ & $+0.030$ & 0.816 & 0.694 & 0.344 & 0.765 \\
+4 & Add the In Situ Expert: three UNI2-h models trained on 1024\,px crops set the In situ share of the tumor (Eq.~\ref{eq:fusion}) & 0.655$^\dagger$ & $+0.030$ & 0.816 & 0.694 & 0.344 & 0.765 \\
 5 & In situ filter on the stitched ROIs: relabel In situ regions that are small or have a low In situ share & 0.665$^\dagger$ & $+0.010$ & 0.816 & 0.703 & 0.376 & 0.765 \\
 6 & Overlapping windows at two scales for the two base models (\textbf{DualPFM-ISE}, final) & \textbf{0.672}$^\dagger$ & $+0.007$ & 0.820 & 0.706 & 0.377 & 0.785 \\
 \bottomrule
@@ -310,19 +474,11 @@ Table~\ref{tab:ablation} builds the final model from the baseline one change at 
 
 \paragraph{Row 3: the ensemble.} Averaging a second model adds $+0.033$, all of it in In situ and Normal gland. Table~\ref{tab:checks} shows that the gain comes from averaging two models, not from using two different encoders: two seeds of the same encoder gain almost as much. Part of the published gain is seed luck. The pair we use is the best of the nine seed pairs, and the mean over all nine pairs gains only $+0.012$.
 
-\paragraph{Row 4: the In situ branch.} The ensemble of row~3 still labels 53\% of the In situ pixels as Invasive. Row~4 adds three UNI2-h models (seeds 42--44) that are trained to separate the two tumor classes. They are trained on $1024\times1024$ ROI crops at native resolution, so a training example shows a whole duct more often, and their loss adds a cross-entropy between the Invasive and In situ logits on the pixels labeled as one of the two (weight 0.5, In situ weighted $\times2$). At inference they predict the same $512\times512$ patches and change only how the tumor is split. Let $p$ be the averaged probabilities of row~3 and $q$ the mean of the three new models, with classes 0--3 for Other, Invasive, In situ, and Normal gland. The fused probabilities $\hat p$ are
-\begin{equation}
-  r = \frac{q_2}{q_1+q_2}, \qquad
-  \hat p_2 = (p_1+p_2)\,r, \qquad
-  \hat p_1 = (p_1+p_2)\,(1-r), \qquad
-  \hat p_0 = p_0, \qquad \hat p_3 = p_3 .
-  \label{eq:fusion}
-\end{equation}
-Other and Normal gland therefore stay as in row~3. In situ IoU rises from 0.227 to 0.344, and the share of In situ pixels labeled Invasive falls from 0.53 to 0.35. Table~\ref{tab:checks} shows that both parts of the branch are needed: the larger crops give most of the gain, and the subtype loss adds the rest. The split rule matters too. Added to the plain average instead, the same models lower mIoU, because the larger crops cost them Normal gland IoU. The 95\% interval of the gain ($-0.018$ to $+0.080$) includes 0, because In situ comes from only 7 Validation patients, but in the split-half check the chosen option beats row~3 in 17 of 20 splits.
+\paragraph{Row 4: the In Situ Expert.} The ensemble of row~3 still labels 53\% of the In situ pixels as Invasive. With the In Situ Expert, this share falls to 35\%, and In situ IoU rises from 0.227 to 0.344. Other and Normal gland stay as in row~3, because the fusion (Eq.~\ref{eq:fusion}) does not change them. Table~\ref{tab:checks} shows that both parts of the expert are needed: the larger crops give most of the gain, and the subtype loss adds the rest. The split rule matters too. Added to the plain average instead, the same models lower mIoU, because the larger crops cost them Normal gland IoU. The 95\% interval of the gain ($-0.018$ to $+0.080$) includes 0, because In situ comes from only 7 Validation patients, but in the split-half check the chosen option beats row~3 in 17 of 20 splits.
 
-\paragraph{Row 5: the In situ filter.} The In situ share is decided patch by patch, so row~4 marks some whole patches as In situ in ROIs that have none. Row~5 removes these after the patches are stitched into ROIs. A connected region predicted as In situ is kept only if it has at least 2{,}000 pixels and its mean In situ share $r$ (Eq.~\ref{eq:fusion}) is at least 0.8; the pixels of the other regions take their most probable other class. We chose both thresholds on Validation. The number of predicted In situ regions falls from 43 to 20, and the same 6 of the 9 true regions are still found. Few pixels change, so pooled mIoU gains only $+0.010$ (95\% interval $-0.007$ to $+0.046$), but seven ROIs without In situ rise from about 0.58 to about 0.90 in ROI mIoU, and mIoU averaged over all ROIs rises from 0.665 to 0.710 ($+0.046$, $+0.018$ to $+0.080$). On this score the filter wins the split-half check in 20 of 20 splits.
+\paragraph{Row 5: the In situ filter.} Row~4 marks some square areas as In situ in ROIs that have none, and the filter removes most of them. We chose its two thresholds on Validation. The number of predicted In situ regions falls from 43 to 20, and the same 6 of the 9 true regions are still found. Few pixels change, so pooled mIoU gains only $+0.010$ (95\% interval $-0.007$ to $+0.046$), but seven ROIs without In situ rise from about 0.58 to about 0.90 in ROI mIoU, and mIoU averaged over all ROIs rises from 0.665 to 0.710 ($+0.046$, $+0.018$ to $+0.080$). On this score the filter wins the split-half check in 20 of 20 splits.
 
-\paragraph{Row 6: overlapping windows.} Up to row~5, every model predicts each $512\times512$ patch without its neighbors. In row~6 the two base models instead predict overlapping $512\times512$ windows over the whole ROI (stride 256, Gaussian weights), averaged with a second pass on the ROI scaled to 0.75. Both passes use the 8-way TTA, and no model is retrained. The gain is small but consistent: $+0.007$ ($+0.001$ to $+0.020$), mostly from Normal gland (0.765 to 0.785). It was chosen among 12 combinations of inference modes, and the choice is ahead of row~5 in 15 of 20 splits of the split-half check. The In situ models stay on single patches, because windows cost them In situ IoU (Table~\ref{tab:checks}).
+\paragraph{Row 6: overlapping windows.} Up to row~5, every model predicts each patch without its neighbors. Row~6 changes only the inference of the two base models to overlapping windows at two scales (Section~\ref{sec:inference}). The gain is small but consistent: $+0.007$ ($+0.001$ to $+0.020$), mostly from Normal gland (0.765 to 0.785). It was chosen among 12 combinations of inference modes, and the choice is ahead of row~5 in 15 of 20 splits of the split-half check. The experts stay on single patches, because windows cost them In situ IoU (Table~\ref{tab:checks}).
 
 \begin{table}[t]
 \centering
@@ -418,44 +574,177 @@ In situ IoU is almost the same on both splits (0.377 and 0.381), but this hides 
 
 \paragraph{How often Test was used.} We first planned to run Test once, for one final model and the baseline. After that run, we continued to improve the model on Validation and measured each new final model on Test as well. Test has therefore been measured for rows~3 to~6 of Table~\ref{tab:ablation}: 0.565, 0.589, 0.595, and 0.601. Each version was fixed on Validation before its Test run, and we report the last one because it is the Validation choice, not because it scores highest on Test. Still, rows~4 to~6 were developed after earlier Test scores were known, and the intervals above do not correct for repeated measurement. The first version (row~3) did not meet our criterion on Test: its gain over the baseline was $+0.079$ ($-0.012$ to $+0.166$).
 
+\subsection{Comparison with a second line of models}
+\label{sec:v3}
+
+One team member developed a separate line of models with different encoders, a hierarchical loss, and the two-scale window inference that \ours{} later adopted. Table~\ref{tab:v3} compares its main models with \ours{}. On Test, \ours{} and the 7-model ensemble are tied ($+0.006$, 95\% interval $-0.051$ to $+0.077$). \ours{} is better per ROI (0.710 against 0.680) and on In situ (0.381 against 0.339), and the ensemble is better on Other (0.855 against 0.832) and on TCGA (0.545 against 0.507). A single model with 94.7M parameters also comes within 0.006 of \ours{} on Test, with 41 times fewer parameters. The highest Test score, 0.620, belongs to a Midnight-12k model that scores only 0.575 on Validation. We did not switch to it, because Test must not choose the model. Adding the 7-model ensemble to \ours{} before row~6 gave no gain on Validation (at best $+0.002$, and $-0.005$ in the split-half check), so the final model does not include it.
+
+\begin{table}[h]
+\centering
+\small
+\caption{\ours{} and the main models of the second line (pooled mIoU).}
+\label{tab:v3}
+\begin{tabular}{lcccc}
+\toprule
+Model & Models & Parameters & Validation & Test \\
+\midrule
+\ours{} (final) & 5 & 3.91B & \textbf{0.672} & 0.601 \\
+Ensemble of four model families & 7 & 2.19B & 0.628 & 0.596 \\
+Kaiko ViT-B/8~\cite{aben2024kaiko}, best single model on Validation & 1 & 94.7M & 0.596 & 0.595 \\
+Midnight-12k~\cite{karasikov2025midnight}, best single model on Test & 1 & 1.15B & 0.575 & \textbf{0.620} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Qualitative results on full ROIs}
-\todo{Image, label, and prediction for full ROIs. Success and failure cases.}
+\label{sec:qual}
+
+Figures~\ref{fig:galtest} and~\ref{fig:galval} show stitched ROIs from Test and Validation: the image, the label, the prediction of \ours{}, the prediction without overlapping windows (row~5 of Table~\ref{tab:ablation}), and the errors.
+
+\paragraph{Successes.} In most of these ROIs, tumor areas and large Normal glands are found with the right shape. In roi\_0085 and roi\_0201, the errors are mostly thin bands along the outlines. In roi\_0236, the model labels a large duct and several smaller ones as In situ and separates them from the surrounding tissue. The overlapping windows remove most of the straight edges at patch borders: in roi\_0269 the Normal gland IoU rises from 0.57 to 0.74.
+
+\paragraph{Failures.} Large In situ areas are labeled Invasive in part (roi\_0075 and roi\_0261 on Test) or completely (roi\_0134 on Validation). The straight blue and red edges in roi\_0075 and roi\_0261 are patch borders: the In Situ Expert decides patch by patch, and neighboring patches of the same duct can get different answers. In roi\_0236, the center of the large duct is labeled Other. In roi\_0269, the model predicts a large connected Invasive area where the label has only small islands.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.97\linewidth]{ens_w7/05_gallery_test.jpg}
+\caption{Test ROIs. Column 4 is row~5 of Table~\ref{tab:ablation} (without overlapping windows). The first four rows are mostly successes, the last two are failures.}
+\label{fig:galtest}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.97\linewidth]{ens_w7/04_gallery_validation.jpg}
+\caption{Validation ROIs, with the same columns as Figure~\ref{fig:galtest}. The last two rows are failures.}
+\label{fig:galval}
+\end{figure}
 
 \subsection{Error analysis}
-\todo{Confusion between In situ and Invasive, results per source, and boundary errors.}
+\label{sec:errors}
+
+\ours{} labels 13.0\% of the valid Test pixels wrongly. Of these errors, 76\% are confusions between Other and Invasive, in about equal parts in both directions, and 14\% are In situ pixels that the model misses. Errors that involve Normal gland are few in pixels, but they cost much mIoU because the class is small.
+
+\paragraph{A few ROIs cause many of the errors.} Three of the 43 Test ROIs hold 42\% of all wrong pixels.
+\begin{itemize}[nosep]
+  \item \textbf{roi\_0281} (23\% of the errors, Figure~\ref{fig:fail}, top) is almost completely Invasive, but the model labels most of it Other. Many of its tumor cells look pale and vacuolated. This ROI alone holds 55\% of all missed Invasive pixels on Test, and the baseline does better on it (ROI mIoU 0.566 against 0.113).
+  \item \textbf{roi\_0251} (11\%, Figure~\ref{fig:fail}, bottom) has a round cavity with a dark wall. The label is Other, but the model predicts the rim of the cavity as Normal gland. The model also extends the Invasive area into tissue that looks similar but is labeled Other. Part of this may be label noise, which only a pathologist could decide.
+  \item \textbf{roi\_0261} (9\%) has large In situ ducts that the model labels Invasive or Other.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{ens_w7/06_failures_test.jpg}
+\caption{The two Test ROIs with the most wrong pixels. Top: a pale tumor predicted as Other. Bottom: the rim of a cavity predicted as Normal gland.}
+\label{fig:fail}
+\end{figure}
+
+\paragraph{In situ against Invasive.} On Test, 46\% of the In situ pixels are found, 30\% are labeled Invasive, and 24\% Other. The result depends on the ROI. Five Test ROIs contain In situ, and the model finds 96\%, 80\%, 23\%, 14\%, and 0\% of their In situ pixels. The two large ROIs with 23\% and 14\% (roi\_0075 and roi\_0261) hold 86\% of all missed In situ pixels. On Validation, two TCGA ROIs that are missed completely hold 66\% of them. False In situ predictions are also concentrated: 76\% of these pixels lie in three Test ROIs that have no In situ at all, where the In situ filter kept a region.
+
+\paragraph{Normal gland on TCGA.} One ROI also explains much of the drop from Validation to Test. The rim of the cavity in roi\_0251 makes up 64\% of all pixels wrongly labeled Normal gland on Test. Without this ROI, Normal gland IoU on Test would be 0.635 instead of 0.481, and mIoU 0.644 instead of 0.601. We give these numbers only to show how much one ROI can move the score; our result is the one on all 43 ROIs.
+
+\paragraph{Results per source.} Table~\ref{tab:persource} splits the IoU by source. \ours{} improves both rare classes on RUMC on both splits. On JB, Normal gland improves on both splits, but In situ goes from 0.717 on Validation to 0 on Test, where JB has only 0.05M In situ pixels in one ROI. On TCGA, In situ improves on both splits, but Normal gland stays at the level of the baseline on Test. No source is best for all classes, and the ranking changes between the splits, so these numbers describe single patients as much as sources.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{IoU per source. The baseline is the mean of three seeds.}
+\label{tab:persource}
+\begin{tabular}{llcccccccc}
+\toprule
+& & \multicolumn{4}{c}{Validation} & \multicolumn{4}{c}{Test} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Source & Model & Other & Invasive & In situ & Normal & Other & Invasive & In situ & Normal \\
+\midrule
+TCGA & Baseline & 0.771 & 0.651 & 0.048 & 0.279 & 0.840 & 0.725 & 0.168 & 0.063 \\
+     & \ours{}  & 0.795 & 0.701 & 0.216 & 0.601 & 0.811 & 0.719 & 0.436 & 0.061 \\
+\midrule
+RUMC & Baseline & 0.883 & 0.607 & 0.284 & 0.375 & 0.910 & 0.659 & 0.000 & 0.358 \\
+     & \ours{}  & 0.913 & 0.791 & 0.618 & 0.660 & 0.920 & 0.707 & 0.171 & 0.667 \\
+\midrule
+JB   & Baseline & 0.817 & 0.598 & 0.000 & 0.290 & 0.899 & 0.500 & 0.240 & 0.256 \\
+     & \ours{}  & 0.865 & 0.700 & 0.717 & 0.908 & 0.891 & 0.576 & 0.000 & 0.750 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Boundaries.} Boundary F1 on Test rises from 0.366 to 0.514. The gain is largest for In situ (0.143 to 0.419) and Normal gland (0.218 to 0.452), and small for Other (0.575 to 0.602) and Invasive (0.527 to 0.582). Even with a tolerance of 16 pixels, Other and Invasive stay near 0.6. The labels are coarse polygons, so a perfect match cannot be expected. The error maps in Figure~\ref{fig:galtest} show two kinds of boundary errors: thin bands around large tumor areas, and small holes or islands of stroma that the prediction smooths over.
 
 % ============================================================================
 \section{Limitations}
 \label{sec:limits}
 
 Some limitations follow from the data itself. The labels come from an automatic conversion without pixel-level review by a pathologist. The rare classes in Validation and Test come from 5--7 patients, so their scores are uncertain. Patches are cut without overlap, so a model that predicts patch by patch sees limited context at patch borders.
-\todo{Add limitations of the method.}
+
+The method has further limitations.
+\begin{itemize}[nosep]
+  \item \textbf{Validation scores are optimistic.} We chose the ensemble members, the filter, and the inference mode on the same 29 Validation patients, and the seed pair of the two base models is the best of nine (Table~\ref{tab:ablation}). Test was also measured four times (Section~\ref{sec:test}).
+  \item \textbf{In situ is not solved.} More than half of the In situ pixels on Test are missed. The In Situ Expert is trained on 1024-pixel crops but predicts single 512-pixel patches, so it can give two answers for one duct. Overlapping windows did not solve this: they lowered In situ IoU (Table~\ref{tab:checks}).
+  \item \textbf{The filter can remove true In situ.} On Test it removes all In situ of JB, where the version without the filter scored 0.193.
+  \item \textbf{The model fails on unusual tissue.} Two TCGA ROIs with pale tumor cells and a cavity (Figure~\ref{fig:fail}) hold a third of all wrong pixels on Test. Wider stain augmentation did not help on Validation.
+  \item \textbf{Cost and licenses.} Inference runs five large ViTs, which is slow for routine use. The license of UNI2-h does not allow us to share the fine-tuned weights freely.
+  \item \textbf{Pre-training data.} The encoders were pre-trained without labels on slide collections that we cannot inspect. We cannot rule out that some of them contain slides from the same sources as our data.
+\end{itemize}
+
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We segmented breast cancer tissue into four classes and improved the mIoU of a SegFormer baseline from 0.464 to 0.672 on Validation and from 0.486 to 0.601 on Test. Three findings stand out. First, the encoder matters most. Pathology foundation models gain more than changes to sampling, loss, or augmentation, and the decoder makes no measurable difference. Second, separating ``what is tumor'' from ``which part is In situ'' lets a model with a wider view help the hardest class without harming the others. Third, with 29 patients per split, one ROI can move the mIoU by 0.04, so results need patient-level intervals and an error analysis on full ROIs. The next steps are a wider view for In situ at inference, more examples of unusual tissue, and distillation into a small model. The second line of models shows that 94.7M parameters can come close on Test.
 
 % ============================================================================
 \section{Team Contributions}
 \label{sec:team}
 
-\todo{Contribution of each member.}
-
 \begin{center}
-\begin{tabular}{llp{8cm}}
+\small
+\begin{tabular}{llL{10.8cm}}
 \toprule
 Name & Student ID & Contribution \\
 \midrule
-鄭愷   & N26150671 & \\
-辜勤翰 & N26150639 & \\
-江佩霖 & N26150728 & \\
-王宇成 & P26141013 & \\
-鍾博丞 & Q36151281 & \\
-鄧力豪 & Q36151142 & \\
-洪梓毓 & Q36151338 & \\
+鄭愷   & N26150671 & Second line of models (about 50 training setups; 7-model ensemble); sliding-window inference at two scales and the In situ/Invasive loss, both used in the final model; probabilities and ablation for the comparison of the two lines; slides \\
+\addlinespace
+辜勤翰 & N26150639 & DeepLabV3+ baseline and its improvements; five modifications and their combinations; advice on stain augmentation; DeepLabV3+ figures; slides \\
+\addlinespace
+江佩霖 & N26150728 & Project structure and shared evaluation protocol; comparison of eight pathology foundation models; \ours{}; ablation studies; model integration; figures of the final model; slides \\
+\addlinespace
+王宇成 & P26141013 & Experiment plan and data-side changes for U-Net; screening of five data-side changes; training and scoring of the U-Net baseline and final model with three seeds each \\
+\addlinespace
+鍾博丞 & Q36151281 & Loss changes for U-Net; screening of six losses; final U-Net recipe with three seeds; stitched U-Net predictions; slide figures \\
+\addlinespace
+鄧力豪 & Q36151142 & SegFormer baseline and its improvements; three modifications and two combinations with three seeds; analysis of pooled against per-ROI and per-patient scores; SegFormer figures \\
+\addlinespace
+洪梓毓 & Q36151338 & First screening of the SegFormer modifications: comparison of seven setups with one seed, and its documentation \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \section*{Code, Tools, and Data}
-Data: TIGER-derived course release~\cite{tiger2022}. Analysis code: \texttt{scripts/analyze\_dataset.py} (Python, NumPy, pandas, Pillow, Matplotlib).
-\todo{List pretrained weights, reference code, and other tools with their sources.}
+\paragraph{Data.} We use only the course release derived from TIGER~\cite{tiger2022}. No other labeled data was used.
+
+\paragraph{Pre-trained weights.} Table~\ref{tab:weights} lists the pre-trained weights and their sources. The final model uses only UNI2-h and H-optimus-0.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Pre-trained weights. Names in typewriter font are repositories on Hugging Face.}
+\label{tab:weights}
+\begin{tabular}{L{4.1cm}L{5.4cm}L{5.0cm}}
+\toprule
+Weights & Source & Used for \\
+\midrule
+UNI2-h~\cite{chen2024uni} & \texttt{MahmoodLab/UNI2-h} (CC-BY-NC-ND 4.0) & Final model \\
+H-optimus-0~\cite{saillard2024hoptimus0} & \texttt{bioptimus/H-optimus-0} (Apache 2.0) & Final model \\
+Phikon-v2, Virchow2, Hibou-L, CONCH, Midnight-12k, Prov-GigaPath & \texttt{owkin/phikon-v2}, \texttt{paige-ai/Virchow2}, \texttt{histai/hibou-L}, \texttt{MahmoodLab/conch}, \texttt{kaiko-ai/midnight}, \texttt{prov-gigapath/prov-gigapath} & Encoder comparison (Table~\ref{tab:checks}) \\
+DINOv2 ViT-g/14~\cite{oquab2024dinov2} & timm & Row 1 of Table~\ref{tab:ablation} \\
+ImageNet: ResNet-34, MiT-B2 & segmentation\_models\_pytorch & Baselines \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Code and libraries.} The U-Net, DeepLabV3+, and SegFormer models and the UPerNet decoder come from segmentation\_models\_pytorch~\cite{iakubovskii2019smp}. The ViT encoders are loaded with timm~\cite{wightman2019timm} and transformers~\cite{wolf2020transformers}. The feature pyramid, the training and inference code, the fusion, the filter, and the evaluation are code of this project. They use PyTorch~\cite{paszke2019pytorch}, NumPy, pandas, OpenCV, Pillow, and Matplotlib. The stain augmentation follows Tellez et al.~\cite{tellez2019}, and the Lov\'asz loss in Table~\ref{tab:checks} follows Berman et al.~\cite{berman2018lovasz}.
+
+\paragraph{Availability.} The code, configurations, predictions, and result files are in the repository \url{https://github.com/ivylingchiang/breast-pathology-segmentation}. The weights of the five final models are in a gated repository, open to the course staff on request: \url{https://huggingface.co/ivyyyyyy222/dualpfm-ise-weights}.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}

@@ -11,7 +11,7 @@ We segment H&E-stained breast cancer pathology images. Every valid pixel gets on
 | Validation | 0.464 | **0.672** | +0.208 (+0.120 to +0.282) |
 | Test | 0.486 | **0.601** | +0.115 (+0.013 to +0.206) |
 
-**[Slides](slide/Final_presentation_GroupK.pdf)** · **[Report draft](report/main.pdf)** · **[Weights](https://huggingface.co/ivyyyyyy222/dualpfm-ise-weights)** (gated) · **[Full results](docs/results.md)**
+**[Slides](slide/Final_presentation_GroupK.pdf)** · **[Report](report/main.pdf)** · **[Weights](https://huggingface.co/ivyyyyyy222/dualpfm-ise-weights)** (gated) · **[Full results](docs/results.md)**
 
 ![Architecture of DualPFM-ISE](docs/figures/ens_w7/00_architecture.png)
 
@@ -38,7 +38,7 @@ As of 2026-12-26:
 
 - **Experiments: finished.** The final model has been fixed since 2026-12-20. The last experiment ended on 2026-12-21 and did not change it.
 - **Slides: done.** [slide/Final_presentation_GroupK.pdf](slide/Final_presentation_GroupK.pdf) (31 pages, in English and Chinese).
-- **Report: in progress.** The dataset, metrics, ablation and Test sections of [report/main.tex](report/main.tex) are written. The abstract, method, qualitative results, error analysis and team sections still have open TODOs.
+- **Report: complete.** [report/main.pdf](report/main.pdf) (A4, in English), built from [report/main.tex](report/main.tex).
 - **GPU machine: cleared.** Paths in the docs such as `~/final_w7` and `outputs/` were on that machine and no longer exist. The code, configs, scores and final predictions are in this repository, and the five final weights are on Hugging Face. The checkpoints of the other experiments are not available. To get one back, retrain it from its config in [results/run_configs/](results/run_configs/).
 
 ## Course deliverables
@@ -57,7 +57,7 @@ The course slides ([slide/Final_project_1124.pdf](slide/Final_project_1124.pdf),
 | Whole ROIs: image, label, prediction | [scripts/stitch_rois.py](scripts/stitch_rois.py). Galleries: [Validation](docs/figures/ens_w7/04_gallery_validation.jpg), [Test](docs/figures/ens_w7/05_gallery_test.jpg) |
 | Pretrained weights, code and tools disclosed | [References and licences](#references-and-licences) |
 | Slides (PDF) | [slide/Final_presentation_GroupK.pdf](slide/Final_presentation_GroupK.pdf) |
-| Report (PDF) | Draft: [report/main.pdf](report/main.pdf), built from [report/main.tex](report/main.tex) |
+| Report (PDF) | [report/main.pdf](report/main.pdf), built from [report/main.tex](report/main.tex) with `tectonic -X compile main.tex`, or `make` (XeLaTeX) |
 | Team roles | [Team](#team) |
 
 ## Task and data
@@ -170,9 +170,9 @@ Figures: [against v3](docs/figures/vs_v3/) and [against N10](docs/figures/vs_n10
 
 ### Limitations
 
-- **Validation → Test drop (0.672 → 0.601).** It comes from Normal gland (0.785 → 0.481), and mostly from TCGA, where pale tissue is predicted as Normal gland: Normal gland IoU on TCGA is 0.06.
+- **Validation → Test drop (0.672 → 0.601).** It comes from Normal gland (0.785 → 0.481), and about half of it from one TCGA ROI (`roi_0251`), where the rim of a cavity is predicted as Normal gland. That ROI has 64% of all false Normal gland pixels on Test.
 - **Few In situ patients.** In situ comes from 5 patients in Test and 7 in Validation, so In situ scores are noisy. On Test the In situ filter removes all of JB's In situ (IoU 0.00; the baseline scores 0.24 there).
-- **Pale tumours.** The worst Test ROI (`roi_0281`, TCGA) is a pale Invasive tumour that is mostly predicted as Other.
+- **Pale tumours.** The worst Test ROI (`roi_0281`, TCGA) is a pale Invasive tumour that is mostly predicted as Other. It has 23% of all wrong pixels on Test. Both ROIs are shown in [06_failures_test.jpg](docs/figures/ens_w7/06_failures_test.jpg).
 - **Optimistic Validation numbers.** The ensemble's seed pair is the best of 9 pairs on Validation. Averaged over all 9 pairs, step 4 below (`ens_w6`) scores 0.641 instead of 0.655.
 - **Test was measured four times,** once for each model that was final at the time ([Evaluation protocol](#evaluation-protocol)). The confidence intervals do not correct for that.
 - **Cost.** Inference runs 5 large ViTs. Four of them carry a licence that forbids sharing the weights. Distilling DualPFM-ISE into a small open model such as N10 is the natural next step.
@@ -211,10 +211,11 @@ M1 class-aware sampling, M2 CE + Dice loss, M3 HED (and colour) stain augmentati
 | | M3 | 0.483 (0.002) | +0.021 | 0 of 3 | yes | 0.141 | 0.348 |
 | | M2 + M3 | 0.484 (0.018) | +0.022 | 1 of 3 | yes | 0.147 | 0.348 |
 | | M1 + M3 | 0.473 (0.015) | +0.012 | 0 of 3 | no | 0.113 | 0.356 |
+| | M1 + M3, with B2's settings | 0.514 (0.021) | **+0.052** | 0 of 3 | yes | 0.160 | 0.479 |
 
 ![Δ mIoU of M1-M3 against each track's own baseline](docs/figures/ablation_m1_m3.png)
 
-The gains are small (+0.010 to +0.049) and come from the rare classes. The best row, 0.484, is far below a pathology foundation model with no such change (0.592, step 2 below).
+The gains are small (+0.010 to +0.052) and come from the rare classes. They also have a cost: every row with M1 or M2 lowers the per-ROI mIoU (−0.023 to −0.070), and only M3 alone does not. The best row, 0.514, is well below a pathology foundation model with no such change (0.592, step 2 below).
 
 ### 3. From the baseline to DualPFM-ISE, one change at a time
 
@@ -348,7 +349,7 @@ results/      result files behind the docs; final_w7/ = the final model (spec, p
               final_cmp/ = comparisons with the other track, run_configs/ = the config of every run
 docs/         write-ups and figures (see below)
 experiments/  self-contained release of the exp/segnext-fusion track
-report/       report draft (LaTeX and PDF)
+report/       report (LaTeX and PDF)
 slide/        our final presentation, and the course's project slides
 data/, outputs/, weights/   dataset, predictions and checkpoints (not tracked)
 ```
