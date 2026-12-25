@@ -39,7 +39,8 @@ TRACKS = [
      "baseline": "v2_b3",
      "configs": {"v2_b3_m1_sampling": "M1 class-aware sampling", "v2_b3_m2_ce_dice": "M2 CE + Dice",
                  "v2_b3_m3_hed": "M3 HED augmentation", "v2_b3_m2m3_ce_dice_hed": "M2 + M3",
-                 "v2_b3_m1m3_sampling_hed": "M1 + M3"}},
+                 "v2_b3_m1m3_sampling_hed": "M1 + M3",
+                 "v2_b3_m1m3_b2recipe": "M1 + M3, B2 settings"}},
 ]
 
 

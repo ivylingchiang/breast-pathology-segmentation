@@ -309,6 +309,29 @@
     ],
     "seeds_ci_above_0": 0,
     "passes_threshold": false
+   },
+   {
+    "config": "v2_b3_m1m3_b2recipe",
+    "modification": "M1 + M3, B2 settings",
+    "seeds": [
+     "v2_b3_m1m3_b2recipe_sd42",
+     "v2_b3_m1m3_b2recipe_sd43",
+     "v2_b3_m1m3_b2recipe_sd44"
+    ],
+    "mIoU": 0.5141916369126202,
+    "mIoU_sd": 0.020908604130348576,
+    "IoU_0": 0.7958310092407707,
+    "IoU_1": 0.6220108740557379,
+    "IoU_2": 0.160094422615125,
+    "IoU_3": 0.47883024173884686,
+    "delta": 0.05248968852249462,
+    "delta_per_seed": [
+     0.047529466722296965,
+     0.07543237199911135,
+     0.034507226846075545
+    ],
+    "seeds_ci_above_0": 0,
+    "passes_threshold": true
    }
   ]
  }

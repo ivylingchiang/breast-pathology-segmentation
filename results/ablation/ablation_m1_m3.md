@@ -18,3 +18,4 @@ Written by `scripts/ablation_table.py` from each track's `evaluate.py` JSON.
 | | M3 HED augmentation (`v2_b3_m3_hed`) | 3 | 0.483 (0.002) | +0.021 | 0 of 3 | yes | 0.799 | 0.643 | 0.141 | 0.348 |
 | | M2 + M3 (`v2_b3_m2m3_ce_dice_hed`) | 3 | 0.484 (0.018) | +0.022 | 1 of 3 | yes | 0.801 | 0.638 | 0.147 | 0.348 |
 | | M1 + M3 (`v2_b3_m1m3_sampling_hed`) | 3 | 0.473 (0.015) | +0.012 | 0 of 3 | no | 0.796 | 0.629 | 0.113 | 0.356 |
+| | M1 + M3, B2 settings (`v2_b3_m1m3_b2recipe`) | 3 | 0.514 (0.021) | +0.052 | 0 of 3 | yes | 0.796 | 0.622 | 0.160 | 0.479 |
