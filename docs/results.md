@@ -65,7 +65,7 @@ Test was run once, for the two entries fixed on 2026-12-08: `ens_w4` and the con
 
 **What Test confirms.** `ens_w4` stays ahead of the control on Test, but the CI of the primary metric now includes 0: pooled mIoU +0.079 (−0.012 to +0.166). By Section 5.4, Test therefore does not confirm "better" on pooled mIoU. Per-ROI and per-patient mIoU, boundary F1 and Normal gland lesion F1 do have CIs that exclude 0. Tumour Dice, pixel accuracy and the Other and Invasive IoUs are slightly below the control, none significantly.
 
-**Why Test is lower than Validation.** `ens_w4` drops from 0.625 to 0.565, while the control rises from 0.464 to 0.486. One part is selection: the members were chosen on Validation (Section 12). Most of the drop comes from two rare classes, each decided by few patients (In situ is present in 11 of the 29 Test patients, Normal gland in 9).
+**Why Test is lower than Validation.** `ens_w4` drops from 0.625 to 0.565, while the control rises from 0.464 to 0.486. One part is selection: the members were chosen on Validation (Section 12). Most of the drop comes from two rare classes, each decided by few patients (In situ is present in 5 of the 29 Test patients, Normal gland in 7).
 
 - **Normal gland, 0.764 → 0.462.** On TCGA, 533k pixels are predicted Normal gland, but only 47k of them are correct, against 112k true Normal gland pixels (IoU 0.079). On JB and RUMC it holds at 0.669 and 0.646.
 - **In situ, 0.227 → 0.271 pooled, but the sources swap.** TCGA rises from 0.010 to 0.336, while RUMC falls from 0.598 to 0.000 and JB from 0.468 to 0.000. RUMC has 834k In situ pixels in Test (17.5% of the split's In situ) and none is predicted correctly. Test In situ is 81.5% TCGA, so the pooled IoU follows TCGA.
@@ -764,7 +764,7 @@ These are the numbers of the 12/18 version of `ens_w6`, before the In situ filte
 | **Δ mIoU vs the control** (paired patient bootstrap) | **+0.191 (+0.103 to +0.262)** | +0.161 (+0.069 to +0.228) | **+0.104 (+0.012 to +0.180)** | +0.079 (−0.012 to +0.166) |
 
 - **Against the control on Test**, `ens_w6` is the first final model whose mIoU gain has a CI that excludes 0, P(Δ ≤ 0) = 0.014. In situ IoU +0.220 (+0.065 to +0.337), In situ→Invasive −0.287 (−0.372 to −0.050), per-ROI mIoU +0.058 (+0.013 to +0.099), per-patient mIoU +0.054 (+0.001 to +0.100), boundary F1 +0.130 (+0.045 to +0.200).
-- **Against `ens_w4`**, the gain has a CI that includes 0 on both splits: In situ comes from few patients (9 regions in Validation, 11 Test patients).
+- **Against `ens_w4`**, the gain has a CI that includes 0 on both splits: In situ comes from few patients (9 regions in Validation, 5 Test patients).
 - **The cost: In situ false positives.** Per-ROI and per-patient mIoU and In situ lesion F1 drop slightly. The whole drop comes from ROIs without In situ in the ground truth, where the new members call a few patches In situ: 6 of 39 such ROIs on Validation (roi_0114, 0168, 0221, 0245, 0260, 0285; each about −0.3 ROI mIoU, because In situ then enters the ROI's mean with IoU 0) and 2 of 38 on Test (roi_0244, 0272). The gains are on ROIs with In situ: roi_0194 (TCGA, In situ 0.001 → 0.527), roi_0216 (TCGA, 0.053 → 0.529) and roi_0153 (JB, 0.469 → 0.691) on Validation; roi_0236 (TCGA, 0.436 → 0.711) and roi_0075 (RUMC, 0.000 → 0.224) on Test. The In situ share is decided per 512 px patch, so these areas have square edges.
 - Inference runs 5 models with 8-way TTA (the 2 members and the 3 In situ models).
 

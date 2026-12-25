@@ -256,7 +256,7 @@ We chose the metrics from the properties of the task, following the recommendati
   \mathrm{Dice}_c = \frac{2\,\mathrm{TP}_c}{2\,\mathrm{TP}_c+\mathrm{FP}_c+\mathrm{FN}_c}, \qquad
   \mathrm{mIoU} = \frac{1}{4}\sum_{c=0}^{3}\mathrm{IoU}_c .
 \end{equation}
-mIoU is the only score we use to choose between models. It gives the four classes equal weight, so the rare classes count as much as Other; pixel accuracy does not (our final ensemble reaches 85.5\% pixel accuracy with an In situ IoU of 0.19). We pool over the split instead of averaging per patch because most patches lack the rare classes: a per-patch average must decide how to score an absent class, and that choice alone moves our ensemble's Validation score from 0.58 to 0.83. Unlike recall, IoU cannot be raised by predicting a rare class everywhere. Dice orders models the same way per class ($\mathrm{Dice}=2\,\mathrm{IoU}/(1+\mathrm{IoU})$), so we report it only for comparability.
+mIoU is the only score we use to choose between models. It gives the four classes equal weight, so the rare classes count as much as Other; pixel accuracy does not (our final model reaches 86.6\% pixel accuracy on Validation with an In situ IoU of 0.38). We pool over the split instead of averaging per patch because most patches lack the rare classes: a per-patch average must decide how to score an absent class, and that choice alone moved the Validation score of an earlier ensemble from 0.58 to 0.83. Unlike recall, IoU cannot be raised by predicting a rare class everywhere. Dice orders models the same way per class ($\mathrm{Dice}=2\,\mathrm{IoU}/(1+\mathrm{IoU})$), so we report it only for comparability.
 
 \paragraph{Complementary metrics.} Pooled mIoU weighs every pixel of a class equally, so large regions and large ROIs dominate. It changes little when a small region is missed or an outline is wrong~\cite{cheng2021boundary}, and it does not show the type of error. We therefore also report:
 \begin{itemize}[nosep]
@@ -269,7 +269,7 @@ mIoU is the only score we use to choose between models. It gives the four classe
 \end{itemize}
 Pixel accuracy, Cohen's kappa, and per-patch averages are reported only for comparison with other work.
 
-\paragraph{Uncertainty and comparisons.} Patients are the independent unit, so we compute 95\% confidence intervals by resampling patients with replacement (1{,}000 resamples). The control is the B3 recipe trained with three seeds; their standard deviation, $\sigma=0.0164$ mIoU, measures training noise. A recipe change counts as a gain when the difference between two 3-seed means is at least $\max(0.01,\sigma\sqrt{2/3})=0.0134$. For the final model against the control we use a paired patient bootstrap: both are scored on the same resampled patients, and the gain counts when the 95\% interval of $\Delta$mIoU excludes 0. Every choice, including ensemble members and class biases, uses Validation only. Scores of the chosen model on Validation are therefore optimistic. The final model and the control are evaluated once on Test, on a list fixed in advance.
+\paragraph{Uncertainty and comparisons.} Patients are the independent unit, so we compute 95\% confidence intervals by resampling patients with replacement (1{,}000 resamples; 2{,}000 for differences between models). The control is the B3 recipe trained with three seeds; their standard deviation, $\sigma=0.0164$ mIoU, measures training noise. A recipe change counts as a gain when the difference between two 3-seed means is at least $\max(0.01,\sigma\sqrt{2/3})=0.0134$. For the final model against the control we use a paired patient bootstrap: both are scored on the same resampled patients, and the gain counts when the 95\% interval of $\Delta$mIoU excludes 0. Every choice, including ensemble members and class biases, uses Validation only. Scores of the chosen model on Validation are therefore optimistic. When we choose among many options for the ensemble, we also run a split-half check: we choose on half of the Validation patients, score the choice on the other half, and repeat this for 20 random splits. Test does not choose anything. It was measured for four successive versions of the final model, each fixed on Validation first (Section~\ref{sec:test}).
 
 \subsection{Implementation details}
 \todo{Hardware, software versions, random seeds, pretrained weights and their sources.}
@@ -281,13 +281,13 @@ Pixel accuracy, Cohen's kappa, and per-patch averages are reported only for comp
 \subsection{Validation: baseline and modifications}
 \label{sec:ablation}
 
-Table~\ref{tab:ablation} builds the final model from the baseline one change at a time. Table~\ref{tab:checks} tests the other design choices, each with everything else fixed. All scores are pooled mIoU on Validation (Section~\ref{sec:metrics}). Single models are means over three seeds (42--44); ensembles are scored once.
+Table~\ref{tab:ablation} builds the final model from the baseline one change at a time. We call the final model (row~6) DualPFM-ISE: two pathology foundation models and an In Situ Expert. Table~\ref{tab:checks} tests the other design choices, each with everything else fixed. All scores are pooled mIoU on Validation (Section~\ref{sec:metrics}). Single models are means over three seeds (42--44); ensembles are scored once.
 
 \begin{table}[t]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\caption{From the baseline to the final model on Validation, one change per row. $\Delta$ is the change in mIoU from the row above. Rows 0--2 are 3-seed means. Row 0 uses the best epoch of each seed without test-time augmentation (TTA); rows 1--4 use the last epoch with 8-way flip and rotation TTA. $^\dagger$Ensemble members were chosen on Validation, and the seed pair used is the best of the nine possible pairs. Averaged over all nine pairs, rows 3 and 4 score 0.604 and 0.641 ($\Delta = +0.012$ and $+0.037$).}
+\caption{From the baseline to the final model on Validation, one change per row. $\Delta$ is the change in mIoU from the row above. Rows 0--2 are 3-seed means. Row 0 uses the best epoch of each seed without test-time augmentation (TTA); rows 1--5 use the last epoch with 8-way flip and rotation TTA; row 6 adds overlapping windows for the two base models. $^\dagger$Ensemble members were chosen on Validation, and the seed pair used is the best of the nine possible pairs. Averaged over all nine pairs, rows 3 and 4 score 0.604 and 0.641 ($\Delta = +0.012$ and $+0.037$). Rows 5 and 6 keep the same pair; we did not repeat them for the other pairs.}
 \label{tab:ablation}
 \begin{tabular}{rL{6.0cm}cccccc}
 \toprule
@@ -300,6 +300,8 @@ Table~\ref{tab:ablation} builds the final model from the baseline one change at 
 2 & Same ViT-g/14 with pathology pre-training (H-optimus-0~\cite{saillard2024hoptimus0}) & 0.592 & $+0.054$ & 0.816 & 0.693 & 0.176 & 0.684 \\
 3 & Add UNI2-h~\cite{chen2024uni} with UPerNet; average the probabilities & 0.625$^\dagger$ & $+0.033$ & 0.816 & 0.693 & 0.227 & 0.764 \\
 4 & In situ share inside the tumor from three UNI2-h models trained on 1024\,px crops with a subtype loss (Eq.~\ref{eq:fusion}) & 0.655$^\dagger$ & $+0.030$ & 0.816 & 0.694 & 0.344 & 0.765 \\
+5 & In situ filter on the stitched ROIs: relabel In situ regions that are small or have a low In situ share & 0.665$^\dagger$ & $+0.010$ & 0.816 & 0.703 & 0.376 & 0.765 \\
+6 & Overlapping windows at two scales for the two base models (\textbf{DualPFM-ISE}, final) & \textbf{0.672}$^\dagger$ & $+0.007$ & 0.820 & 0.706 & 0.377 & 0.785 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -308,7 +310,7 @@ Table~\ref{tab:ablation} builds the final model from the baseline one change at 
 
 \paragraph{Row 3: the ensemble.} Averaging a second model adds $+0.033$, all of it in In situ and Normal gland. Table~\ref{tab:checks} shows that the gain comes from averaging two models, not from using two different encoders: two seeds of the same encoder gain almost as much. Part of the published gain is seed luck. The pair we use is the best of the nine seed pairs, and the mean over all nine pairs gains only $+0.012$.
 
-\paragraph{Row 4: the In situ branch.} The ensemble of row~3 still labels 53\% of the In situ pixels as Invasive. Row~4 adds three UNI2-h models (seeds 42--44) that are trained to separate the two tumor classes. They are trained on $1024\times1024$ ROI crops at native resolution, so a training example shows a whole duct more often, and their loss adds a cross-entropy between the Invasive and In situ logits on the pixels labeled as one of the two (weight 0.5, In situ weighted $\times2$). At inference they predict the same $512\times512$ patches and change only how the tumor is split. Let $p$ be the averaged probabilities of row~3 and $q$ the mean of the three new models, with classes 0--3 for Other, Invasive, In situ, and Normal gland. The final probabilities $\hat p$ are
+\paragraph{Row 4: the In situ branch.} The ensemble of row~3 still labels 53\% of the In situ pixels as Invasive. Row~4 adds three UNI2-h models (seeds 42--44) that are trained to separate the two tumor classes. They are trained on $1024\times1024$ ROI crops at native resolution, so a training example shows a whole duct more often, and their loss adds a cross-entropy between the Invasive and In situ logits on the pixels labeled as one of the two (weight 0.5, In situ weighted $\times2$). At inference they predict the same $512\times512$ patches and change only how the tumor is split. Let $p$ be the averaged probabilities of row~3 and $q$ the mean of the three new models, with classes 0--3 for Other, Invasive, In situ, and Normal gland. The fused probabilities $\hat p$ are
 \begin{equation}
   r = \frac{q_2}{q_1+q_2}, \qquad
   \hat p_2 = (p_1+p_2)\,r, \qquad
@@ -316,7 +318,11 @@ Table~\ref{tab:ablation} builds the final model from the baseline one change at 
   \hat p_0 = p_0, \qquad \hat p_3 = p_3 .
   \label{eq:fusion}
 \end{equation}
-Other and Normal gland therefore stay as in row~3. In situ IoU rises from 0.227 to 0.344, and the share of In situ pixels labeled Invasive falls from 0.53 to 0.35. Table~\ref{tab:checks} shows that both parts of the branch are needed: the larger crops give most of the gain, and the subtype loss adds the rest. The split rule matters too. Added to the plain average instead, the same models lower mIoU, because the larger crops cost them Normal gland IoU.
+Other and Normal gland therefore stay as in row~3. In situ IoU rises from 0.227 to 0.344, and the share of In situ pixels labeled Invasive falls from 0.53 to 0.35. Table~\ref{tab:checks} shows that both parts of the branch are needed: the larger crops give most of the gain, and the subtype loss adds the rest. The split rule matters too. Added to the plain average instead, the same models lower mIoU, because the larger crops cost them Normal gland IoU. The 95\% interval of the gain ($-0.018$ to $+0.080$) includes 0, because In situ comes from only 7 Validation patients, but in the split-half check the chosen option beats row~3 in 17 of 20 splits.
+
+\paragraph{Row 5: the In situ filter.} The In situ share is decided patch by patch, so row~4 marks some whole patches as In situ in ROIs that have none. Row~5 removes these after the patches are stitched into ROIs. A connected region predicted as In situ is kept only if it has at least 2{,}000 pixels and its mean In situ share $r$ (Eq.~\ref{eq:fusion}) is at least 0.8; the pixels of the other regions take their most probable other class. We chose both thresholds on Validation. The number of predicted In situ regions falls from 43 to 20, and the same 6 of the 9 true regions are still found. Few pixels change, so pooled mIoU gains only $+0.010$ (95\% interval $-0.007$ to $+0.046$), but seven ROIs without In situ rise from about 0.58 to about 0.90 in ROI mIoU, and mIoU averaged over all ROIs rises from 0.665 to 0.710 ($+0.046$, $+0.018$ to $+0.080$). On this score the filter wins the split-half check in 20 of 20 splits.
+
+\paragraph{Row 6: overlapping windows.} Up to row~5, every model predicts each $512\times512$ patch without its neighbors. In row~6 the two base models instead predict overlapping $512\times512$ windows over the whole ROI (stride 256, Gaussian weights), averaged with a second pass on the ROI scaled to 0.75. Both passes use the 8-way TTA, and no model is retrained. The gain is small but consistent: $+0.007$ ($+0.001$ to $+0.020$), mostly from Normal gland (0.765 to 0.785). It was chosen among 12 combinations of inference modes, and the choice is ahead of row~5 in 15 of 20 splits of the split-half check. The In situ models stay on single patches, because windows cost them In situ IoU (Table~\ref{tab:checks}).
 
 \begin{table}[t]
 \centering
@@ -331,16 +337,86 @@ Choice & Options (mIoU) & Finding \\
 Decoder (UNI2-h) & UPerNet~0.592; UPerNet without pyramid pooling~0.602; SegFormer MLP head~0.592 & Within seed noise \\
 Pathology encoder (same recipe) & CONCH~\cite{lu2024conch}~0.509, Phikon-v2~\cite{filiot2024phikonv2}~0.515, Prov-GigaPath~\cite{xu2024gigapath}~0.518, Virchow2~\cite{zimmermann2024virchow2}~0.529, Midnight-12k~\cite{karasikov2025midnight}~0.533, Hibou-L~\cite{nechaev2024hibou}~0.540, UNI2-h~0.592, H-optimus-0~0.592 & Two encoders are clearly ahead; size alone does not explain it \\
 Training recipe (Phikon-v2) & Change from the base recipe: HED stain augmentation~$+0.003$, Lov\'asz loss~$-0.001$, class-aware sampling~$-0.007$, ROI crops~$0.000$, 1024\,px context~$-0.010$, In situ oversampling~$+0.001$, In situ class weight~$\times3$~$-0.006$ & No change passes 0.0134 \\
-TTA (8 flips and rotations) & Gain over a single pass: two single models $-0.002$~and~$+0.005$; ensemble of row~3~$+0.011$ (95\%~CI $+0.003$~to~$+0.021$); final model~$+0.001$ & Helps only the two-model average \\
+TTA (8 flips and rotations) & Gain over a single pass: two single models $-0.002$~and~$+0.005$; ensemble of row~3~$+0.011$ (95\%~CI $+0.003$~to~$+0.021$); row~4~$+0.001$ & Helps only the two-model average \\
 Ensemble members & Single model~0.592; two seeds of one encoder~0.602; two different encoders~0.604 (difference~$+0.002$, CI $-0.001$~to~$+0.005$) & Averaging helps; encoder diversity adds nothing measurable \\
 In situ branch: crop size and loss & 512\,px~0.622; 512\,px + loss~0.625; 1024\,px~0.643; 1024\,px + loss~0.655 (row~3 alone:~0.625) & Larger crops give most of the gain; the loss adds 0.012 \\
 Use of the In situ models & Added to the plain average~0.616; used alone~0.608; tumor split only (Eq.~\ref{eq:fusion})~0.655 & The split rule is needed \\
+False In situ regions & Row~4~0.655 (per ROI~0.665); overlapping windows for the In situ models~0.627 (0.682); filter~0.665 (0.710) & The filter helps; windows lose true In situ regions \\
+Overlapping windows, with the filter & None (row~5)~0.665; base models at one scale~0.659, at two scales~0.672; In situ models at two scales~0.636; all five models at two scales~0.643 & Only the base models gain, and only with both scales \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Test: final model}
-\todo{Per-class results on Test for the model selected on Validation. Test is evaluated once.}
+\label{sec:test}
+
+Table~\ref{tab:test} gives the per-class results of DualPFM-ISE on Test (766 patches, 43 ROIs, 29 patients), Table~\ref{tab:testmore} the complementary metrics, and Figure~\ref{fig:cm} the confusion matrices. The baseline is row~0 of Table~\ref{tab:ablation}: the same three seeds, averaged.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Per-class results on Test. IoU of DualPFM-ISE with its 95\% patient-bootstrap interval; $\Delta$IoU is the difference from the baseline (3-seed mean) with the interval of a paired patient bootstrap. Precision, recall, and Dice are those of DualPFM-ISE. Validation IoU is repeated for comparison. Differences are computed before rounding.}
+\label{tab:test}
+\begin{tabular}{lccccccc}
+\toprule
+& Validation & \multicolumn{6}{c}{Test} \\
+\cmidrule(lr){2-2}\cmidrule(lr){3-8}
+Class & Ours, IoU & Baseline, IoU & Ours, IoU (95\% CI) & $\Delta$IoU (95\% CI) & Precision & Recall & Dice \\
+\midrule
+Other & 0.820 & 0.855 & 0.832 (0.743--0.885) & $-0.023$ ($-0.095$ to $+0.021$) & 0.906 & 0.911 & 0.908 \\
+Invasive & 0.706 & 0.708 & 0.710 (0.573--0.807) & $+0.002$ ($-0.135$ to $+0.098$) & 0.825 & 0.836 & 0.830 \\
+In situ & 0.377 & 0.146 & 0.381 (0.097--0.681) & $+0.235$ ($+0.065$ to $+0.394$) & 0.686 & 0.462 & 0.552 \\
+Normal gland & 0.785 & 0.233 & 0.481 (0.155--0.702) & $+0.248$ ($-0.032$ to $+0.518$) & 0.560 & 0.773 & 0.650 \\
+\midrule
+Mean & 0.672 & 0.486 & \textbf{0.601} (0.476--0.713) & $+0.115$ ($+0.013$ to $+0.206$) & 0.744 & 0.745 & 0.735 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Complementary metrics (Section~\ref{sec:metrics}) of DualPFM-ISE and the baseline. $\Delta$ is the difference on Test with the 95\% interval of a paired patient bootstrap. For the metric marked $\downarrow$, lower is better.}
+\label{tab:testmore}
+\begin{tabular}{lcccc}
+\toprule
+& Validation & \multicolumn{3}{c}{Test} \\
+\cmidrule(lr){2-2}\cmidrule(lr){3-5}
+Metric & Ours & Baseline & Ours & $\Delta$ (95\% CI) \\
+\midrule
+mIoU per ROI & 0.713 & 0.632 & 0.710 & $+0.078$ ($+0.033$ to $+0.119$) \\
+mIoU per patient & 0.703 & 0.599 & 0.672 & $+0.073$ ($+0.021$ to $+0.118$) \\
+mIoU, worst 10\% of ROIs & 0.378 & 0.292 & 0.290 & $-0.002$ ($-0.140$ to $+0.120$) \\
+Boundary F1 (16 px) & 0.584 & 0.366 & 0.514 & $+0.148$ ($+0.048$ to $+0.222$) \\
+Lesion F1, In situ & 0.571 & 0.171 & 0.551 & $+0.380$ ($-0.024$ to $+0.542$) \\
+Lesion F1, Normal gland & 0.699 & 0.353 & 0.688 & $+0.335$ ($+0.144$ to $+0.500$) \\
+Tumor-vs-rest Dice & 0.841 & 0.867 & 0.846 & $-0.021$ ($-0.110$ to $+0.031$) \\
+3-class mIoU (In situ merged into tumor) & 0.777 & 0.618 & 0.682 & $+0.064$ ($-0.050$ to $+0.167$) \\
+In situ pixels labeled Invasive ($\downarrow$) & 0.361 & 0.582 & 0.297 & $-0.286$ ($-0.374$ to $-0.024$) \\
+\midrule
+mIoU, TCGA & 0.578 & 0.449 & 0.507 & --- \\
+mIoU, RUMC & 0.745 & 0.482 & 0.616 & --- \\
+mIoU, JB & 0.797 & 0.473 & 0.554 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{ens_w7/02_confusion_matrix.png}
+\caption{Confusion matrices of DualPFM-ISE on Validation and Test. Each row shows how the pixels of one true class are predicted.}
+\label{fig:cm}
+\end{figure}
+
+\paragraph{Against the baseline.} DualPFM-ISE reaches a mIoU of 0.601 on Test and the baseline 0.486. The gain of $+0.115$ has a 95\% interval of $+0.013$ to $+0.206$, so it meets our criterion (Section~\ref{sec:metrics}). It comes from the two rare classes: In situ IoU rises by 0.235 and Normal gland IoU by 0.248, although the interval of the latter includes 0. The share of In situ pixels labeled Invasive falls from 0.58 to 0.30. The average ROI and the average patient also gain. Finding the tumor itself does not improve: Other, Invasive, and the tumor-vs-rest Dice are within the noise of the baseline, and so are the worst 10\% of ROIs.
+
+\paragraph{Validation to Test.} mIoU falls from 0.672 on Validation to 0.601 on Test. All of this drop is Normal gland, whose IoU falls from 0.785 to 0.481; the other three classes score the same or slightly higher. Its precision falls most, from 0.87 to 0.56, because 0.64M pixels of Other are predicted as Normal gland, against 0.12M on Validation. The failure is specific to one source: Normal gland IoU on Test is 0.750 on JB and 0.667 on RUMC, but 0.061 on TCGA (0.601 on Validation).
+
+In situ IoU is almost the same on both splits (0.377 and 0.381), but this hides opposite changes per source. It rises on TCGA (0.216 to 0.436) and falls on RUMC (0.618 to 0.171) and on JB (0.717 to 0.000). On JB the In situ filter removes every predicted In situ region. The version without the filter (row~4) scored 0.193 there, and the baseline scores 0.240. In situ on Test comes from only 5 patients (Table~\ref{tab:rare}), so its interval is very wide (0.097 to 0.681).
+
+\paragraph{How often Test was used.} We first planned to run Test once, for one final model and the baseline. After that run, we continued to improve the model on Validation and measured each new final model on Test as well. Test has therefore been measured for rows~3 to~6 of Table~\ref{tab:ablation}: 0.565, 0.589, 0.595, and 0.601. Each version was fixed on Validation before its Test run, and we report the last one because it is the Validation choice, not because it scores highest on Test. Still, rows~4 to~6 were developed after earlier Test scores were known, and the intervals above do not correct for repeated measurement. The first version (row~3) did not meet our criterion on Test: its gain over the baseline was $+0.079$ ($-0.012$ to $+0.166$).
 
 \subsection{Qualitative results on full ROIs}
 \todo{Image, label, and prediction for full ROIs. Success and failure cases.}
@@ -352,7 +428,7 @@ Use of the In situ models & Added to the plain average~0.616; used alone~0.608; 
 \section{Limitations}
 \label{sec:limits}
 
-Some limitations follow from the data itself. The labels come from an automatic conversion without pixel-level review by a pathologist. The rare classes in Validation and Test come from 5--7 patients, so their scores are uncertain. Patches are cut without overlap, so the model sees limited context at patch borders.
+Some limitations follow from the data itself. The labels come from an automatic conversion without pixel-level review by a pathologist. The rare classes in Validation and Test come from 5--7 patients, so their scores are uncertain. Patches are cut without overlap, so a model that predicts patch by patch sees limited context at patch borders.
 \todo{Add limitations of the method.}
 
 % ============================================================================

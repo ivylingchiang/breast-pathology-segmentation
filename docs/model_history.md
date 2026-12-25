@@ -99,7 +99,7 @@ Test was run on 2026-12-16 for `ens_w4` and the control (3 seeds), on 2026-12-18
 - For `ens_w4`, the pooled-mIoU gain over the control on Test was +0.079 (−0.012 to +0.166), so the evaluation rules did not count it as "better" on the primary metric. For both versions of `ens_w6` and for `ens_w7` the CI excludes 0.
 - `ens_w7` against `ens_w6` (12/19) on Test: +0.006 (−0.004 to +0.023), the same size as on Validation (+0.007), with Normal gland +0.021 and In situ −0.002.
 - The filter on Test, against the 12/18 version: mIoU +0.005 (−0.003 to +0.027), per-ROI mIoU +0.019 (+0.002 to +0.040). JB's In situ is lost (0.193 → 0.000); this is reported, not tuned away, because the filter was chosen on Validation.
-- Normal gland causes most of the drop from Validation, and `ens_w6` does not change it: 0.46 on Test, because of TCGA, where 533k pixels are predicted Normal gland and 47k of them correctly. Test has 29 patients, and In situ appears in only 11 of them. `ens_w7` raises Normal gland to 0.481, mostly on JB; TCGA's Normal gland stays at 0.06.
+- Normal gland causes most of the drop from Validation, and `ens_w6` does not change it: 0.46 on Test, because of TCGA, where 533k pixels are predicted Normal gland and 47k of them correctly. Test has 29 patients, and In situ appears in only 5 of them. `ens_w7` raises Normal gland to 0.481, mostly on JB; TCGA's Normal gland stays at 0.06.
 
 ## What we learned
 
