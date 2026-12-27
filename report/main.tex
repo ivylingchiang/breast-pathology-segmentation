@@ -269,7 +269,7 @@ Three modifications target the problems found in Section~\ref{sec:data}. We test
 
 The fourth modification replaces the ImageNet encoder with a foundation model: a Vision Transformer (ViT)~\cite{dosovitskiy2021vit} pre-trained without labels on a large set of pathology images. Its features should separate tissue types better than ImageNet features, above all for classes with few training examples. We compare eight such encoders with the same decoder and recipe (Table~\ref{tab:checks}).
 
-\paragraph{Architecture.} A ViT gives features at one resolution only (one token per $14\times14$ pixels for most of these encoders), but a segmentation decoder needs several. We take the outputs of four blocks spread evenly over the depth of the encoder and turn them into a feature pyramid at 1/4, 1/8, 1/16, and 1/32 of the input resolution with (transposed) convolutions and pooling. A UPerNet decoder~\cite{xiao2018upernet} with 256 channels and a $1\times1$ convolution then predict the four classes (Figure~\ref{fig:arch}A). Inputs of 512 pixels are padded to 518, a multiple of 14, and use the normalization of the encoder.
+\paragraph{Architecture.} A ViT gives features at one resolution only (one token per $14\times14$ pixels for most of these encoders), but a segmentation decoder needs several. We take the outputs of four blocks spread evenly over the depth of the encoder and turn them into a feature pyramid at 1/4, 1/8, 1/16, and 1/32 of the input resolution with (transposed) convolutions and pooling. A UPerNet decoder~\cite{xiao2018upernet} with 256 channels and a $1\times1$ convolution then predict the four classes (Figure~\ref{fig:arch}b). Inputs of 512 pixels are padded to 518, a multiple of 14, and use the normalization of the encoder.
 
 \paragraph{Fine-tuning.} We fine-tune the whole encoder on Train, with small learning rates to keep what it has learned. The optimizer is AdamW with weight decay 0.05. The learning rate is $5\times10^{-5}$ for the encoder and ten times higher for the decoder, and it decreases toward the first block (layer-wise decay 0.85 per block for 24 blocks and 0.907 for 40 blocks, so that the first block gets the same fraction). Training takes 6 epochs with 16 patches per step, one epoch of warm-up, cosine decay, and gradient clipping at 1.0. We keep an exponential moving average (EMA) of the weights with decay 0.999 and use its state after the last epoch, so Validation does not choose the epoch. The loss and the augmentation are those of the baseline.
 
@@ -278,8 +278,8 @@ The fourth modification replaces the ImageNet encoder with a foundation model: a
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{ens_w7/00_architecture.png}
-\caption{\ours{}. A: each of the five models is a pathology ViT with a UPerNet decoder. B: inference on one ROI. C: pooled mIoU after each step (Validation / Test).}
+\includegraphics[width=\linewidth]{ens_w7/architecture_us.png}
+\caption{\ours{}. (a)~Inference on one ROI. The Dual PFM finds the tumor, the In Situ Expert gives the In situ share $r$ of the tumor, and $r$ splits the tumor into Invasive and In situ (Eq.~\ref{eq:fusion}). The filter then removes In situ regions that are small or have a low mean $r$. (b)~Each of the five networks: a pathology ViT, a feature pyramid from the outputs of four blocks, and a UPerNet decoder (PPM: pyramid pooling module; FPN: feature pyramid network). The images are Validation ROI roi\_0153 and our prediction; the two maps in the middle of (a) are drawn from the final mask.}
 \label{fig:arch}
 \end{figure}
 

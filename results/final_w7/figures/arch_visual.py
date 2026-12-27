@@ -6,6 +6,7 @@ prediction ../out/rois_validation/pred/ens_w7/roi_0153.png. The probability maps
 the middle are drawn from that final mask: "tumour" = Invasive + In situ, "In situ share" = In situ inside the tumour.
 
     python arch_visual.py [out_dir]      # needs numpy and pillow; the PNG needs Chrome or Edge (set CHROME=path)
+    python arch_visual.py --us [out_dir] # for the report: "tumor" instead of "tumour", only architecture_us.png
 """
 import base64
 import io
@@ -20,7 +21,10 @@ import numpy as np
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[2] / "docs" / "figures" / "ens_w7"
+US = "--us" in sys.argv                              # American spelling
+args = [v for v in sys.argv[1:] if v != "--us"]
+NAME = "architecture_us" if US else "architecture"
+OUT = Path(args[0]) if args else HERE.parents[2] / "docs" / "figures" / "ens_w7"
 W, H = 1660, 1040
 RW, RH, PATCH = 1248, 1174, 512                      # ROI size and patch size in pixels
 
@@ -307,17 +311,23 @@ defs = "".join(f'<image id="{n}" width="100" height="100" preserveAspectRatio="n
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="\'Segoe UI\',\'Helvetica Neue\',Arial,sans-serif" role="img" aria-label="Architecture of DualPFM-ISE">'
        f'<defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="{LINE}"/></marker>{defs}</defs>'
        f'<rect width="{W}" height="{H}" fill="#fff"/>' + "\n".join(o) + "</svg>")
+if US:
+    svg = svg.replace("tumour?", "tumor?").replace(">Tumour<", ">Tumor<").replace(">tumour<", ">tumor<")
 OUT.mkdir(parents=True, exist_ok=True)
-(OUT / "architecture.svg").write_text(svg, encoding="utf-8")
+SVG = OUT / f"{NAME}.svg"
+PNG = OUT / f"{NAME}.png"
+SVG.write_text(svg, encoding="utf-8")
 exe = os.environ.get("CHROME") or next((p for p in (
     shutil.which("google-chrome"), shutil.which("chromium"), r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome") if p and os.path.exists(p)), None)
 if exe:
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2", f"--user-data-dir={tmp}",
-                        f"--window-size={W},{H}", f"--screenshot={(OUT / 'architecture.png').resolve()}", (OUT / "architecture.svg").resolve().as_uri()],
+                        f"--window-size={W},{H}", f"--screenshot={PNG.resolve()}", SVG.resolve().as_uri()],
                        check=True, capture_output=True, timeout=60)
-    im = Image.open(OUT / "architecture.png").convert("RGB")
+    im = Image.open(PNG).convert("RGB")
     assert im.size == (2 * W, 2 * H), im.size
-    im.save(OUT / "architecture.png", optimize=True)
-print("wrote", OUT / "architecture.svg", "and .png" if exe else "(no browser found, no PNG)")
+    im.save(PNG, optimize=True)
+    if US:
+        SVG.unlink()
+print("wrote", PNG if exe else f"{SVG} (no browser found, no PNG)")
