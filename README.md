@@ -13,7 +13,9 @@ We segment H&E-stained breast cancer pathology images. Every valid pixel gets on
 
 **[Slides](slide/Final_presentation_GroupK.pdf)** · **[Report](report/main.pdf)** · **[Weights](https://huggingface.co/ivyyyyyy222/dualpfm-ise-weights)** (gated) · **[Full results](docs/results.md)**
 
-![Architecture of DualPFM-ISE](docs/figures/ens_w7/00_architecture.png)
+![Architecture of DualPFM-ISE: two base models find the tumour, three expert models decide which part of it is In situ, and a filter removes small or uncertain In situ areas](docs/figures/ens_w7/architecture.png)
+
+<sub>Sample: Validation ROI `roi_0153` with our prediction. The two maps in the middle of (a) are drawn from the final mask.</sub>
 
 ## Contents
 
